@@ -1,55 +1,108 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Form Tanda Terima Produk</title>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-</head>
-<body>
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tanda Terima Produk | BERATidealku</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{box-sizing:border-box}
+
+body{background:#f4f6f9;color:#08192e;font:15px/1.5 system-ui,sans-serif;margin:0}
+.container{padding:36px 16px}
+.card{margin:auto;background:white;border-radius:15px;overflow:hidden;box-shadow:0 8px 30px #08192e13}
+.card-header,h5,h6,label,.pick,button,footer .row>div{display:flex;align-items:center;gap:9px}
+.card-header{color:white;padding:18px 22px;justify-content:space-between;border-bottom:3px solid #f5821f}
+h5,h6{margin:0;font-size:18px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h5 svg{color:#f5821f}
+.card-body{padding:22px 24px}
+h6,label svg{color:#0d5eb8}
+h6{font-size:17px;margin-bottom:14px}
+.form-group{margin-bottom:13px}
+label{font-size:14px;font-weight:600;margin-bottom:5px}
+.form-control,.pick{display:block;width:100%;background:#f4f6f9;border:1px solid #dce3ec;border-radius:8px;padding:9px 12px;color:#30465f;font:inherit}
+.mb-4{margin-bottom:24px}
+
+.pick{display:flex;position:relative;padding:4px;background:white;color:#52647a;gap:12px;font-size:13px}
+.pick input{opacity:0;position:absolute;inset:0;width:100%;cursor:pointer}
+#file{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pick,button{background:#0d5eb8;color:white;border-radius:8px;font:700 13px system-ui;padding:0 18px;line-height:36px;white-space:nowrap;cursor:pointer}
+.pick:hover #pick{background:#0b2545}
+.pick:focus-within{outline:2px solid #0d5eb8}
+button{margin:auto;background:#f5821f;color:#08192e;border:0;gap:7px;min-height:36px}
+button svg{width:17px}
+button:hover,button:active{background:#0d5eb8;color:white}
+footer .row>div{justify-content:center;margin-top:22px;font-size:12px;color:#52647a}
+footer img{display:block}
+#preview img{max-width:100%;max-height:250px;display:block;margin:12px auto}
+#formMessage:not(:empty){padding:12px;margin-bottom:14px;background:#eaf3ff;border-radius:8px}
+ @media(max-width:600px){.container{padding:14px 12px}
+.card-header,.card-body{padding:16px}
+h5,h6{font-size:16px}
+.card-header{flex-wrap:wrap}
+}
+@media(max-width:370px){.card-header{padding:14px 10px}
+h5{font-size:14px;gap:5px}
+
+}
+
+
+button:disabled{cursor:wait;background:#0b2545;color:white}
+
+#formMessage:has(.alert-danger){background:#ffefec;color:#942e15}
+
+#formMessage a{color:#0d5eb8}
+
+#formMessage{overflow-wrap:anywhere}
+
+
+textarea{resize:vertical;min-height:84px}
+.pernyataan{padding:16px;border-radius:10px;background:#f0f6fd;border:1px solid #d6e5f7;margin-bottom:20px}
+.pernyataan h6{margin:0 0 8px;font-size:16px}
+.form-check{display:flex;align-items:flex-start;gap:10px}
+.form-check input{width:20px;height:20px;margin:2px 0;accent-color:#0d5eb8;flex:none;cursor:pointer}
+.form-check label{cursor:pointer;font-weight:400;margin:0}
+small{display:block;margin-top:6px;color:#52647a;font-size:13px}
+#formMessage:has(.alert-success){background:#e4f7ed;color:#075636}
+#preview img{border-radius:9px}
+</style><body>
   <div class="container mt-5 mb-5">
     <div class="card mx-auto shadow" style="max-width: 600px;">
-      <div class="card-header text-white" style="background-color: #041e55;">
-        <h5 class="mb-0"><i class="fas fa-box"></i> Form Tanda Terima Produk</h5>
+      <div class="card-header text-white" style="background-color: #08192e;">
+        <h5 class="mb-0"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6.5L12 2l9 4.5v11L12 22l-9-4.5Z M3 6.5l9 4.5 9-4.5M12 11v11M7.5 4.25l9 4.5"/></svg> Tanda Terima Produk</h5>
       </div>
       <div class="card-body">
-        <form id="formTandaTerima">
+        <form id="formTandaTerima" onsubmit="return false">
           <!-- Informasi Pesanan -->
           <div class="mb-4">
-            <h6><i class="fas fa-list"></i> Informasi Pesanan</h6>
+            <h6><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H21M8 12H21M8 19H21M3 5H4M3 12H4M3 19H4"/></svg> Informasi Pesanan</h6>
             <div class="form-group">
-              <label>Tanggal Terima</label>
+              <label for="tanggalTerima">Tanggal Terima</label>
               <input type="text" class="form-control" id="tanggalTerima" readonly />
             </div>
             <div class="form-group">
-              <label>No Pesanan</label>
+              <label for="nomorPesanan">No Pesanan</label>
               <input type="text" class="form-control" id="nomorPesanan" readonly />
             </div>
             <div class="form-group">
-              <label>Nama Konsumen</label>
+              <label for="nama">Nama Konsumen</label>
               <input type="text" class="form-control" id="nama" readonly />
             </div>
             <div class="form-group">
-              <label>Alamat Konsumen</label>
+              <label for="alamat">Alamat Konsumen</label>
               <textarea class="form-control" id="alamat" readonly rows="3"></textarea>
             </div>
           </div>
 
           <!-- Upload Bukti Produk -->
           <div class="mb-4">
-            <h6><i class="fas fa-image"></i> Bukti Produk Diterima</h6>
+            <h6><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM3 17l5-5 4 4 4-6 5 7M9 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0"/></svg> Bukti Produk Diterima</h6>
             <div class="form-group">
-              <label>Upload Foto Produk</label>
-              <input type="file" class="form-control-file" id="buktiProduk" accept="image/*" required />
-              <small class="form-text text-muted">Upload foto produk yang sudah diterima</small>
+              <label for="buktiProduk">Unggah Foto Produk</label>
+              <div class="pick"><span id="pick">Pilih file</span><span id="file">Belum ada file</span><input type="file" class="form-control-file" id="buktiProduk" accept="image/*" required /></div>
+              <small class="form-text text-muted">Pilih foto produk yang sudah Anda terima.</small>
             </div>
             <div class="mt-2" id="preview"></div>
           </div>
 
           <!-- Pernyataan Tanda Terima -->
-          <div class="border p-3 rounded bg-light mt-4" style="text-align: center;" >  
-            <h6 style="color:#cc0000;">PERNYATAAN TANDA TERIMA</h6>
+          <div class="pernyataan">
+            <h6>Pernyataan Tanda Terima</h6>
             <div class="form-check text-center text-muted mt-3">
               <input class="form-check-input" type="checkbox" id="pernyataan" required>
               <label class="form-check-label" for="pernyataan">
@@ -59,12 +112,12 @@
           </div>
 
           <!-- Pesan status -->
-          <div id="formMessage" class="mt-3"></div>
+          <div id="formMessage" role="status" class="mt-3"></div>
 
           <!-- Tombol Submit -->
           <div class="text-center">
             <button type="submit" class="btn btn-success w-100" id="btnSubmit">
-              <i class="fas fa-paper-plane"></i> Submit Tanda Terima
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 2L15 22l-4-9-9-4Z M11 13L22 2"/></svg> Submit Tanda Terima
             </button>
           </div>
         </form>
@@ -73,7 +126,7 @@
         <footer class="section footer-classic context-light mt-2">
           <div class="row row-30 justify-content-center">
             <div>
-              Powered By :<a class="brand" href="index.html"><img src="images/logo-beratidealku.png" width="99" height="19"></a>
+              Powered by <a class="brand" href="index.html"><img src="images/logo-beratidealku.png" width="132" alt="Beratidealku"></a>
             </div>
           </div>          
         </footer>
@@ -86,5 +139,11 @@
 <script src="js/jsLoadUrlPublic.js"></script>
 <!-- Custom JS Untuk Form Tanda Terima -->
 <script src="js/jsFrmTandaTerima.js"></script>
+<script>
+  // Nama file mengikuti pilihan pengguna. Pratinjau dan pengiriman tetap ditangani skrip asli.
+  document.getElementById('buktiProduk').addEventListener('change', function () {
+    document.getElementById('file').textContent = this.files[0]?.name || 'Belum ada file';
+  });
+</script>
 </body>
 </html>
