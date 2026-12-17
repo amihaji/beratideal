@@ -1,27 +1,4 @@
-<!---------------------------------------------------------------
-Aplikasi Survey Kebugaran - WETools Versi 5.0 GitHUB
-
-Dibuat dengan menggunakan : 
-- HTML Bootstrap versi 5.0
-- CSS dan JScript
-- Google Script Aplication
-
-Terdiri atas beberapa file :
-- Database : Sheet "SurveyData", "DataWE"
-- index.html (program utama) ditempatkan di GitHUB
-- DashWE.html ditempatkan di GitHUB
-- code.gs (program server side)
-- templatePDF.html (untuk menampilkan hasil ke bentuk file PDF, di tempatkan di Google script)
-
-Fitur Aplikasi:
-- Form Input Survey Kebugaran
-- Menghasilkan file pdf
-- File pdf dapat dikirim ke email dan wa
-- Penambahan Inputan untuk Data Sponsor/Pengundang
-- Hasil Survey TIDAK ditampilkan ke layar
-- Tampilan lebih Responsive 
-------------------------------------------------------------------->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -30,257 +7,138 @@ Fitur Aplikasi:
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Survey Kebugaran - WETools Versi 4</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-   
+  <title>Cek Kebugaran | WE Tools BERATidealku</title>
 <style>
-/* Style body */    
-body {
-  /* background-image: url('../images/Header_WETools.jpg'); */
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-attachment: fixed;
-  background-color: #f8f9fa;
-  min-height: 100vh;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-/* style header image */
-/* .header-image img { max-width: 100%; height: auto; } */
-
-/* Style Form dan Page */
-.page { display: none; }
-.page.active { display: block; }
-.progress-bar { background-color: #0b5ed7; }
-.form-icon { margin-right: 10px; }
-
-/* Notifikasi Message Box */
-.notification-message {
-  padding: 10px 15px;
-  border-radius: 4px;
-  margin-bottom: 12px;
-  font-size: 14px;
-  display: none;
-  align-items: center;
-  gap: 10px;    /* agar icon dan teks tidak dempet */
-  /* box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  width: 100%; */
-}
-.pesan-notif-icon {font-size: 18px;}
-.notification-error { background-color: #d9534f; color: white; }
-.notification-success { background-color: #0275d8; color: white; }
-.notification-warning { background-color: #f0ad4e; color: black; }
-
-/* Style button */
-.btn-custom { background-color: #002266; color: white; width: 100%; margin-bottom: 0.5rem; }
-.btn-custom:hover { background-color: #0b5ed7; color: white; }
-.btn-kirim { background-color: #002266; color: white; width: 100%; }
-.btn-kirim:hover { background-color: #0b5ed7; color: white; }
-
-/* Styel footer */
-.footer a:hover { color: #ff4d4d !important; }
-
-/* Style spinner */
-#loadingSpinner { display: none; text-align: center; padding: 20px; }
-#loadingSpinner .spinner-border { width: 3rem; height: 3rem; border-width: 0.25em; }
-
-/* Judul Header dan Menu */
-.brand-title { font-size: 12px; font:bold; color: #023581; line-height: 1; }
-.brand-subtitle { font-size: 10px; color: #6c757d; line-height: 1; }
-
-/* Styling untuk Ikon Sosial Media */
-.social-icon {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  transition: background-color 0.3s ease-in-out;
-}
-.social-icon i { color: #555; transition: color 0.3s ease-in-out; }
-.social-icon:hover { background-color: #dadada; }
-.social-icon:hover i { color: #dc3545; }
-
-/* Styling untuk Menu Utama */
-.main-menu-link {
-    font-weight: 500;
-    padding: 8px 12px !important;
-    border-radius: 6px;
-    transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out;
-}
-.main-menu-link:hover,
-.main-menu-link.active {
-    color: #dc3545 !important; 
-    background-color: #dadada;
+*{box-sizing:border-box}
+body{margin:0;color:#08192e;background:#f4f6f9;font:15px system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #e6eaf0}
+header div,main{width:min(1040px,93%);margin:auto;display:flex}
+header div{height:72px;align-items:center}
+header img{width:165px}
+header small{border-left:1px solid #ddd;margin-left:20px;padding-left:20px}
+strong{margin-left:auto;font-size:12px;color:#0d5eb8;background:#edf5ff;padding:6px 12px;border-radius:24px}
+main{align-items:flex-start;gap:28px;margin:32px auto}
+section{background:linear-gradient(#08192e 48%,#08192e05 88%,#08192e40),url(images/Hesty-lari-di-taman-optimized.webp) center bottom/auto 53% no-repeat,#08192e;width:35%;min-height:640px;border-radius:18px;color:white;padding:36px;position:sticky;top:20px}
+section small{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}
+section small:before,h2:before{content:"";display:inline-block;width:24px;height:3px;background:#f5821f;vertical-align:middle;margin-right:10px}
+h1{font-size:34px;letter-spacing:-1.4px;margin:12px 0 0;line-height:1.15}
+i{color:#f5821f;font-style:normal}
+p{line-height:1.55;color:#53657b;margin:8px 0 0}
+section p{color:#d3dfeb}
+nav{display:grid;gap:14px;margin-top:24px}
+nav div,article div{display:flex;align-items:center;gap:12px;font-weight:600}
+nav div{color:#cedbea}
+b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#203c5b;flex:none;font-size:14px}
+nav .active{color:white}
+nav .active b,button:last-child{background:#f5821f;color:#08192e}
+form{flex:1;min-width:0}
+.card,footer,dialog{background:white;border:1px solid #e1e8ef;border-radius:16px;padding:24px;box-shadow:0 5px 18px #08192e08;margin-bottom:16px}
+h2{margin:0;font-size:21px;letter-spacing:-.6px}
+h2:before{height:20px;width:4px;vertical-align:-3px;border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.wide{grid-column:1/-1}
+label{font-size:14px;font-weight:600}
+small{font-weight:400;color:#52647a}
+section small{color:white}
+span{display:block;position:relative;margin-top:7px}
+input,select,button{font:inherit;font-weight:400;font-size:16px;border:1px solid #cdd7e2;color:inherit;border-radius:9px;padding:0 12px;height:48px;background:white;width:100%;min-width:0}
+input:focus,select:focus{outline:3px solid #dcecff;border-color:#0d5eb8}
+em{position:absolute;right:11px;top:14px;color:#52647a;font-style:normal}
+input[type=number]{padding-right:38px;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+footer{position:sticky;bottom:0;display:flex;justify-content:center;gap:10px;padding:10px;box-shadow:0 -4px 18px #08192e0b}
+button{cursor:pointer;position:relative;width:clamp(134px,42vw,152px);height:36px;padding:0 3px;white-space:nowrap;font-size:clamp(12px,3.5vw,13px);font-weight:700;color:#0d5eb8;border-color:#b9d0ec}
+button:last-child{border:0}
+button::after{content:"";position:absolute;inset:-5px 0}
+button:hover{background:#0d5eb8;color:white}
+output{display:block;padding:16px 0 10px;font-weight:bold;color:#0d5eb8;font-size:13px;background:linear-gradient(to right,#0d5eb8 var(--p),#e6eaf0 var(--p)) bottom/100% 4px no-repeat}
+article{padding:18px 0;border-bottom:1px solid #e6eaf0}
+article div{align-items:start;line-height:1.5}
+article b{background:#eaf3ff;color:#0d5eb8;border-radius:8px;height:28px;font-size:13px}
+aside,aside label{display:flex;gap:10px;margin-top:7px}
+aside label{flex:0 1 96px;position:relative;gap:7px;font-size:13px;align-items:center;justify-content:center;cursor:pointer;border:1px solid #cdd7e2;height:36px;border-radius:8px}
+aside label:before{content:"";position:absolute;inset:-5px 0}
+aside label:has(:checked){background:#edf5ff;color:#0d5eb8;border-color:#0d5eb8}
+input[type=radio]{width:15px;height:15px;margin:0;accent-color:#0d5eb8}
+.center{text-align:center;padding:44px 24px}
+.center h2{margin-top:16px}
+.center h2:before{display:none}
+.note{background:#f4f6f9;color:#52647a;margin-top:24px;padding:14px;border-radius:10px;font-size:14px}
+@media(max-width:820px){header div{height:60px;width:90%}
+header img{width:143px}
+header small{display:none}
+main{display:block;margin:0 auto;width:100%}
+section{position:static;width:100%;min-height:0;border-radius:0;padding:20px 5% 40px;background:linear-gradient(105deg,#08192e 26%,#08192ebb),url(images/Hesty-lari-di-taman-optimized.webp) center 38%/cover}
+h1{font-size:28px;margin-top:6px}
+section p{font-size:14px;max-width:360px}
+nav{display:flex;gap:4px;justify-content:space-between;margin-top:18px}
+nav div{font-size:clamp(11px,3.25vw,15px);gap:5px}
+nav b{height:25px;width:25px;font-size:12px}
+form{margin:-20px auto 0;width:93%}
+.card{padding:18px 15px}
+h2{font-size:19px}
+.grid{gap:14px 10px}
+footer{margin:0 -3.76%;padding:10px 4% calc(10px + env(safe-area-inset-bottom));border-radius:0}
+p{font-size:14px}
+input,select{padding:0 8px}
+html{scroll-padding-bottom:90px}
 }
 
-/* Untuk membuat sudut navbar mengikuti card */
-.card > header:first-child > .navbar {
-    border-top-left-radius: var(--bs-card-border-radius);
-    border-top-right-radius: var(--bs-card-border-radius);
+button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button svg{width:17px;height:17px;flex:none}
+@media(max-width:340px){button:not([hidden]){gap:3px;padding:0}
+button svg{width:15px;height:15px}
+}
+#btnKirim{background:#087d43;color:white}
+#btnKirim:is(:hover,:active){background:#056337}
+
+.page:not(.active),.notification-message,.about-overlay,#hasilAnalisa,#loadingSpinner,#tampilCTA{display:none}
+
+.notification-message{position:fixed;z-index:10;top:12px;left:50%;transform:translateX(-50%);width:min(92%,540px);padding:16px;border-radius:12px;background:#fff3db;color:#623000;box-shadow:0 6px 25px #08192e35;pointer-events:none}
+
+.notification-success{background:#dbfaea;color:#075636}
+
+.notification-error{background:#ffe7e7;color:#802020}
+
+.about-overlay{position:fixed;inset:0;background:#08192ebb;align-items:center;justify-content:center;z-index:12}
+
+.about-form{background:white;padding:24px;border-radius:16px;text-align:center}
+
+input[readonly]{background:#f4f6f9;color:#53657b}
+
+.form-label{margin:0}
+
+#loadingSpinner:before{content:'';display:block;margin:auto;border:4px solid #e6eaf0;border-top-color:#0d5eb8;border-radius:50%;width:32px;height:32px;animation:spin 1s linear infinite}
+
+@keyframes spin{to{transform:rotate(360deg)}
 }
 
-/* About Form Overlay */
-.about-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  display: none; /* Hidden by default */
-}
-.about-form {
-  width: 100%;
-  max-width: 350px;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), 0 0 20px rgba(0, 0, 0, 0.1);
-  text-align: center;
+#btnKirim:disabled{cursor:wait;font-size:12px;opacity:.85}
+
+.credits{text-align:center;font-size:12px;color:#52647a;padding:16px}
+
+header a{display:flex}
+
+@media(max-width:820px){.credits{padding-bottom:24px}
 }
 
-/* --- Tampilan Mobile (Vertikal) --- */
-@media (max-width: 991.98px) {
-  .btn-custom, .btn-kirim { margin-bottom: 0.1rem; }
-  .navbar-collapse {
-    align-items: stretch;   /* stretch agar item bisa membentang penuh */
-    padding-top: 1rem;
-  }
-  /* Mengatur ulang posisi ikon medsos di mobile agar tetap di atas */
-  .navbar-collapse .mx-auto {
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-      flex-direction: row;
-      margin-bottom: 1rem;
-  }
-  /* Membuat item menu utama vertikal membentang penuh */
-  .navbar-nav:not(.mx-auto) .nav-item {
-      width: 100%;        /* Item <li> sekarang akan selebar container */
-  }
-  .navbar-nav:not(.mx-auto) .main-menu-link {
-      width: 100%;       /* Link <a> di dalamnya juga ikut membentang */
-      text-align: left;  /* Pastikan teks tetap rata kiri */
-  }
-}
-
-</style>
-</head>
-
+</style></head>
 <body>
-<div class="container mt-5 mb-5">
-  <div class="row justify-content-center">
-      <div class="card mx-auto card shadow p-0" style="max-width:1024px">
 
-        <!-- HEADER MENU -->
-        <header>
-          <!-- Navbar ini akan memiliki background abu-abu yang membentang penuh -->
-          <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #f1f1f1;">
-            <div class="container-fluid">
-              
-              <!-- Logo dan Nama Brand -->
-              <a class="navbar-brand d-flex align-items-center" href="#">
-                <img src="images/logo-WETools.png" alt="Logo" width="80" class="me-2">
-                <div class="d-none d-md-block">
-                  <div class="brand-title">WE Tools</div>
-                  <div class="brand-subtitle">Wellness Evaluation Tools</div>
-                </div>
-              </a>
-              
-              <!-- NON AKTIF
-              <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation" width="100%">
-                <span class="navbar-toggler-icon"></span>
-              </button>
-
-              <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav mx-auto">
-                  <li class="nav-item"><a class="nav-link social-icon" href="https://facebook.com/beratidealku"   target="_blank" title="Facebook"><i class="fab fa-facebook-f fa-lg"></i></a></li>
-                  <li class="nav-item"><a class="nav-link social-icon" href="https://www.instagram.com/hestyamin" target="_blank" title="Instagram"><i class="fab fa-instagram fa-lg"></i></a></li>
-                  <li class="nav-item"><a class="nav-link social-icon" href="https://www.youtube.com"             target="_blank" title="YouTube"><i class="fab fa-youtube fa-lg"></i></a></li>
-                </ul>
-                <ul class="navbar-nav gap-2">
-                  <li class="nav-item"><a class="nav-link main-menu-link" href="https://amihaji.github.io/wetools/">Home</a></li>
-                  <li class="nav-item"><a class="nav-link main-menu-link" href="#about">About</a></li>
-                </ul>
-              </div>
-              -->
-           
-            </div>
-          </nav>
-        </header>
-   
-        <!-- HEADER IMAGE -->
-        <!-- TIDAK DITAMPILKAN 
-        <div class="header-image">
-            <img src="images/Header_WETools.jpg" alt="Header Image" class="img-fluid">
-        </div>       
-        -->
-
-        <div class="card-body">
-          <div class="card-title text-white text-center p-1 rounded" style="background-color:#002266;">
-            <h4>SURVEY KEBUGARAN</h4>
-          </div>
-          <!-- <p>&nbsp;</p> -->  
-          <div class="progress mb-4">
-            <div id="progressBar" class="progress-bar" role="progressbar" style="width: 33%"></div>
-          </div>
-
-          <form id="fitnessForm" class="needs-validation" novalidate>
-            <!-- HALAMAN 1 -->
-            <div class="page active" id="page1">
-              <h5 class="mb-3"><i class="fa fa-database"></i> Data Survey (Wajib Isi)</h5>
-              <p class="text-muted mb-4">Silahkan memasukkan data, Hasil Evaluasi Kebugaran melalui Whatsapp Anda</p>
-              <div class="row g-3">
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"> <i class="fas fa-user-alt"> </i></span>
-                  <input type="text" id="mNama" class="form-control" placeholder="Input nama anda" oninput="this.value = this.value.toUpperCase().substring(0, 40)" maxlength="40" pattern="[A-Za-z ]+" required >
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"> <i class="fab fa-whatsapp"> </i></span>
-                  <input type="tel" id="mNomorHp" class="form-control" placeholder="Input nomor hp, contoh : 8114499640" required pattern="[0-9]{10,14}">
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"> <i class="fas fa-envelope-open-text"> </i></span>
-                  <input type="email" id="mEmail" class="form-control" placeholder="Input alamat email (optional)" oninput="this.value = this.value.toLowerCase()">
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"> <i class="far fa-calendar-check"> </i></span>
-                  <input type="number" id="mUmur" class="form-control" placeholder="Input usia antara 18-80 tahun" required min="18" max="80">
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"><i class="fas fa-venus-mars"></i></span>
-                  <select id="mJenisKelamin" class="form-select" required>
-                    <option value="">Pilih Gender...</option>
+<header><div><a href="#"><img src="images/logo-beratidealku.png" alt="Beratidealku"></a><small>WE Tools</small></div></header>
+<main><section><small>WE Tools</small><h1>Cek <i>kebugaran</i></h1><p id=caption></p><nav><div><b>1</b>Data diri</div><div><b>2</b>Kebiasaan</div><div><b>3</b>Hasil</div></nav></section>
+<form id="fitnessForm" novalidate><div hidden id="progressBar"></div>
+<!-- Data diri -->
+<div class="page active" id="page1"><div class=card><h2>Data diri</h2><p>Isi semua kolom kecuali yang bertanda opsional.</p><div class=grid>
+<label class="wide">Nama lengkap<span><input type="text" id="mNama" class="form-control" placeholder="Masukkan nama Anda" oninput="this.value = this.value.toUpperCase().substring(0, 40)" maxlength="40" pattern="[A-Za-z ]+" required ></span></label>
+<label class="wide">Nomor WhatsApp<span><input type="tel" id="mNomorHp" class="form-control" placeholder="Contoh 8114499640" required pattern="[0-9]{10,14}"></span></label>
+<label class="wide">Email <small>(opsional)</small><span><input type="email" id="mEmail" class="form-control" placeholder="nama@contoh.com" oninput="this.value = this.value.toLowerCase()"></span></label><label class="">Usia<span><input type="number" id="mUmur" class="form-control" placeholder="18 - 80" required min="18" max="80"><em>thn</em></span></label><label class="">Jenis kelamin<span><select id="mJenisKelamin" class="form-select" required>
+                    <option value="">Pilih</option>
                     <option value="Pria">Pria</option>
                     <option value="Wanita">Wanita</option>
-                  </select>
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"><i class="fas fa-weight"> </i></span>
-                  <input type="number" id="mBeratBadan" class="form-control" placeholder="Input berat badan (kg)" min="40" max="150">
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"> <i class="fas fa-ruler-vertical">  </i></span>
-                  <input type="number" id="mTinggiBadan" class="form-control" placeholder="Input tinggi badan (cm)" min="100" max="190">
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"><i class="fas fa-ribbon"> </i></span>
-                  <select id="mLingkarPerut" class="form-select" required>
-                    <option value="">Pilih Ukuran celana/Lingkar Perut...</option>
+                  </select></span></label></div></div><div class=card><h2>Ukuran tubuh dan aktivitas</h2><div class=grid><label class="">Berat badan<span><input type="number" id="mBeratBadan" class="form-control" placeholder="40 - 150" min="40" max="150"><em>kg</em></span></label><label class="">Tinggi badan<span><input type="number" id="mTinggiBadan" class="form-control" placeholder="100 - 190" min="100" max="190"><em>cm</em></span></label>
+<label class="wide">Ukuran celana / lingkar perut<span><select id="mLingkarPerut" class="form-select" required>
+                    <option value="">Pilih ukuran</option>
                     <option value="68">26 = Lingkar 68 cm</option>
                     <option value="70">27 = Lingkar 70 cm</option>
                     <option value="72">28 = Lingkar 72 cm</option>
@@ -303,232 +161,39 @@ body {
                     <option value="106">45 = Lingkar 106 cm</option>
                     <option value="108">46 = Lingkar 108 cm</option>
                     <option value="110">47 = Lingkar 110 cm</option>
-                  </select>
-                </div>
-
-                <div class="input-group mt-2">
-                  <span class="input-group-text"><i class="fas fa-dumbbell"></i></span>
-                  <select id="mAktivitasFisik" class="form-select" required>
-                    <option value="">Pilih aktifitas yang dijalani...</option>
+                  </select></span></label>
+<label class="wide">Aktivitas fisik<span><select id="mAktivitasFisik" class="form-select" required>
+                    <option value="">Pilih tingkat aktivitas</option>
                     <option value="Sedikit/Tidak Olahraga">Sedikit/Tidak Olahraga</option>
                     <option value="Olahraga ringan 1-3 hari/minggu">Olahraga ringan 1-3 hari/minggu</option>
                     <option value="Olahraga moderat 3-5 hari/minggu">Olahraga moderat 3-5 hari/minggu</option>
                     <option value="Olahraga berat 6-7 hari per minggu">Olahraga berat 6-7 hari/minggu</option>
                     <option value="Olahraga sangat aktif + Kegiatan fisik">Olahraga aktif + Kegiatan fisik</option>
-                  </select>
-                </div>
-              </div>
-              
-              <!-- Pesan notifikasi Halaman 1 -->
-              <div id="pesanNotification1" class="notification-message" style="margin-top:5px; width:100%;">
-                  <i id="pesanNotifIcon1" class="pesan-notif-icon"></i><span id="pesanNotifText1"></span>
-              </div>
-              <!-- Navigasi Hamalan1 -->
-              <div id="formMessage1" class="mt-3"></div>
-              <div class="d-flex flex-column flex-md-row justify-content-center gap-2 mt-2">
-                <button type="button" class="btn btn-primary btn-sm" style="width: 100%;" onclick="resetForm()">
-                  <i class="fas fa-rotate-left me-2"></i> Reset
-                </button>
-                <button type="button" class="btn btn-primary btn-sm" style="width: 100%;" onclick="validatePage1()">
-                  <i class="fas fa-arrow-right me-2"></i> Berikutnya
-                </button>
-              </div>
-            </div>
-
-            <!-- HALAMAN 2 -->
-            <div class="page" id="page2">
-              <h5 class="mb-3"><i class="fas fa-list-check me-2"></i>Jawab sesuai yang anda rasakan (Wajib Isi)</h5>
-              <div class="row g-3">
-
-                <!--PERTANYAAN FUNGSIONAL 1-18 -->
-                <div class="col-md-12">
-                  <label class="form-label">1. Sarapan Setiap Pagi</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mSarapan" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mSarapan" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">2. Menu sarapan nasi goreng, roti, kue</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mMenu" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mMenu" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">3. Sering merasa ngantuk terutama setelah makan </label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mNgantuk" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mNgantuk" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">4. Sering lelah, lesu dan kurang berstamina</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mLelah" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mLelah" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">5. Sering merasakan gangguan lambung</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mLambung" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mLambung" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">6. Sering merasa lapar atau haus</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mLapar" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mLapar" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">7. Minum air putih 8 gelas/hari</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mAir" value="Ya" required><label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mAir" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">8. Mengkonsumsi makanan instant, minuman manis, ultra processed food dan sejenisnya</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mKonsumsi" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mKonsumsi" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">9. BAB tidak lancar</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mBab" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mBab" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">10. Sering keram / kesemutan</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mKeram" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mKeram" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">11. Tidur malam paling lambat pukul 10 malam, selama 6-8 jam/hari</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mTidur" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mTidur" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">12. Berolahraga minimum 30 menit setiap 3-5 hari dalam seminggu</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mOlahraga" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mOlahraga" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">13. Kurang minum tetapi sering buang air kecil</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mBak" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mBak" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">14. Kerutan di kulit wajah sebelum usia 40 tahun</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mKerutan" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mKerutan" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">15. Sulit tidur / cemas / kurang konsentrasi</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mSulit" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mSulit" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">16. Berat badan naik 3kg dalam 3 bulan</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mBBNaik" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mBBNaik" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">17. Merokok (termasuk rokok elektrik)</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mRokok" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mRokok" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-                <div class="col-md-12">
-                  <label class="form-label">18. Minum alkohol</label><br><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mAlkohol" value="Ya" required>
-                  <label class="form-check-label">Ya</label></div><div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="mAlkohol" value="Tidak">
-                  <label class="form-check-label">Tidak</label></div>
-                </div>
-              </div>
-
-              <!-- DATA SPONSOR -->
-              <div class="border p-3 rounded bg-light mt-4">
-                <h6><i class="fas fa-user me-2"></i>Data Sponsor (Opsional)</h6>
-                <div class="mb-12"><label class="form-label">Nama Sponsor</label>
-                  <input type="text" id="mSponsor" class="form-control" placeholder="Masukkan Nama Sponsor jika ada" oninput="this.value = this.value.toUpperCase().substring(0, 40)"></div>
-                <div class="mb-12"><label class="form-label">HP Sponsor</label>
-                  <input type="tel" id="mHpSponsor" class="form-control" placeholder="Nomor WA tanpa awal angka 0" pattern="[0-9]{10,14}"></div>
-              </div>
-
-              <!-- Pesan notifikasi Halaman 2 -->
-              <div id="pesanNotification2" class="notification-message" style="margin-top:5px; width:100%;">
-                <i id="pesanNotifIcon2" class="pesan-notif-icon"></i><span id="pesanNotifText2"></span>
-              </div>
-             
-              <!-- Navigasi Halaman2 -->
-              <div id="formMessage2" class="mt-3"></div>
-              <div class="d-flex flex-column flex-md-row justify-content-center gap-2 mt-2">
-                <button type="button" class="btn btn-primary btn-sm" style="width: 100%;" onclick="navigate(2, 1)">
-                  <i class="fas fa-arrow-left me-2"></i> Sebelumnya
-                </button>
-                <button type="button" class="btn btn-primary btn-sm" style="width: 100%;" onclick="validatePage2()">
-                  <i class="fas fa-paper-plane me-2"></i> Submit
-                </button>
-              </div>
-            </div>
-
-            <!-- HALAMAN 3 --> 
-            <div class="page" id="page3">
-              <!-- Tampilkan Load spinner -->
-              <div id="loadingSpinner" class="text-center my-3">
-                  <div class="spinner-border text-primary" role="status"></div>
-                  <p class="mt-2">Memproses data...</p>
-              </div>
-              <div id="hasilAnalisa" style="display: none;">
-                <!-- TAMPILKAN HASIL EVALUASI -->
-                <h5 class="mb-3"><i class="fas fa-chart-line form-icon"></i>Hasil Evaluasi</h5>
-                <!-- DISINI UNTUK MENAMPILKAN HASIL EVALUASI DGN JSCRIPT -->
-              </div> 
-
-              <!-- TAMPILKAN TOMBOL CTA -->
-              <div id="tampilCTA" style="display: none;">
-                <div class="border p-3 rounded bg-light mt-4">    
-                  <h5 style="text-align: center; color:#3c68f8;" >SELAMAT,</h5>
-                  <h6 style="text-align: center; color:#3c68f8;">Anda sudah berhasil menyelesaikan survey kebugaran Anda, <br>Silahkan lihat hasilnya di WA atau email Anda, dengan klik <strong>"KIRIM HASIL SURVEY"</strong></h6>
-                  <div class="text-center text-muted mt-3"><small>Hasil Analisa ini hanya bersifat umum saja dan bukan merupakan pengganti diagnosa medis</small></div>
-                  <div class="d-flex justify-content-center mt-3"><div style="max-width: 50%;"><button id="btnKirim" class="btn btn-success" onclick="handleKirimSurvey()"><i class="fas fa-share-square me-2"></i>KIRIM HASIL SURVEY</button></div></div>
-                </div>
-              </div>  
-            </div>
-          </form>
-        </div>
-        
-        <footer class="footer mb-3 text-white text-center p-2 rounded" style="background-color: #002266; margin-left: 15px; margin-right: 15px;">
-          <!-- WETools Versi 5.0 © 2025 | <a href="https://www.beratidealku.com" class="text-white">www.beratidealku.com</a> - All rights reserved -->
-          WETools Versi 5.0 © 2025 | Power By : beratidealku - All rights reserved
-        </footer>
-    </div>
-  </div>
-</div>
-
-<!-- About Overlay -->
+                  </select></span></label></div></div><div id="formMessage1"></div><div class="notification-message" role="status" id="pesanNotification1"><i id="pesanNotifIcon1"></i><span id="pesanNotifText1"></span></div><footer><button type="button"  onclick="resetForm()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset</button><button type="button"  onclick="validatePage1()">Berikutnya<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M10 8l4 4-4 4"/></svg></button></footer></div>
+<!-- Pertanyaan dan sponsor -->
+<div class="page" id="page2"><div class=card><h2>Kebiasaan dan kondisi tubuh</h2><p>Jawab sesuai yang Anda rasakan.</p><output></output>
+<article><div class="col-md-12" style="display:block"><div><b>01</b><span class="form-label">Sarapan Setiap Pagi</span></div><aside><label><input class="form-check-input" type="radio" name="mSarapan" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mSarapan" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>02</b><span class="form-label">Menu sarapan nasi goreng, roti, kue</span></div><aside><label><input class="form-check-input" type="radio" name="mMenu" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mMenu" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>03</b><span class="form-label">Sering merasa ngantuk terutama setelah makan </span></div><aside><label><input class="form-check-input" type="radio" name="mNgantuk" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mNgantuk" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>04</b><span class="form-label">Sering lelah, lesu dan kurang berstamina</span></div><aside><label><input class="form-check-input" type="radio" name="mLelah" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mLelah" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>05</b><span class="form-label">Sering merasakan gangguan lambung</span></div><aside><label><input class="form-check-input" type="radio" name="mLambung" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mLambung" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>06</b><span class="form-label">Sering merasa lapar atau haus</span></div><aside><label><input class="form-check-input" type="radio" name="mLapar" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mLapar" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>07</b><span class="form-label">Minum air putih 8 gelas/hari</span></div><aside><label><input class="form-check-input" type="radio" name="mAir" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mAir" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>08</b><span class="form-label">Mengkonsumsi makanan instant, minuman manis, ultra processed food dan sejenisnya</span></div><aside><label><input class="form-check-input" type="radio" name="mKonsumsi" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mKonsumsi" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>09</b><span class="form-label">BAB tidak lancar</span></div><aside><label><input class="form-check-input" type="radio" name="mBab" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mBab" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>10</b><span class="form-label">Sering keram / kesemutan</span></div><aside><label><input class="form-check-input" type="radio" name="mKeram" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mKeram" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>11</b><span class="form-label">Tidur malam paling lambat pukul 10 malam, selama 6-8 jam/hari</span></div><aside><label><input class="form-check-input" type="radio" name="mTidur" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mTidur" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>12</b><span class="form-label">Berolahraga minimum 30 menit setiap 3-5 hari dalam seminggu</span></div><aside><label><input class="form-check-input" type="radio" name="mOlahraga" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mOlahraga" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>13</b><span class="form-label">Kurang minum tetapi sering buang air kecil</span></div><aside><label><input class="form-check-input" type="radio" name="mBak" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mBak" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>14</b><span class="form-label">Kerutan di kulit wajah sebelum usia 40 tahun</span></div><aside><label><input class="form-check-input" type="radio" name="mKerutan" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mKerutan" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>15</b><span class="form-label">Sulit tidur / cemas / kurang konsentrasi</span></div><aside><label><input class="form-check-input" type="radio" name="mSulit" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mSulit" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>16</b><span class="form-label">Berat badan naik 3kg dalam 3 bulan</span></div><aside><label><input class="form-check-input" type="radio" name="mBBNaik" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mBBNaik" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>17</b><span class="form-label">Merokok (termasuk rokok elektrik)</span></div><aside><label><input class="form-check-input" type="radio" name="mRokok" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mRokok" value="Tidak">Tidak</label></aside></div></article>
+<article><div class="col-md-12" style="display:block"><div><b>18</b><span class="form-label">Minum alkohol</span></div><aside><label><input class="form-check-input" type="radio" name="mAlkohol" value="Ya" required>Ya</label><label><input class="form-check-input" type="radio" name="mAlkohol" value="Tidak">Tidak</label></aside></div></article></div><div class=card><h2>Data sponsor <small>(opsional)</small></h2><div class=grid>
+<label class="wide">Nama sponsor<span><input type="text" id="mSponsor" class="form-control" placeholder="Masukkan nama sponsor" oninput="this.value = this.value.toUpperCase().substring(0, 40)"></span></label>
+<label class="wide">WhatsApp sponsor<span><input type="tel" id="mHpSponsor" class="form-control" placeholder="Tanpa angka 0 di awal" pattern="[0-9]{10,14}"></span></label></div></div><div id="formMessage2"></div><div class="notification-message" role="status" id="pesanNotification2"><i id="pesanNotifIcon2"></i><span id="pesanNotifText2"></span></div><footer><button type="button"  onclick="navigate(2, 1)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M14 8l-4 4 4 4"/></svg>Sebelumnya</button><button type="button"  onclick="validatePage2()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M7 12l3.5 3.5L17 9"/></svg>Submit</button></footer></div>
+<!-- Permintaan hasil -->
+<div class="page" id="page3"><div id="formMessage3"></div><div class="notification-message" role="status" id="pesanNotification3"><i id="pesanNotifIcon3"></i><span id="pesanNotifText3"></span></div><div class="card center" role="status" id="loadingSpinner">Memproses data...</div><div id="hasilAnalisa"></div><div id="tampilCTA"><div class="card center"><svg width=70 viewBox="0 0 64 64"><circle cx=32 cy=32 r=32 fill="#e8f2ff"/><path d="M17 32l10 10 20-20" fill="none" stroke="#0d5eb8" stroke-width=5 stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Survei selesai</h2><p>Pilih “Kirim Hasil Survei” untuk meminta hasil evaluasi melalui WhatsApp atau email.</p><div class=note>Hasil analisis bersifat umum dan tidak menggantikan diagnosis medis.</div></div><footer><button type="button" id="btnKirim" onclick="handleKirimSurvey()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L15 22l-4-9-9-4Z M11 13L22 2"/></svg>Kirim Hasil Survei</button></footer></div></div></form></main><div class="credits">WETools Versi 5.0 © 2025 | Power By : beratidealku - All rights reserved</div><!-- About Overlay -->
 <div class="about-overlay" id="aboutOverlay">
   <div class="about-form">
     <h5 class="mb-2">Aplikasi WETools Versi 5.0</h5>
@@ -541,8 +206,6 @@ body {
   </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Custom JS Untuk Load URL public  -->
 <script src="js/jsLoadUrlPublic.js"></script>
 
@@ -642,6 +305,9 @@ function applySponsorToForm(name, phone, lockFields) {
   if (phone) sponsorPhoneEl.value = String(phone).replace(/\D/g, '').replace(/^0+/, '').substring(0, 14);
 
   if (lockFields) {
+    // Pertahankan sponsor otomatis saat pengguna mereset form.
+    sponsorEl.defaultValue = sponsorEl.value;
+    sponsorPhoneEl.defaultValue = sponsorPhoneEl.value;
     sponsorEl.readOnly = true;
     sponsorPhoneEl.readOnly = true;
     sponsorEl.style.cursor = 'no-drop';
@@ -716,6 +382,7 @@ function navigate(from, to) {
     
     document.getElementById("page" + to).classList.add("active");
     updateProgressBar(to);
+    tampilkanTahap(to);
     const msgBox = document.getElementById("formMessage" + to);
     if (msgBox) msgBox.innerHTML = "";
 }
@@ -961,13 +628,13 @@ function tampilkanHasilEvaluasi(data) {
 // ****************************************
 function handleKirimSurvey() {
   const btnKirim = document.getElementById("btnKirim");
-  btnKirim.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mengirim...';
+  btnKirim.innerHTML = 'Mengirim...';
   btnKirim.disabled = true;
 
   if (!window.dataTerakhir) {
     showPesan('error', " ERROR : Data survey tidak ditemukan. Silahkan submit ulang");
     //showMessage(3, "Data survey tidak ditemukan. Silakan submit ulang", "error");
-    btnKirim.innerHTML = '<i class="fas fa-share-square me-2"></i>KIRIM HASIL SURVEY';
+    btnKirim.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L15 22l-4-9-9-4Z M11 13L22 2"/></svg>Kirim Hasil Survei';
     btnKirim.disabled = false;
     return;
   }
@@ -982,7 +649,7 @@ function handleKirimSurvey() {
     body: payload
   })
   .then(() => {
-    btnKirim.innerHTML = '<i class="fas fa-paper-plane me-2"></i>PERMINTAAN DIKIRIM';
+    btnKirim.innerHTML = 'Permintaan dikirim';
     btnKirim.disabled = true;
     setTimeout(() => {
     // Pada mode no-cors browser tidak bisa membaca respons detail dari server,
@@ -998,7 +665,7 @@ function handleKirimSurvey() {
   })
   .catch(error => {
     //console.error("Error:", error);
-    btnKirim.innerHTML = '<i class="fas fa-share-square me-2"></i>KIRIM HASIL SURVEY';
+    btnKirim.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L15 22l-4-9-9-4Z M11 13L22 2"/></svg>Kirim Hasil Survei';
     btnKirim.disabled = false;
     showPesan('error', " ERROR : Gagal mengirim permintaan " + error.message);
   })
@@ -1014,7 +681,7 @@ function resetForm() {
     document.getElementById("loadingSpinner").style.display = "none";
     document.getElementById("hasilAnalisa").style.display = "none";
     document.getElementById("tampilCTA").style.display = "none";
-    btnKirim.innerHTML = '<i class="fas fa-share-square me-2"></i>KIRIM HASIL SURVEY';
+    btnKirim.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L15 22l-4-9-9-4Z M11 13L22 2"/></svg>Kirim Hasil Survei';
     btnKirim.disabled = false;
     window.dataTerakhir = null;
     showPesan('success', " SUKSES : Form berhasil direset. Silakan isi kembali.");
@@ -1071,6 +738,30 @@ function showPesan(type, message, duration = 3000) {
   }, duration);
 }
 
-</script>
-</body>
-</html>
+
+// Sinkronkan indikator dan posisi layar dengan halaman yang aktif.
+function tampilkanTahap(n) {
+  document.querySelectorAll('nav div').forEach((item,i)=>{
+    item.classList.toggle('active', i+1===n);
+    item.querySelector('b').textContent=i+1<n?'✓':i+1;
+  });
+  document.getElementById('caption').textContent=[
+    'Masukkan kontak untuk menerima hasil evaluasi kebugaran Anda.',
+    'Pilih Ya atau Tidak untuk setiap pertanyaan.',
+    'Periksa WhatsApp atau email setelah meminta hasil.'
+  ][n-1];
+  window.scrollTo(0,0);
+}
+function hitungJawaban() {
+  const jumlah=document.querySelectorAll('article input:checked').length;
+  const indikator=document.querySelector('output');
+  indikator.textContent=jumlah+' dari 18 dijawab';
+  indikator.style.setProperty('--p',jumlah/18*100+'%');
+}
+const survei=document.getElementById('fitnessForm');
+survei.addEventListener('change',hitungJawaban);
+survei.addEventListener('reset',()=>queueMicrotask(hitungJawaban));
+window.addEventListener('pageshow',hitungJawaban);
+tampilkanTahap(1);
+hitungJawaban();
+</script></body></html>
