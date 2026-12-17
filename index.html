@@ -25,11 +25,24 @@
     -->
     <!-- Informasi dasar dokumen: encoding karakter & skala tampilan di perangkat mobile -->
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Judul yang tampil di tab browser & hasil pencarian Google -->
-    <title>BERATidealku | Gaya Hidup Sehat & Aktif | FIT Challenge Programme</title>
+    <title>FIT Challenge | Kelas Kebugaran Online BERATidealku</title>
     <!-- Deskripsi & kata kunci untuk SEO (optimasi mesin pencari) -->
-    <meta name="description" content="Bergabunglah dengan FIT Challenge Programme by BERATidealku, program transformasi kebugaran yang menyenangkan dengan bimbingan coach profesional.">
+    <meta name="description" content="Ikuti FIT Challenge bersama Hesty Husain. Pelajari panduan menu harian, latihan, dan dukungan komunitas. Cek kebugaran Anda sebelum mendaftar.">
+    <link rel="canonical" href="https://www.beratidealku.com/">
+    <meta name="theme-color" content="#ffffff">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.beratidealku.com/">
+    <meta property="og:title" content="FIT Challenge | Kelas Kebugaran Online BERATidealku">
+    <meta property="og:description" content="Ikuti FIT Challenge bersama Hesty Husain. Pelajari panduan menu harian, latihan, dan dukungan komunitas. Cek kebugaran Anda sebelum mendaftar.">
+    <meta property="og:image" content="https://www.beratidealku.com/images/Hesty-lari-di-taman-optimized.webp">
+    <meta property="og:image:alt" content="Hesty berolahraga di taman">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "WebPage", "name": "FIT Challenge | Kelas Kebugaran Online BERATidealku", "url": "https://www.beratidealku.com/", "description": "Ikuti FIT Challenge bersama Hesty Husain. Pelajari panduan menu harian, latihan, dan dukungan komunitas. Cek kebugaran Anda sebelum mendaftar.", "inLanguage": "id-ID", "image": "https://www.beratidealku.com/images/Hesty-lari-di-taman-optimized.webp", "isPartOf": {"@type": "WebSite", "name": "BERATidealku", "url": "https://www.beratidealku.com/"}}
+    </script>
     <meta name="keywords" content="gaya hidup sehat, kebugaran, weight loss challenge, fit challenge, hidup sehat, berat ideal">
     <!-- Kode verifikasi kepemilikan situs di Google Search Console -->
     <meta name="google-site-verification" content="Jyw_mpxcDPRJUOvqGGhxhqqFf_eoW4WnAQBodseJ7g8">
@@ -548,10 +561,10 @@
             transition: var(--t);
         }
         .service-card:hover .icon-wrapper { background: var(--navy-900); color: var(--orange); }
-        .service-card h5 { font-size: 1rem; font-weight: 700; color: var(--navy-900); margin-bottom: 8px; }
+        .service-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy-900); margin-bottom: 8px; }
         .service-card p { font-size: .84rem; line-height: 1.8; color: var(--text-soft); margin: 0; }
         .services-layout .row > div:first-child .service-card { background: var(--navy-900); border-color: var(--navy-900); }
-        .services-layout .row > div:first-child .service-card h5 { color: var(--white); }
+        .services-layout .row > div:first-child .service-card h3 { color: var(--white); }
         .services-layout .row > div:first-child .service-card p { color: #b9c7d8; }
         .services-layout .row > div:first-child .icon-wrapper { background: rgba(255, 255, 255, .1); color: var(--orange); }
         .services-layout .row > div:last-child .service-card { background: var(--orange-light); border-color: #f2ddc6; }
@@ -701,7 +714,7 @@
         /* Kaki halaman: logo, kontak, tautan menu, sosial media, dan hak cipta */
         footer { background: #061426; color: rgba(255, 255, 255, .66); padding: 64px 0 0; }
         footer .brand { display: block; margin-bottom: 20px; }
-        footer .brand img { max-height: 36px; filter: brightness(0) invert(1); }
+        footer .brand img { width:auto; max-height: 36px; filter: brightness(0) invert(1); }
         footer h6 { color: var(--white); font-size: .8rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 20px; }
         footer ul { list-style: none; padding: 0; margin: 0; }
         footer ul li { margin-bottom: 10px; font-size: .85rem; line-height: 1.7; }
@@ -797,25 +810,56 @@
         }
 
         /* <=991px: layout tablet/mobile, menu lipat Bootstrap, dan testimoni berupa carousel. */
-        @media (max-width: 991px) {
+        @media (max-width: 991.98px) {
             .container { max-width: 800px; }
             .topbar-inner { justify-content: center; }
             .topbar-social { display: none; }
-            .navbar-nav { align-items: stretch; padding: 12px 0 6px; }
-            .navbar-login .nav-item { margin: 6px 0 0; }
-            .navbar-login .nav-link { text-align: center; }
-            .hero-section .container { padding-bottom: 128px; }
-            /* Gradien menjadi vertikal agar teks pada layar kecil tetap jelas. */
-            .hero-media::after {
-                background: linear-gradient(180deg,
-                    rgba(8, 25, 46, .55) 0%,
-                    rgba(8, 25, 46, .9) 55%,
-                    var(--navy-900) 100%);
+            /* Menu asli selalu terlihat, dengan ruang untuk navigasi sistem HP. */
+            :root { --dock: calc(68px + env(safe-area-inset-bottom)); }
+            html { scroll-padding-bottom: var(--dock); }
+            body { padding-bottom: var(--dock); }
+            .topbar { display:none; } /* Kontak juga tersedia di footer. */
+            .navbar { padding-top:env(safe-area-inset-top); }
+            .navbar .container { min-height:60px; flex-wrap:nowrap; }
+
+            #navbarNav { display:flex; flex:0 0 auto; }
+            .navbar-login .nav-item { margin:0; }
+            .navbar-login .nav-link { display:flex; align-items:center; min-height:44px; padding:8px 15px !important; }
+            #navbarNav .mx-auto {
+                position:fixed; bottom:0; left:0; right:0; background:white;
+                display:grid; grid-template-columns: 1fr 1fr 1.15fr 1.35fr;
+                gap:0; padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+                border-top:1px solid var(--line); box-shadow:0 -5px 20px #08192e10;
             }
-            .hero-copy { max-width: 100%; padding-top: 56px; }
-            /* Keterangan foto tidak lagi melayang, tetapi mengikuti alur konten. */
-            .hero-image-caption { position: static; width: 100%; max-width: 420px; margin: 34px 0 0; }
-            .hero-stats-wrap { margin-top: -74px; }
+            #navbarNav .mx-auto a {
+                display:flex; flex-direction:column; justify-content:center; align-items:center;
+                min-height:59px; padding:0; gap:3px; font-size:clamp(.65rem,2.95vw,.82rem);
+                letter-spacing:0; line-height:1.2; text-align:center; white-space:normal;
+            }
+            #navbarNav .mx-auto a::after { display:none; }
+            #navbarNav .mx-auto i { font-size:17px; padding:6px 16px; border-radius:24px; }
+            #navbarNav a[aria-current] i, #navbarNav .mx-auto a:active i { background:var(--navy-900); color:var(--orange); }
+            .back-to-top { position:static; margin-left:auto; margin-right:8px; flex:none; box-shadow:none; }
+            .navbar-brand img { max-width:min(41vw, 180px); height:auto; }
+            .modal-box { max-height:88dvh; overflow:auto; padding:22px 16px; }
+            .hero-section .container { padding-bottom:76px; }
+            .hero-media { height:clamp(300px,88vw,440px); }
+            .hero-media .hero-img { object-position:50% 30%; }
+            .hero-media::after { background:linear-gradient(180deg,#08192e12 12%,#08192ecc 61%,var(--navy-900) 100%); }
+            .hero-copy { max-width:100%; padding-top:clamp(166px,49vw,250px); }
+            .hero-eyebrow { margin-bottom:10px; color:white; }
+            .hero-badge { margin-bottom:12px; background:#08192e99; }
+            .hero-title { margin-bottom:14px; letter-spacing:-.035em; line-height:1.13; }
+            .hero-subtitle { font-size:.95rem; line-height:1.55; margin-bottom:20px; }
+            .hero-image-caption { position:static; width:100%; max-width:420px; margin:20px 0 0; }
+            .hero-stats-wrap { margin-top:-52px; }
+            .hero-copy > *, .hero-image-caption, .hero-stats { animation:none; opacity:1; }
+            .hero-actions .btn-primary-custom:not(:hover), .cta-section .btn-cta:not(:hover) { color:var(--navy-900); }
+            @media (max-height:500px) and (orientation:landscape) {
+                .hero-copy { padding-top:24px; }
+                .hero-media::after { background:linear-gradient(#08192eaa,var(--navy-900)); }
+                .navbar .container { min-height:48px; }
+            }
             .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .stats-intro { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); padding: 22px 24px; }
             .services-layout .section-header { display: block; }
@@ -849,29 +893,25 @@
 
         /* <=575px: khusus HP kecil, perkecil teks/jarak dan susun layanan dalam satu kolom. */
         @media (max-width: 575px) {
-            .container { padding-inline: 20px; }
-            .navbar .container { min-height: 66px; }
-            .navbar-brand img { max-height: 32px; }
-            .hero-copy { padding-top: 40px; }
-            .hero-eyebrow { font-size: .56rem; letter-spacing: 1.2px; gap: 9px; }
-            .hero-title { font-size: clamp(2.1rem, 8.6vw, 2.7rem); letter-spacing: -1px; }
-            .hero-subtitle { font-size: .9rem; }
-            .hero-actions { gap: 10px !important; }
-            /* Tombol hero memenuhi lebar wadah agar lebih mudah disentuh. */
-            .hero-actions > * { width: 100%; }
-            .hero-section .container { padding-bottom: 108px; }
-            .hero-image-caption { max-width: 100%; }
-            .hero-stats-wrap { margin-top: -64px; }
-            .hero-stats .stat { padding: 20px 8px; }
+
+            .container { padding-inline: clamp(15px, 4.6vw, 22px); }
+            .hero-title { font-size: clamp(1.45rem, 7.65vw, 2.7rem); }
+            .hero-eyebrow { font-size: .61rem; letter-spacing: 1px; gap: 8px; }
+            .hero-actions { display:grid !important; grid-template-columns: 1.45fr 1fr; gap: 9px !important; }
+            .hero-actions > * { padding: 10px 4px; font-size: clamp(.78rem, 3.65vw, .94rem); gap: 6px; }
+            .about-section .row, footer .row { --bs-gutter-x: 0; }
+            .hero-image-caption { padding: 12px; gap: 10px; }
+            .stats-intro { padding: 12px 16px; }
+            .hero-stats .stat { padding: 14px 4px; }
             .hero-stats .stat-number { font-size: 1.4rem; letter-spacing: -.5px; }
-            .hero-stats .stat-label { font-size: .64rem; line-height: 1.4; }
+            .hero-stats .stat-label { display:block; font-size: .72rem; line-height: 1.4; }
             .services-section, .about-section, .testimonial-section { padding: 56px 0; }
             .section-header h2, .about-section h2 { font-size: 2rem; }
             /* Kartu layanan satu kolom; di dalam kartu, ikon di kiri dan teks di kanan. */
             .services-layout .row { grid-template-columns: 1fr; gap: 14px; }
-            .service-card { min-height: 0; padding: 22px; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 4px 16px; }
+            .service-card { min-height: 0; padding: 16px; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 4px 16px; }
             .service-card .icon-wrapper { grid-row: span 2; width: 46px; height: 46px; margin: 0; }
-            .service-card h5 { margin: 0; }
+            .service-card h3 { margin: 0; }
             .coach-signature { flex-wrap: wrap; }
             .about-section .btn-about { width: 100%; }
             .testimonial-carousel-item { min-height: 380px; padding: 26px 20px; }
@@ -881,9 +921,17 @@
             .challenge-action { padding: 24px 20px; }
             footer { padding: 44px 0 0; }
             footer .copyright { justify-content: center; text-align: center; }
-            .back-to-top { right: 18px; bottom: 18px; }
+
         }
 
+        @media (max-width:575px) and (max-height:700px) {
+            .hero-media { height:230px; }
+            .hero-copy { padding-top:108px; }
+            .hero-eyebrow { margin-bottom:6px; }
+            .hero-badge { margin-bottom:8px; padding:4px 12px; }
+            .hero-title { margin-bottom:10px; }
+            .hero-subtitle { font-size:.9rem; line-height:1.45; margin-bottom:14px; }
+        }
         /* Hormati pengaturan perangkat untuk mengurangi gerakan: matikan animasi dan transisi. */
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
@@ -895,7 +943,7 @@
 <body>
 
     <!-- Preloader : layar loading singkat, disembunyikan otomatis oleh script di bawah -->
-    <div id="preloader">
+    <div id="preloader" hidden>
         <div class="spinner"></div>
         <div class="loading-text">Loading ...</div>
     </div>
@@ -919,21 +967,19 @@
     <nav class="navbar navbar-expand-lg sticky-top" id="navbar">
         <div class="container">
             <a class="navbar-brand" href="#home">
-                <img src="images/logo-beratidealku.png" alt="BERATidealku">
+                <img src="images/logo-beratidealku.png" alt="BERATidealku" width="199" height="38">
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Buka menu navigasi">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            
 
-            <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link" href="#tentang">Tentang</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#layanan">Layanan</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#testimonial">Testimonial</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#tantangan">FIT Challenge</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tentang"><i aria-hidden="true" class="fas fa-user d-lg-none"></i>Tentang</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#layanan"><i aria-hidden="true" class="fas fa-th-large d-lg-none"></i>Layanan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#testimonial"><i aria-hidden="true" class="fas fa-comments d-lg-none"></i>Testimonial</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tantangan"><i aria-hidden="true" class="fas fa-flag d-lg-none"></i>FIT Challenge</a></li>
                 </ul>
-                <!-- Login di ujung kanan desktop; tetap di dalam menu lipat pada mobile. -->
+                <!-- Login di ujung kanan desktop; di kanan atas pada HP. -->
                 <ul class="navbar-nav navbar-login">
                     <li class="nav-item"><a class="nav-link" href="https://amihaji.github.io/beratideal/loginBeratideal"><i class="fas fa-right-to-bracket me-2" aria-hidden="true"></i>Login</a></li>
                 </ul>
@@ -945,7 +991,7 @@
     <!-- Hero : banner pembuka dengan foto latar, judul, dan tombol ajakan "Mulai Sekarang" -->
     <section class="hero-section" id="home">
         <div class="hero-media">
-            <img src="images/Hesty-lari-di-taman-optimized.webp" alt="Gaya Hidup Sehat dan Aktif" class="hero-img" width="1200" height="670" fetchpriority="high" decoding="async">
+            <img src="images/Hesty-lari-di-taman-optimized.webp" alt="Hesty berolahraga di taman" class="hero-img" width="1200" height="670" fetchpriority="high" decoding="async">
         </div>
 
         <div class="container">
@@ -1011,56 +1057,56 @@
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-utensils"></i></div>
-                        <h5>Meal Plan</h5>
+                        <h3>Meal Plan</h3>
                         <p>Panduan menu harian sesuai kebutuhan dan target Anda</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-dumbbell"></i></div>
-                        <h5>Panduan Olahraga</h5>
+                        <h3>Panduan Olahraga</h3>
                         <p>Rekomendasi latihan sesuai kondisi tubuh Anda</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-gift"></i></div>
-                        <h5>Loyalty Program</h5>
+                        <h3>Loyalty Program</h3>
                         <p>Kumpulkan poin dan tukarkan dengan hadiah menarik</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-users"></i></div>
-                        <h5>Komunitas</h5>
+                        <h3>Komunitas</h3>
                         <p>Dukungan dari sesama pejuang hidup sehat</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-user-check"></i></div>
-                        <h5>Bimbingan Coach</h5>
+                        <h3>Bimbingan Coach</h3>
                         <p>Pendampingan personal agar diet lebih efektif</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-video"></i></div>
-                        <h5>Free Akses Zoom</h5>
+                        <h3>Free Akses Zoom</h3>
                         <p>Healthy Talk bersama Nutritionist & Dokter</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-cocktail"></i></div>
-                        <h5>Meal Replacement</h5>
+                        <h3>Meal Replacement</h3>
                         <p>Produk pengganti makanan bergizi & mengenyangkan</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="service-card">
                         <div class="icon-wrapper"><i class="fas fa-clipboard-list"></i></div>
-                        <h5>Tips Sehat</h5>
+                        <h3>Tips Sehat</h3>
                         <p>Informasi kesehatan & kebugaran terstruktur</p>
                     </div>
                 </div>
@@ -1293,7 +1339,7 @@
             <div class="row g-4">
                 <div class="col-md-4">
                     <a href="#" class="brand">
-                        <img src="images/logo-beratidealku.png" alt="BERATidealku">
+                        <img src="images/logo-beratidealku.png" alt="BERATidealku" width="199" height="38">
                     </a>
                     <ul>
                         <li><i class="far fa-clock me-2"></i> Senin-Sabtu : 8am – 11am</li>
@@ -1347,7 +1393,7 @@
     </div>
 
     <!-- Bootstrap JS : menjalankan komponen interaktif (navbar lipat, carousel, modal bawaan) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
         // =====================================================================
@@ -1496,6 +1542,34 @@
                 tutupModal();
             }
         });
+
+        // Tempatkan tombol kembali di header HP agar tidak menutup konten.
+        const posisiAwal = document.createComment('Posisi tombol desktop');
+        backToTop.before(posisiAwal);
+        function posisiTombol() {
+            if (layarHP.matches) document.getElementById('navbarNav').before(backToTop);
+            else posisiAwal.after(backToTop);
+        }
+        // Tandai bagian yang sedang dibaca pada navigasi bawah HP.
+        const menuHP = [...document.querySelectorAll('#navbarNav a[href^="#"]')];
+        const bagianHP = [...document.querySelectorAll('main section[id]:not(#home)')];
+        const layarHP = matchMedia('(max-width: 991.98px)');
+        posisiTombol();
+        layarHP.addEventListener('change', posisiTombol);
+        function tandaiBagian() {
+            if (!layarHP.matches) return;
+            let aktif = '';
+            for (const bagian of bagianHP) {
+                if (bagian.getBoundingClientRect().top <= innerHeight * .4) aktif = '#' + bagian.id;
+            }
+            for (const item of menuHP) {
+                if (item.hash === aktif) item.setAttribute('aria-current', 'location');
+                else item.removeAttribute('aria-current');
+            }
+        }
+        addEventListener('scroll', tandaiBagian, {passive:true});
+        addEventListener('resize', tandaiBagian);
+        tandaiBagian();
     </script>
 
 </body>
