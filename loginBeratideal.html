@@ -57,9 +57,10 @@ dengan hak aksesnya
 <body>
   <div class="login-card">
     <div class="login-header">
-      <h4 class="mt-0 mb-0">Silahkan Login</h4>
+      <h4 class="mt-0 mb-0">Login Admin &amp; Member</h4>
     </div>
     <div class="login-body">
+      <a href="https://script.google.com/macros/s/AKfycbyqG-wRre6eHZAAbxFyvk58C5MxGWIjeij0UEGpEL0R7cu0h9krhpSn-9MhGSremrywhw/exec" class="btn btn-outline-primary w-100 mb-3" referrerpolicy="no-referrer">Masuk FIT Challenge</a>
       <div class="mb-3">
         <label for="userId" class="form-label">User ID</label>
         <div class="input-group">
@@ -282,58 +283,14 @@ dengan hak aksesnya
 
           console.log('🔄 Redirect ke:', redirectPage);
           
-          // AMBIL PROGRESS DARI SERVER jika diarahkan ke program Fit Challenge
           if (redirectPage === 'prog10hari.html') {
-            const progressCallback = 'cb_progress_' + Date.now();
-            const progressScript = document.createElement('script');
-            
-            progressScript.src = `${URL_dbUser}?action=getLastProgress&userId=${encodeURIComponent(response.userId)}&callback=${progressCallback}`;
-            
-            window[progressCallback] = function(progressData) {
-              console.log('📥 Progress dari server:', progressData);
-              
-              // SIMPAN KE LOCALSTORAGE
-              localStorage.setItem('progressData', JSON.stringify(progressData));
-              
-              // SIMPAN STATUS PER ITEM
-              if (progressData.perkenalan) {
-                localStorage.setItem('perkenalanSelesai', 'true');
-              }
-              if (progressData.materiHari1) {
-                localStorage.setItem('materi_hari_1', 'completed');
-              }
-              if (progressData.mealplanHari1) {
-                localStorage.setItem('mealplan_hari_1', 'completed');
-              }
-              
-              showNotification('success', 'Login berhasil! Mengarahkan...');
-              setTimeout(() => {
-                window.location.href = redirectPage;
-              }, 1000);
-              
-              document.body.removeChild(progressScript);
-              delete window[progressCallback];
-            };
-            
-            progressScript.onerror = () => {
-              console.warn('⚠️ Gagal ambil progress, lanjut tanpa progress');
-              showNotification('success', 'Login berhasil! Mengarahkan...');
-              setTimeout(() => {
-                window.location.href = redirectPage;
-              }, 1000);
-              document.body.removeChild(progressScript);
-              delete window[progressCallback];
-            };
-            
-            document.body.appendChild(progressScript);
-          } else {
-            // Admin atau Member - langsung redirect tanpa ambil progress
-            showNotification('success', 'Login berhasil! Mengarahkan...');
-            setTimeout(() => {
-              window.location.href = redirectPage;
-            }, 1000);
+            clearUserSession();
+            window.location.replace('https://script.google.com/macros/s/AKfycbyqG-wRre6eHZAAbxFyvk58C5MxGWIjeij0UEGpEL0R7cu0h9krhpSn-9MhGSremrywhw/exec');
+            return;
           }
-          
+          showNotification('success', 'Login berhasil! Mengarahkan...');
+          setTimeout(() => { window.location.href = redirectPage; }, 1000);
+
         } else {
           showNotification('error', response.message || 'Login gagal!');
         }
