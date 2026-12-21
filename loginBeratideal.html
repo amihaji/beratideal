@@ -61,6 +61,82 @@ document.getElementById('configError').hidden=ready;
 const pwd=document.getElementById('pass'),submitBtn=document.getElementById('masuk'),errorBox=document.getElementById('configError');
 // Runs inside the verified portal. The load endpoint authorizes participants only.
 function install39(){
+ // R47E.2 | Indikator di tombol pemicu dan konfirmasi HTML.
+ const themeE=document.createElement('style');
+ themeE.textContent=`
+ @keyframes putarE{to{transform:rotate(360deg)}}
+ button[data-proses-e]{cursor:wait!important;opacity:.86!important}
+ button[data-proses-e]::before{content:""!important;display:inline-block!important;width:14px!important;height:14px!important;box-sizing:border-box;border:2px solid currentColor!important;border-right-color:transparent!important;border-radius:50%!important;animation:putarE .55s linear infinite!important;vertical-align:middle;margin-right:5px;flex:none}
+ button[data-proses-e]>svg{display:none!important}
+ dialog#pesanE{width:min(390px,92vw);padding:22px;border:0;border-top:4px solid #fa9135;border-radius:15px;background:white;color:#102b48;text-align:left;box-shadow:0 18px 65px #071e3b35}
+ #pesanE::backdrop{background:#081f3d65}
+ #pesanE h3{font:700 18px system-ui;margin:0 0 8px}
+ #pesanE p{font:14px/1.55 system-ui;margin:0 0 19px;color:#38516a}
+ #pesanE div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+ #pesanE button{border-radius:9px;background:white;border:1px solid #c9daea;padding:10px 16px;color:#164e81;font:600 14px system-ui;cursor:pointer}
+ #pesanE button:last-child{background:#ff953e;color:#102a46;border-color:#ff953e}
+ `;
+ document.head.append(themeE);
+ let pemicuE=null,sibukE=false;
+ // Tangkap juga submit melalui Enter dan klik ikon di dalam tombol.
+ function tangkapE(e){
+   if(sibukE){e.preventDefault();e.stopImmediatePropagation();return}
+   if(e.type!=='click'&&e.type!=='submit')return;
+   const b=e.submitter||e.target.closest('button')||(e.type==='submit'&&e.target.querySelector('button[type=submit]'));
+   if(b){pemicuE=b;queueMicrotask(()=>{if(pemicuE===b)pemicuE=null})}
+ }
+ for(const type of ['click','submit','keydown','beforeinput','pointerdown','change'])document.addEventListener(type,tangkapE,true);
+ function mulaiE(b){
+   sibukE=true;
+   if(b){b.setAttribute('data-proses-e','');b.setAttribute('aria-busy','true')}
+   return ()=>{
+     if(b){b.removeAttribute('data-proses-e');b.removeAttribute('aria-busy')}
+     sibukE=false
+   }
+ }
+ function tanyaE(title,text,yes,action){
+   if(sibukE||document.getElementById('pesanE'))return;
+   const origin=pemicuE||document.activeElement;
+   const dlg=document.createElement('dialog');
+   dlg.id='pesanE';dlg.setAttribute('aria-labelledby','judulE');dlg.setAttribute('aria-describedby','teksE');
+   dlg.innerHTML='<h3 id="judulE"></h3><p id="teksE"></p><div><button type="button" autofocus>Batal</button><button type="button"></button></div>';
+   dlg.querySelector('h3').textContent=title;dlg.querySelector('p').textContent=text;
+   const [cancel,ok]=dlg.querySelectorAll('button');ok.textContent=yes;
+   cancel.onclick=()=>dlg.close();
+   dlg.onclose=()=>dlg.remove();
+   ok.onclick=()=>{
+     dlg.close();dlg.remove();
+     pemicuE=origin;
+     try{action()}finally{pemicuE=null}
+   };
+   document.body.append(dlg);dlg.showModal()
+ }
+ // Pertahankan penanganan sesi dan kesalahan portal. Tidak ada timer minimum.
+ run21=async function(fn){
+   if(sibukE)return;
+   const stop=mulaiE(pemicuE||document.activeElement?.closest('button'));
+   try{return await fn()}
+   catch(e){
+     if(/Sesi berakhir/.test(e.message)){
+       clearSession26();
+       if(!$('#auth21').open){end26('Sesi berakhir. Silakan masuk kembali.');return}
+     }
+     if(!$('#auth21').open&&$('#app21').hidden&&document.body.contains($('#auth21')))$('#auth21').showModal();
+     if($('#auth21').open)$('#loginError').textContent=e.message;
+     else msg(e.message+' Jika sesi berakhir atau data berubah, muat ulang halaman.')
+   }finally{stop()}
+ };
+ // Kirim hanya setelah persetujuan. Buka WhatsApp langsung dari klik konfirmasi.
+ wa21=function(text,after){
+   const lanjut=()=>{
+     if(!window.LOCAL_R21)window.open('https://wa.me/'+coachPhone+'?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
+     if(after)after()
+   };
+   if(window.LOCAL_R21)return tanyaE('Uji WhatsApp','Konfirmasi draf tanpa mengirim pesan?','Konfirmasi',lanjut);
+   if(!coachPhone)return tanyaE('Pilih kontak coach','Nomor coach belum tersedia. Pilih kontak secara manual di WhatsApp.','Buka WhatsApp',lanjut);
+   lanjut();return true
+ };
+
  // R47C. ID Tracking tetap 5. Semua data peserta hanya dipakai di tab ini.
  const guides47 = new Map();
  const asset47 = file => new URL('mealplan-r47/'+file,parent.document.baseURI).href;
@@ -236,14 +312,17 @@ function install39(){
      for(const child of label.childNodes)if(child.nodeType===3)child.textContent='';
      const panel=node('div',null,'pe'),toggle=button('',()=>{area.hidden=!area.hidden;sync(false)}),area=node('div'),status=node('small'),tabs=node('div',null,'tabs'),picker=node('div'),rows=node('div'),note=node('textarea'),error=node('small',null,'warn');
      note.placeholder='Catatan tambahan (opsional)';note.setAttribute('aria-label','Catatan tambahan');note.maxLength=500;note.rows=1;note.value=m.note;
-     area.hidden=i!==0;area.append(tabs,picker,rows,note,error,button('Simpan draf',()=>{
+     area.hidden=i!==0;area.append(tabs,picker,rows,note,error,button('Simpan draf',event=>{
        if(!sync(true))return;
-       area.hidden=true;sync(false);toggle.focus()
+       const stop=mulaiE(event.currentTarget);
+       requestAnimationFrame(()=>requestAnimationFrame(()=>{
+         try{area.hidden=true;sync(false);toggle.focus()}finally{stop()}
+       }))
      },'orange'),node('small','Draf hanya di tab ini. Kirim kelima menu dengan tombol Selesai Meal Plan.'));
      panel.append(toggle,status,area);entry.append(panel);
      function sync(write=true){
        const text=teksE(m),ok=!!text&&text.length<=2000;
-       toggle.textContent=(area.hidden?'Buka':'Tutup')+' isi makanan'+(m.items.length?' · '+m.items.length:'');
+       toggle.textContent=(area.hidden?'Lihat Pilihan Makanan':'Tutup Pilihan Makanan')+(m.items.length?' · '+m.items.length:'');
        toggle.setAttribute('aria-expanded',String(!area.hidden));
        error.textContent=text.length>2000?'Ringkas catatan hingga 2.000 karakter.':!text?(m.items.length?'Isi jumlah lebih dari 0 sampai 99.999.':'Pilih atau tambah makanan.'):'';
        status.textContent=m.items.length?m.items.map(t=>t.name+' ('+(t.qty||'?')+' '+t.unit+')').join(', ')+' · '+ringkasE(m.items):'';
@@ -262,7 +341,11 @@ function install39(){
        });sync()
      }
      function add(name,id='',qty='1',unit='porsi',replace=false){
-       if(replace&&m.items.length&&!confirm('Ganti daftar makanan ini? Foto dan catatan tetap tersimpan.'))return;
+       if(replace&&m.items.length){
+         tanyaE('Ganti pilihan makanan?','Foto dan catatan tetap tersimpan.','Ganti',()=>{
+           m.items=[];add(name,id,qty,unit)
+         });return
+       }
        if(replace)m.items=[];
        m.items.push({name,id,qty,unit});drawRows();
        if(!qty)rows.lastChild.querySelector('input').focus()
@@ -298,7 +381,10 @@ function install39(){
    });
    const finish=box.querySelector('.action'),send=finish.onclick;
    finish.onclick=()=>{
-     if(day===d&&!stats[d][1]&&!finish.disabled&&confirm('Kirim dan kunci lima catatan makan hari ini? Setelah selesai, foto dan isi makanan tidak bisa diubah.'))send.call(finish)
+     if(day!==d||stats[d][1]||finish.disabled)return;
+     tanyaE('Selesaikan Meal Plan?','Kelima catatan akan dikirim. Foto dan pilihan makanan tidak dapat diubah setelah selesai.','Ya, selesai',()=>{
+       if(day===d&&!stats[d][1]&&!finish.disabled)send.call(finish)
+     })
    }
  }
 
@@ -503,6 +589,10 @@ form.onsubmit=async event=>{
      .replace('const profile=await api21(\'profile\')',`let profile;
       try{await refresh21();auth.close();$('#app21').hidden=false;return}
       catch(e){if(e.message!=='Akses ditolak.')throw e;profile=await api21('profile')}`)
+     .replace(/Isi makanan/g,'Pilihan Makanan')
+     .replace('<dialog id=progress21>Memproses data…</dialog>','<dialog id=progress21></dialog>')
+     .replace(/function wa21\(text\)\{[\s\S]*?\n\}/,'function wa21(text){}')
+     .replace('send.onclick=()=>{if(send.disabled||!wa21(q(".message").innerText))return;c.sent=c.text.trim();if(!panel.hidden)toggle.click();update();finish.focus({preventScroll:true})}', 'send.onclick=()=>{if(!send.disabled)wa21(q(".message").innerText,()=>{c.sent=c.text.trim();if(!panel.hidden)toggle.click();update();finish.focus({preventScroll:true})})}')
      .replace('function start21(){',()=>install39.toString()+'\nfunction start21(){ install39();')
      .replace(/(history(?:\.(?:pushState|replaceState)|\[swap\?['"]replaceState['"]:['"]pushState['"]\])\(\{[^{}\n]+\},''),[^)\n]+\)/g,'$1)')
      .replace(/<img src="data:image\/png;base64,[^"]+" alt="Logo" width="199"[^>]*>/,'<img src="images/logo-beratidealku.png" alt="Beratidealku" width="199" height="38" class="me-2">')
