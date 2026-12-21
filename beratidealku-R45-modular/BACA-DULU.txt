@@ -1,0 +1,146 @@
+BERATIDEALKU | FIT CHALLENGE R45
+Panduan pemasangan dan belajar • 21 Desember 2026
+
+PILIH SATU CARA PEMASANGAN
+
+Gunakan proyek Apps Script Beratidealku FIT Challenge R32 Produksi yang
+sebelumnya berisi satu Code.gs. Simpan salinan kode aktif dan catat versi
+deployment lama. Acuan R45 adalah file R36 yang Anda lampirkan, ditambah
+perbaikan Water R44. Jika ada perubahan lain setelah itu, bandingkan dahulu.
+
+A. Sekali tempel
+Gunakan Beratidealku-R45.gs yang dibagikan terpisah dari ZIP. Ganti seluruh
+isi Code.gs dengan isi file tersebut. Jangan menambahkan modul dari ZIP.
+Cari nama bagian melalui Ctrl+F. Fungsi sama dengan paket 15 file.
+
+B. Pisahkan file di editor seperti susunan dalam ZIP
+1. Ekstrak ZIP. Di editor gunakan Code.gs yang sudah ada.
+2. Salin isi Code.gs dari ZIP ke Code.gs di editor. File ini hanya satu modul.
+3. Tambahkan 14 file lain lewat tombol + di samping Files lalu Script.
+   Masukkan nama tanpa ekstensi .gs jika editor menambahkannya otomatis.
+   Salin isi masing-masing file sesuai nama. Gunakan satu proyek yang sama.
+4. Pastikan ada tepat 15 file .gs dari daftar di bawah. Jangan ikut menempel
+   file gabungan, kode R44 atau file panduan. Simpan setelah seluruhnya masuk.
+
+SETELAH MEMILIH A ATAU B
+Jangan menjalankan aktifkanProduksi_ atau doPost dari tombol Run.
+Gunakan Deploy > Manage deployments. Pilih Web App yang URL-nya cocok
+dengan URL_loginBeratideal di js/jsLoadUrlPublic.js. Edit, pilih New version,
+lalu Deploy. Pertahankan pengaturan akses dan URL lama. Tidak perlu mengedit
+GitHub, mengubah spreadsheet, atau memasang ulang script proyek lain.
+
+UJI SETELAH DEPLOY
+Keluar, masuk kembali dan buka Hari 1 pada akun yang memiliki data Water lama.
+Pastikan pilihan Kurang dari 1 liter tercentang untuk data Kurang dari 1 ltr.
+Keempat pilihan, Simpan dan Selesai harus terkunci. Buka Workout, periksa
+foto dan jam, lalu cek video Materi dan logout. Gunakan akun uji untuk
+mencoba penyimpanan baru. Jika gagal, arahkan deployment yang sama kembali
+ke versi lama dan pulihkan kode editor dari cadangan sebelum mengedit lagi.
+
+CARA MEMPELAJARI SATU FITUR
+1. Mulai dari Code.gs. doPost menerima permintaan browser. web36_ membaca
+   JSON. fitApi mengecek sesi dan mengarahkan permintaan peserta ke execute_.
+2. Di Program.gs cari request.op dan lihat perbedaan load dan write.
+   Nomor tugas 0 Materi, 1 Meal Plan, 2 Workout, 3 Water, 4 Istirahat,
+   5 Tracking, 6 Tanya Coach, 7 Selesai. Hari 0 khusus perkenalan.
+3. Cari legacy27_ di Legacy.gs. Kolom AA adalah kolom ke-27, sehingga
+   array JavaScript membacanya dari indeks 26. AB menyimpan status OK.
+   Pilihan Water bernilai 0, 1, 2 atau 3. Nilai 0 sah, sedangkan -1
+   berarti teks tidak dikenali. Jangan mengganti pemeriksaan dengan if(water).
+4. Di Aktivitas.gs cari task === 3. Lanjutkan ke saveProgramRow_ di
+   Database.gs untuk melihat bagaimana teks asupan ditulis kembali ke AA.
+   Layar dan tombol disabled ditangani portal, bukan fungsi penulisan.
+5. Untuk mempelajari rumus, mulai dari hitungParameter di Kebugaran.gs.
+   Pustaka bcrypt dipisah dengan lisensi dan konstanta aslinya. Angka yang
+   panjang pada bagian tersebut tidak perlu diedit.
+
+INDEKS
+Angka dalam kurung adalah nomor baris pada edisi satu file asli.
+
+Code.gs (25)
+Pintu masuk website dan pemuatan portal
+  web36_
+  doPost
+  doGet
+  siapkan_
+  fitApi
+
+Config.gs (243)
+ID spreadsheet, kolom status dan tingkat aktivitas
+  DB, COL, LEVELS, userDB26, deny30_, legacyDb27
+
+Database.gs (273)
+Pembacaan tabel dan penulisan progres harian
+  sheet_
+  read27_
+  saveProgramRow_
+
+Authentication.gs (375)
+Akun, hak akses dan pemeriksaan kata sandi
+  account30_
+  verify30_
+  login30_
+
+Session.gs (511)
+Pemeriksaan token dan masa berlaku sesi
+  readSession_
+
+Program.gs (538)
+Penggabungan progres dan urutan program sepuluh hari
+  execute_
+
+Aktivitas.gs (754)
+Validasi aktivitas, penyimpanan foto dan penguncian
+  applyActivity_
+
+Tracking.gs (831)
+Validasi enam masukan tracking dan perhitungan hasil
+  evaluateTracking_
+
+Kebugaran.gs (866)
+Rumus yang dipakai untuk sembilan hasil evaluasi
+  hitungParameter
+  calculateBBIdeal
+  calculateIMT
+  calculateLemakTubuh
+  calculateLemakPerut
+  calculateMassaOtot
+  calculateBMR
+  calculateKalori
+  calculateProtein
+  calculateSkor
+
+Quiz.gs (1091)
+Bank soal, penilaian dan sertifikat PDF
+  bank_
+  gradeQuiz_
+  getCertificate_
+
+Feedback.gs (1173)
+Validasi testimoni dan pencegahan kiriman ganda
+  saveFeedback_
+
+Legacy.gs (1205)
+Pembacaan riwayat kelas lama tanpa mengubah sumbernya
+  legacy27_
+  legacyProfile27_
+  image27_
+
+Utilities.gs (1351)
+Penyeragaman teks dan pemeriksaan syarat
+  norm_
+  require_
+
+Library_Bcrypt.gs (1378)
+Pustaka pihak ketiga untuk verifikasi kata sandi
+  bcrypt30_.compareSync
+
+Setup.gs (1441)
+Pemeriksaan awal khusus pemilik proyek
+  aktifkanProduksi_
+
+PENGUJIAN LOKAL
+Kedua bentuk R45 dibandingkan dengan R44 melalui 132 pemeriksaan per versi
+menggunakan layanan tiruan. Hasil dan isi tabel simulasi sama. Login JSON,
+hak akses dan 14 pemeriksaan Water diuji terpisah. Belum diuji pada layanan
+Google aktif, pembuatan PDF nyata atau browser peserta.

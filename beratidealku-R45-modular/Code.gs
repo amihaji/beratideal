@@ -1,0 +1,216 @@
+/*======================================================================
+ * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
+ * 01 / 15     Code.gs
+ * Pintu masuk website dan pemuatan portal
+ *
+ *   web36_
+ *   doPost
+ *   doGet
+ *   siapkan_
+ *   fitApi
+ *
+ * R44 mempertahankan data Water lama. R45 memisahkan tugas dan dokumentasi.
+ ======================================================================*/
+/**
+ * Membaca permintaan JSON dari halaman login dan meneruskannya ke fitApi.
+ * Masukan: e berisi isi POST dari browser.
+ * Hasil: Respons JSON, termasuk portal bila login berhasil.
+ */
+function web36_(e) {
+  let out = {
+    ok: false,
+    message: 'Data tidak valid.'
+  };
+  try {
+    const request = JSON.parse(e.postData.contents);
+    // Website memakai client web36. Portal dikirim hanya setelah login berhasil.
+    if (request.client === 'web36') {
+      out = fitApi(request);
+      if (out.ok && request.op === 'login') {
+        out.portal = siapkan_(true, null, true);
+      }
+    }
+  } catch (err) {
+    out = {
+      ok: false,
+      message: 'Aplikasi belum dapat dimuat. Silakan coba kembali.'
+    };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Memilih jalur JSON atau formulir login biasa.
+ * Masukan: e adalah peristiwa POST dari Apps Script.
+ * Hasil: Respons JSON atau halaman HTML.
+ */
+function doPost(e) {
+  if (e && e.postData && /^text\/plain/i.test(e.postData.type || '') && !e.queryString) {
+    return web36_(e);
+  }
+  const input = e && e.parameter || {};
+  const result = e && e.postData && !e.queryString && e.postData.length <= 5000 ? fitApi({
+    op: 'login',
+    id: input.uid,
+    pass: input.password
+  }) : null;
+  if (!result || !result.ok || !/^([a-f0-9-]{72})$/i.test(result.token || '')) {
+    const msg = result &&
+        String(result.message).startsWith('Terlalu banyak') ? 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.' : 'Login belum berhasil. Periksa User ID, password, dan akses akun.';
+    return HtmlService.createHtmlOutput('<main style="font:16px/1.6 system-ui;color:#12395e;max-width:380px;margin:12vh auto;padding:22px"><h2>Beratidealku</h2><p>' + msg + '</p><a href="https://www.beratidealku.com/loginBeratideal.html" target="_top">Kembali ke Login</a></main>').setTitle('Login | Beratidealku').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
+  return siapkan_(true, result.token).setTitle('Beratidealku').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/**
+ * Memilih beranda atau halaman login.
+ * Masukan: e memuat parameter page pada URL.
+ * Hasil: Halaman HTML sesuai permintaan.
+ */
+function doGet(e) {
+  if (e?.parameter?.page === 'beranda') {
+    const b = DriveApp.getFileById('12T6WEmolWx0d9dQ7jz03KEwdAVKQEt1a').getBlob();
+    const sha = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b.getBytes()).map(n => ('0' + (n & 255).toString(16)).slice(-2)).join('');
+    require_(sha === '08cc5b1802fddc241e1ebfee67efd4b25afdf821e5b1c9431c1705976589561c', 'Salinan halaman berubah.');
+    return HtmlService.createHtmlOutput(b.getDataAsString('UTF-8')
+        .replaceAll('FITURL27', ScriptApp.getService().getUrl())).setTitle('Beratidealku | FIT Challenge R32').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
+  return siapkan_(true).setTitle('Beratidealku | Login').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/**
+ * Memeriksa struktur data dan berkas portal, lalu menyiapkan halaman.
+ * Masukan: web menandai akses web, entryToken membawa sesi, raw36 meminta HTML mentah.
+ * Hasil: Teks HTML atau objek HtmlOutput.
+ */
+function siapkan_(web = false, entryToken = null, raw36 = false) {
+  require_(sheet_('PROGRAM').getRange('BB1').getValue() === 'R21 JSON' &&
+      sheet_('FEEDBACK') &&
+      sheet_('HASIL_QUIZ'), 'Periksa struktur tabel peserta.');
+  const file = DriveApp.getFileById('1LMvf9zC2LwDFSvZMlbcuLr5RKMAN8r9q').getBlob();
+  const sha = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, file.getBytes()).map(n => ('0' + (n & 255).toString(16)).slice(-2)).join('');
+  // Cocokkan sidik berkas portal sebelum mengirim HTML ke browser.
+  require_(sha === 'bec9ff9bf105606be781c3d3d927c891f5a5071888721b475128d1f486230e19', 'File tampilan berubah. Gunakan versi asli R32.');
+  const properties = PropertiesService.getScriptProperties();
+  if (!properties.getProperty('FILES32')) {
+    require_(!web, 'Kelas sedang disiapkan.');
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      if (!properties.getProperty('FILES32')) {
+        properties.setProperty('FILES32', DriveApp.createFolder('FIT Challenge - Foto Peserta R32').getId());
+      }
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  if (raw36) {
+    return file.getDataAsString('UTF-8');
+  }
+  const url = ScriptApp.getService().getUrl() || '';
+  const html = file.getDataAsString('UTF-8')
+      .replaceAll('fitID31', 'fitID32')
+      .replace('Contoh hari yang sudah selesai. Foto dan keterangan lama tidak tersedia dalam simulasi.', 'Meal Plan sudah selesai di kelas sebelumnya.')
+      .replace('<script>const paths', '<script>window.loginURL26=' + JSON.stringify(url) + ';const paths');
+  if (entryToken) {
+    const marker = 'let session21=(()=>{';
+    const end = ',remote={},quizItems=';
+    const start = html.indexOf(marker);
+    const stop = html.indexOf(end, start);
+    require_(start > 0 && stop > start, 'Periksa versi login.');
+    const init = "let session21=(()=>{const t=" + JSON.stringify(entryToken) + ";try{sessionStorage.setItem('fitID34',t)}catch{}return t})()";
+    return HtmlService.createHtmlOutput((html.slice(0, start) + init + html.slice(stop)).replaceAll('fitID33', 'fitID34'));
+  }
+  return HtmlService.createHtmlOutput(html.replaceAll('fitID33', 'fitID34'));
+}
+
+/**
+ * Memeriksa sesi dan peran sebelum meneruskan operasi ke fungsi tujuan.
+ * Masukan: request.op menentukan operasi. Token diperlukan setelah login.
+ * Hasil: Objek dengan ok dan hasil operasi atau pesan kesalahan.
+ */
+function fitApi(request) {
+  try {
+    require_(PropertiesService.getScriptProperties().getProperty('READY32') === 'yes', 'Kelas belum aktif.');
+    const c = CacheService.getScriptCache();
+    const binding = 'web34';
+    require_(['profile', 'dashboard', 'login', 'logout', 'video', 'photo', 'load', 'feedback', 'quiz', 'certificate', 'write'].includes(request.op));
+    if (request.op === 'login') {
+      return login30_(request, c, binding);
+    }
+    const {
+      key,
+      session
+    } = readSession_(request, c, binding);
+    if (request.op === 'logout') {
+      c.remove(key);
+      return {
+        ok: true
+      };
+    }
+    // Baca ulang hak akses agar perubahan peran langsung terdeteksi.
+    const user = account30_(session.id.slice(4));
+    require_(user && session.role === user.role && session.id === user.id, 'Sesi berakhir. Masuk kembali.');
+    if (request.op === 'profile') {
+      return {
+        ok: true,
+        role: user.role,
+        userId: user.userId,
+        userHP: user.userHP,
+        userName: user.name,
+        access: user.access
+      };
+    }
+    if (user.role !== 'peserta') {
+      require_(request.op === 'dashboard', 'Akses ditolak.');
+      const dashboard = DriveApp.getFileById('18G43E2T1avcIcXpURIv1b3Fvx0fL5iM4').getBlob();
+      const sha = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, dashboard.getBytes()).map(n => ('0' + (n & 255).toString(16)).slice(-2)).join('');
+      require_(sha === '5c9cfb47b08a481af1c99e37ad465e74254132159041bcfd63b0162cb024d8ba', 'Periksa berkas dashboard.');
+      return {
+        ok: true,
+        html: dashboard.getDataAsString('UTF-8').replaceAll('{{ROLE33}}', user.role === 'admin' ? 'Admin' : 'Member')
+      };
+    }
+    require_(request.op !== 'dashboard', 'Akses ditolak.');
+    if (request.op === 'video') {
+      require_(/^(panduan|intro[1-3]|hari([1-9]|10)|resep([1-9]|1[0-9]|2[0-6]))$/.test(request.media));
+      const source = PropertiesService.getScriptProperties().getProperty('VIDEO_' + request.media);
+      if (!source && request.media.startsWith('resep')) {
+        return {
+          ok: true,
+          video: null
+        };
+      }
+      const file = DriveApp.getFileById(source || '1bqRwDogOPOvv-vyzMMGxaOETsLG_kPqC');
+      require_(file.getSize() < 12000000, 'Berkas terlalu besar.');
+      return {
+        ok: true,
+        sample: !source,
+        video: Utilities.base64Encode(file.getBlob().getBytes())
+      };
+    }
+    if (['photo', 'load'].includes(request.op)) {
+      return {
+        ok: true,
+        ...execute_(user, request)
+      };
+    }
+    // Kunci proses tulis agar dua permintaan tidak mengubah baris bersamaan.
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      return {
+        ok: true,
+        ...execute_(user, request)
+      };
+    } finally {
+      SpreadsheetApp.flush();
+      lock.releaseLock();
+    }
+  } catch (e) {
+    return {
+      ok: false,
+      message: e.fit ? e.message.slice(0, 220) : 'Layanan belum tersedia. Silakan coba kembali.'
+    };
+  }
+}
