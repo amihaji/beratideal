@@ -1,12 +1,47 @@
 <!doctype html>
-<html lang="id"><head>
+<html lang="id">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
 <title>Login | Beratidealku</title>
-<style>body{font:16px/1.6 system-ui;color:#12395e;background:#f5f8fb;margin:15vh auto;padding:20px;text-align:center}a{display:inline-block;padding:12px 22px;background:#ff942e;color:#08192e;border-radius:10px;text-decoration:none;font-weight:700}</style>
-</head><body>
-<h1>Beratidealku</h1><p>Membuka halaman login...</p>
-<a href="https://script.google.com/macros/s/AKfycbyqG-wRre6eHZAAbxFyvk58C5MxGWIjeij0UEGpEL0R7cu0h9krhpSn-9MhGSremrywhw/exec">Login</a>
-<script>location.replace(document.querySelector('a').href)</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f2f6fa;color:#102942;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px}
+main{background:white;border-radius:20px;width:min(100%,400px);box-shadow:0 12px 45px #132f5014;overflow:hidden}
+header{background:linear-gradient(110deg,#0a1a2e,#225785);color:white;padding:23px 26px;border-bottom:3px solid #ff922e;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700}
+form{padding:24px clamp(18px,6vw,28px)}
+h1{margin:0 0 18px;font-size:23px}
+label{font-size:14px;font-weight:600;display:block;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:16px;border:1px solid #c9d6e1;border-radius:9px;padding:12px;color:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #80baf6;outline-offset:2px}
+div{position:relative}
+#pass{padding-right:85px}
+button{font:inherit;cursor:pointer;border:0;font-weight:700}
+#lihat{position:absolute;right:3px;top:3px;bottom:3px;color:#18568c;font-size:12px;background:white;border-radius:7px;padding:0 8px}
+#masuk{border-radius:10px;width:100%;padding:12px;background:#ff942f;color:#0b2036;margin-top:24px}
+#masuk:hover{background:#ffab53}
+a{display:block;text-align:center;color:#165990;margin-top:18px;text-decoration:none;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" stroke="#ff9b3c" fill="none" stroke-width="3" stroke-linecap="round"><path d="M3 12v8m4-12v16M25 8v16m4-12v8M7 16h18"/></svg>Beratidealku</header>
+<form method="post" action="https://script.google.com/macros/s/AKfycbyqG-wRre6eHZAAbxFyvk58C5MxGWIjeij0UEGpEL0R7cu0h9krhpSn-9MhGSremrywhw/exec" autocomplete="on">
+<h1>Login</h1>
+<label for="uid">User ID</label>
+<input id="uid" name="uid" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" required placeholder="Masukkan User ID">
+<label for="pass">Password</label>
+<div><input id="pass" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Masukkan password"><button id="lihat" type="button" aria-controls="pass">Lihat</button></div>
+<button id="masuk" type="submit">Masuk</button>
+<a href="./index.html">← Kembali ke beranda</a>
+</form>
+</main>
+<script>
+const pwd=document.getElementById('pass'),toggle=document.getElementById('lihat'),submitBtn=document.getElementById('masuk');
+toggle.onclick=()=>{pwd.type=pwd.type==='password'?'text':'password';toggle.textContent=pwd.type==='password'?'Lihat':'Tutup'};
+document.querySelector('form').onsubmit=()=>{submitBtn.disabled=true;submitBtn.textContent='Memeriksa akun…'};
+window.onpageshow=()=>{pwd.value='';pwd.type='password';toggle.textContent='Lihat';submitBtn.disabled=false;submitBtn.textContent='Masuk'};
+</script>
 </body></html>
