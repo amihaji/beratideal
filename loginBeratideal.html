@@ -17,9 +17,7 @@ label{font-size:14px;font-weight:600;display:block;margin:14px 0 6px}
 input{width:100%;font:inherit;font-size:16px;border:1px solid #c9d6e1;border-radius:9px;padding:12px;color:inherit}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #80baf6;outline-offset:2px}
 div{position:relative}
-#pass{padding-right:85px}
 button{font:inherit;cursor:pointer;border:0;font-weight:700}
-#lihat{position:absolute;right:3px;top:3px;bottom:3px;color:#18568c;font-size:12px;background:white;border-radius:7px;padding:0 8px}
 #masuk{border-radius:10px;width:100%;padding:12px;background:#ff942f;color:#0b2036;margin-top:24px}
 #masuk:hover{background:#ffab53}
 a{display:block;text-align:center;color:#165990;margin-top:18px;text-decoration:none;font-weight:600;font-size:14px}
@@ -33,7 +31,7 @@ a{display:block;text-align:center;color:#165990;margin-top:18px;text-decoration:
 <label for="uid">User ID</label>
 <input id="uid" name="uid" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" required placeholder="Masukkan User ID">
 <label for="pass">Password</label>
-<div><input id="pass" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Masukkan password"><button id="lihat" type="button" aria-controls="pass">Lihat</button></div>
+<div><input id="pass" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Masukkan password"></div>
 <p id="configError" role="alert" hidden>Konfigurasi login tidak tersedia. Muat ulang halaman.</p>
 <button id="masuk" type="submit" disabled>Masuk</button>
 <a href="./index.html">← Kembali ke beranda</a>
@@ -45,10 +43,38 @@ const form=document.querySelector('form');
 const ready=typeof URL_loginBeratideal==='string' && typeof isBeratidealkuScriptUrl==='function' && isBeratidealkuScriptUrl(URL_loginBeratideal);
 if(ready) form.action=URL_loginBeratideal;
 document.getElementById('configError').hidden=ready;
-const pwd=document.getElementById('pass'),toggle=document.getElementById('lihat'),submitBtn=document.getElementById('masuk');
-toggle.onclick=()=>{pwd.type=pwd.type==='password'?'text':'password';toggle.textContent=pwd.type==='password'?'Lihat':'Tutup'};
-submitBtn.disabled=!ready;
-form.onsubmit=()=>{if(!ready)return false;submitBtn.disabled=true;submitBtn.textContent='Memeriksa akun…'};
-window.onpageshow=()=>{pwd.value='';pwd.type='password';toggle.textContent='Lihat';submitBtn.disabled=!ready;submitBtn.textContent='Masuk'};
+const pwd=document.getElementById('pass'),submitBtn=document.getElementById('masuk'),errorBox=document.getElementById('configError');
+let session36='';
+window.takeSession36=()=>{const token=session36;session36='';return token};
+function resetLogin(){
+ pwd.value='';submitBtn.disabled=!ready;submitBtn.textContent='Masuk';
+}
+resetLogin();
+form.onsubmit=async event=>{
+ event.preventDefault();
+ if(!ready||submitBtn.disabled)return;
+ submitBtn.disabled=true;submitBtn.textContent='Memeriksa akun…';errorBox.hidden=true;
+ try{
+  const body=JSON.stringify({client:'web36',op:'login',id:document.getElementById('uid').value.trim(),pass:pwd.value});
+  pwd.value='';
+  const response=await fetch(form.action,{method:'POST',body,headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',referrerPolicy:'no-referrer'});
+  const result=await response.json();
+  if(!result.ok){errorBox.textContent=result.message||'Login gagal. Periksa kembali akun Anda.';errorBox.hidden=false;return}
+  if(!result.token||!result.portal)throw Error();
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(result.portal));
+  const signature=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+  if(signature!=='bec9ff9bf105606be781c3d3d927c891f5a5071888721b475128d1f486230e19')throw Error();
+  const panel=document.createElement('iframe');
+  panel.id='portal36';panel.title='Beratidealku';panel.allow='fullscreen; autoplay';
+  panel.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#f2f6fa';
+  session36=result.token;
+  panel.srcdoc=result.portal;
+  document.querySelector('main').hidden=true;
+  document.body.appendChild(panel);
+ }catch{
+  errorBox.textContent='Aplikasi belum dapat dimuat. Periksa koneksi lalu coba lagi.';errorBox.hidden=false;
+ }finally{resetLogin()}
+};
+window.onpageshow=resetLogin;
 </script>
 </body></html>
