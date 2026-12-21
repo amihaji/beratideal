@@ -195,7 +195,15 @@ form.onsubmit=async event=>{
     };
     // srcdoc resolves relative hashes against the parent login URL.
     // Keep the frame's history entries and Back behavior without rewriting its URL.
+    // R46: posisi tombol berubah, nomor aktivitas pada database tetap.
     panel.srcdoc=result.portal
+     .replace('function paint(){', `function activityOrder46(d){
+       return trackingDays.includes(d) ? [0,5,1,2,3,4,6,7] : [0,1,2,3,4,6,7]
+     }
+     function paint(){`)
+     .replace('k=p.findIndex((v,i)=>use(i)&&!v)', 'k=activityOrder46(day).find(i=>!p[i])??-1')
+     .replace('labels.map((l,i)=>{', 'activityOrder46(day).map(i=>{const l=labels[i];')
+     .replace('old-(day>0&&old>5&&!trackingDays.includes(day)?1:0)', 'day>0?activityOrder46(day).indexOf(old):old')
      .replace('<p>PDF panduan hari ${d} tersedia di kelas asli.</p>','')
      .replace('const profile=await api21(\'profile\')',`let profile;
       try{await refresh21();auth.close();$('#app21').hidden=false;return}
