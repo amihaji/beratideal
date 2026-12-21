@@ -1,0 +1,190 @@
+<!---------------------------------------------------------------------------------------------
+Aplikasi Survey Kebugaran - WETools Versi 5.0 GitHUB
+
+Dibuat dengan menggunakan : 
+- HTML Bootstrap versi 5.0
+- CSS dan JScript
+- Google Script Aplication
+
+Terdiri atas beberapa file :
+- Database : Sheet "SurveyData", "DataWE"
+- index.html (program utama) ditempatkan di GitHUB
+- DashWE.html ditempatkan di GitHUB
+- code.gs (program server side)
+- templatePDF.html (untuk menampilkan hasil ke bentuk file PDF, di tempatkan di Google script)
+
+Fitur Aplikasi:
+- Form Input Survey Kebugaran
+- Menghasilkan file pdf
+- File pdf dapat dikirim ke email dan wa
+- Penambahan Inputan untuk Data Sponsor/Pengundang
+- Hasil Survey TIDAK ditampilkan ke layar
+- Tampilan lebih Responsive 
+- Form Dashboard Admin : Lihat, Edit dan Hapus
+- Tambah Fiture Kirim WA Follow UP : Isi Pesan, Pilih Record untuk kirim WA
+- Tambah Fiture Emoticon untuk kirim pesan
+- Tambah Fiture CRM (Customer Relation Management)
+------------------------------------------------------------------------------------------------>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hasil Survey Kebugaran</title>
+  <style>
+      body { 
+        font-family: 'Helvetica', 'Arial', sans-serif; 
+        font-size: 10px; 
+        color:#0d0d0d;
+      }
+      
+      @media print { * 
+        { 
+        -webkit-print-color-adjust: exact !important; 
+        print-color-adjust: exact !important; 
+        }
+      }
+      
+      table { 
+        width: 100%; border-collapse: collapse; 
+        margin-bottom: 10px;
+      }
+      th, td { 
+        border: 0.1px solid #f2f2f2; 
+        padding: 4px; 
+        vertical-align: top; 
+        text-align: left;
+      }
+      th { 
+        background-color: #082a5e;
+        color: white;
+      }
+      .dua-kolom { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-bottom: 10px;
+      }
+      .dua-kolom div { width: 48%; }
+      .judul-box { 
+        background-color: #082a5e; 
+        color: white; 
+        text-align: center; 
+        padding: 8px; 
+        font-size: 16px; 
+        margin-bottom: 10px;
+        
+      }
+      .subjudul {
+         font-size: 14px; 
+         color: #082a5e;
+         margin-top: 15px; 
+         margin-bottom: 5px; 
+         padding-bottom: 2px;
+      }
+      .footer {
+        background-color: #082a5e; 
+        color: white; 
+        text-align: center; 
+        padding: 6px; 
+        font-size: 9px; 
+        margin-top: 15px;
+      }
+      .text-center { text-align: center; }
+      .th-param { background-color: #082a5e; color:white; width: 25%;}
+      .th-rekom { background-color: #082a5e; color:white; width: 15%;}
+      ul { padding-left: 20px; margin: 5px 0; } */
+  
+  </style>
+</head>    
+
+<body>
+    <div class="judul-box"><strong>HASIL EVALUASI KEBUGARAN</strong></div>
+    <div class="dua-kolom">
+      <div>  
+        <p><strong>Tgl Survey:</strong> <?= data.tanggal ?>
+        <p><strong>Nama:</strong> <?= data.nama ?>
+        <p><strong>Umur:</strong> <?= data.umur ?> tahun
+        <p><strong>Gender:</strong> <?= data.jk ?> 
+      </div>
+      <div>
+        <p><strong>Berat Badan:</strong> <?= data.berat ?> kg
+        <p><strong>Tinggi Badan:</strong> <?= data.tinggi ?> cm
+        <p><strong>Lingkar Perut:</strong> <?= data.lingkar ?> cm
+        <p><strong>Aktivitas Fisik:</strong> <?= data.aktivitas ?>
+      </div>
+    </div>
+
+    <div class="subjudul">EVALUASI PARAMETER</div>
+    <table> 
+      <thead> 
+        <tr>  
+          <th style="width:25%; text-align: left;"  >Parameter</th>
+          <th style="width:5%;  text-align: center;">Hasil</th>
+          <th style="width:15%; text-align: center;">Referensi</th>
+          <th style="width:5%;  text-align: center;">Satuan</th>
+          <th style="width:50%; text-align: left;"  >Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <? for (let i = 0; i < data.evaluasi.length; i++) { ?>
+          <tr>
+            <td><?= data.evaluasi[i].param ?></td>
+            <td style="text-align: center"><?= data.evaluasi[i].hasil ?></td>
+            <td style="text-align: center"><?= data.evaluasi[i].ideal ?></td>
+            <td style="text-align: center"><?= data.evaluasi[i].satuan ?></td>
+            <td style="white-space:pre-line"><?= data.evaluasi[i].penjelasan ?></td>
+          </tr>
+        <? } ?>
+      </tbody>
+    </table>
+
+    <div class="subjudul">KESIMPULAN & REKOMENDASI</div>
+    <table>  
+      <!-- TIDAK DIAKTIFKAN ---
+      <tr>
+        <th class="th-rekom">Skor</th>
+        <td>Persentase kebugaran anda : <strong><?= data.persen ?></strong></td>
+      </tr>
+      ------------------------->
+      
+      <tr>
+        <th class="th-rekom">Kesimpulan</th>
+        <td><?= data.kesimpulan ?></td>
+      </tr>
+      <tr>
+        <th class="th-rekom">Rekomendasi</th>
+        <td><?= data.rekomendasi ?></td>
+      </tr>
+    </table>
+
+    <ul> 
+      <li>Hasil Analisa ini hanya bersifat umum saja dan bukan merupakan pengganti diagnosa medis.</li>
+      <li>Bawa hasil evaluasi ini ke <strong>klubKITA</strong> atau ke klub nutrisi terdekat untuk mendapatkan penjelasan lebih detail dari pengundang Anda.</li>
+    </ul>
+
+    <div class="dua-kolom" style="margin-top: 15px;">
+
+     <!-- Kolom Pertama -->
+     <div>  
+        <strong>klubKITA</strong><br>
+        Jl. Dg. Tata Komp. Hartaco Indah 5F/15<br>
+        Makassar - Sulawesi Selatan 90224<br><br>
+        Member Independen<br>
+        <strong><?= data.sponsor ?></strong><br>
+        Contact: <?= data.hpSponsor ?><br>
+        <!-- Menampilkan image logo dengan base64 -->
+        <img src="<?!= logoBase64 ?>" height="24" style="margin-top: 5px;"/>
+      </div>  
+      
+      <!-- Kolom Kedua -->
+      <div class="text-center">
+        <p style="margin-bottom: 5px;">Scan QR Code untuk lokasi klubKITA</p>
+        <!-- Menampilkan image QR Code MAP NC dengan base64 -->
+        <img src="<?!= qrCodeBase64 ?>" height="100"/>
+      </div>  
+
+    </div>
+
+    <div class="footer"><strong>Copyright © www.beratidealku.com - all rights reserved</strong></div>
+</body>
+</html>

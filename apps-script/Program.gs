@@ -1,14 +1,14 @@
 /*======================================================================
- * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
+ * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
  * 06 / 15     Program.gs
- * Penggabungan progres dan urutan program sepuluh hari
+ * Pembacaan progres dan urutan program sepuluh hari
  *
  *   execute_
  *
- * R44 mempertahankan data Water lama. R45 memisahkan tugas dan dokumentasi.
+ * R48 memakai satu spreadsheet untuk progres dan riwayat konsumen.
  ======================================================================*/
 /**
- * Menyatukan progres kelas lama dengan produksi dan menjalankan operasi peserta.
+ * Membaca progres dari satu tabel produksi dan menjalankan operasi peserta.
  * Masukan: user adalah akun terverifikasi. request membawa operasi, hari, tugas dan nilai.
  * Hasil: Data untuk portal sesuai operasi. Perubahan disimpan hanya setelah validasi.
  */
@@ -64,36 +64,8 @@ function execute_(user, request) {
   }
   require_(id.startsWith('r32.') && id.length > 4);
   const login = id.slice(4);
-  // Simpan salinan sebelum menggabungkan riwayat lama.
-  const baseline = JSON.parse(JSON.stringify(data));
-  const legacy = legacy27_(login);
-  for (const [j, prev] of Object.entries(legacy)) {
-    const cur = data[j];
-    if (!cur) {
-      data[j] = JSON.parse(JSON.stringify(prev));
-      continue;
-    }
-    cur.legacy = true;
-    for (let task = 0; task <= 7; task++) if (prev.done[task] && !cur.done[task]) {
-      cur.done[task] = true;
-      if (prev[task] != null) {
-        cur[task] = prev[task];
-      }
-      if (task === 5 && prev.eval) {
-        cur.eval = prev.eval;
-      }
-      if (task === 1 || task === 2) {
-        prev.files.forEach((f, i) => {
-          if (f && (task === 1 ? i < 5 : i === 5)) {
-            cur.files[i] = f;
-          }
-        });
-      }
-    }
-    if (+j === 0) {
-      cur.intro = Math.max(prev.intro || 0, cur.intro || 0);
-    }
-  }
+  // Baris impor dan baris baru memakai kunci yang sama, satu peserta per hari.
+  const hasOld = Object.values(data).some(row => row.legacy === true);
   let limit = data[0]?.intro === 3 ? 1 : 0;
   // Buka hari berikutnya hanya setelah aktivitas Selesai pada hari ini.
   while (limit && limit < 10 && data[limit]?.done[7]) limit++;
@@ -117,7 +89,7 @@ function execute_(user, request) {
       name,
       data,
       limit,
-      hasOld: !!Object.keys(legacy).length,
+      hasOld,
       archive: profile.cert,
       feedback: fb ? fb.slice(2).map(String) : profile.used ? ['Testimoni sudah diterima di kelas sebelumnya.', '', ''] : null,
       passed: !!cert,
@@ -135,7 +107,7 @@ function execute_(user, request) {
         request.slot >= 0 &&
         request.slot <= 5);
     const file = DriveApp.getFileById(ref);
-    if (legacy[day]?.files?.[request.slot] === ref) {
+    if (data[day].legacy === true) {
       image27_(file, login, day, request.slot);
     }
     return {
@@ -179,36 +151,9 @@ function execute_(user, request) {
   } else {
     applyActivity_(task, track, value, progress, request);
   }
-  // Ambil salinan untuk portal sebelum membatasi data yang ditulis ke produksi.
+  // Ambil salinan untuk portal sebelum menulis data lengkap ke produksi.
   progress.rev++;
   const snapshot = JSON.parse(JSON.stringify(progress));
   const combinedPoints = points(progress);
-  // Untuk peserta lama, simpan hanya perubahan produksi tanpa menyalin riwayat kelas lama.
-  if (legacy[day]) {
-    const delta = baseline[day] || {
-      done: Array(8).fill(false),
-      files: []
-    };
-    delta.rev = progress.rev;
-    delta.done[task] = progress.done[task];
-    if (!day) {
-      delta.intro = progress.intro;
-    }
-    if (task > 0 && task < 7) {
-      delta[task] = progress[task];
-    }
-    if (task === 5) {
-      delta.eval = progress.eval;
-    }
-    if (task === 1 || task === 2) {
-      progress.files.forEach((f, i) => {
-        if (f && (task === 1 ? i < 5 : i === 5)) {
-          delta.files[i] = f;
-        }
-      });
-    }
-    Object.keys(progress).forEach(key => delete progress[key]);
-    Object.assign(progress, delta);
-  }
   return saveProgramRow_(id, day, name, safe, progress, combinedPoints, where, snapshot);
 }

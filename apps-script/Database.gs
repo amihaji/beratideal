@@ -1,5 +1,5 @@
 /*======================================================================
- * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
+ * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
  * 03 / 15     Database.gs
  * Pembacaan tabel dan penulisan progres harian
  *
@@ -7,7 +7,7 @@
  *   read27_
  *   saveProgramRow_
  *
- * R44 mempertahankan data Water lama. R45 memisahkan tugas dan dokumentasi.
+ * R48 memakai satu spreadsheet untuk progres dan riwayat konsumen.
  ======================================================================*/
 /**
  * Membuka tab pada spreadsheet yang dituju.
@@ -19,12 +19,13 @@ function sheet_(name, db = DB.production) {
 }
 
 /**
- * Membaca baris peserta dari spreadsheet lama dan memeriksa kembali identitas.
+ * Membaca baris peserta dari DATAKONSUMEN produksi dan memeriksa kembali identitas.
  * Masukan: table nama tab, col nomor kolom ID, login ID peserta, width jumlah kolom.
  * Hasil: Daftar baris dalam bentuk teks tampilan.
  */
 function read27_(table, col, login, width) {
-  const sheet = sheet_(table, legacyDb27);
+  require_(table === 'DATAKONSUMEN');
+  const sheet = sheet_(table);
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) {
     return [];
