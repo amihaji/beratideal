@@ -61,6 +61,124 @@ document.getElementById('configError').hidden=ready;
 const pwd=document.getElementById('pass'),submitBtn=document.getElementById('masuk'),errorBox=document.getElementById('configError');
 // Runs inside the verified portal. The load endpoint authorizes participants only.
 function install39(){
+ // R47C. ID Tracking tetap 5. Semua data peserta hanya dipakai di tab ini.
+ const guides47 = new Map();
+ const asset47 = file => new URL('mealplan-r47/'+file,parent.document.baseURI).href;
+ function period47(d) {
+   return d < 5 ? [1,4] : d < 10 ? [5,5] : [10,7];
+ }
+ function summary47(start) {
+   const read=(d,index)=>{
+     const v=Number(String(remote[d]?.[5]?.[index]??'').replace(',','.'));
+     return remote[d]?.done?.[5] && Number.isFinite(v) && v>0 && v<1000 ? v : null;
+   };
+   const fmt=n=>Number(n.toFixed(1)).toString().replace('.',',');
+   const rows=[1,5,10].filter(d=>d<=start).map(d=>{
+     const kg=read(d,2),cm=read(d,4);
+     return kg && cm ? 'H'+d+'  '+fmt(kg)+' kg / '+fmt(cm)+' cm' : '';
+   }).filter(Boolean);
+   return rows.join('     |     ') || 'Rincian pengukuran lama tidak tersedia.';
+ }
+ function trend47(start) {
+   const value=(d,i)=>Number(String(remote[d]?.[5]?.[i]??'').replace(',','.'));
+   if(start===1)return 'Data awal untuk perbandingan pada hari 5 dan 10.';
+   const delta=i=>Number((value(start,i)-value(1,i)).toFixed(1));
+   if(![1,start].every(d=>remote[d]?.done?.[5]&&[2,4].every(i=>value(d,i)>0&&value(d,i)<1000)))return 'Data pembanding belum lengkap.';
+   const format=n=>(n>0?'+':'')+String(n).replace('.',',');
+   return 'Perubahan dari H1: berat '+format(delta(2))+' kg, lingkar perut '+format(delta(4))+' cm.';
+ }
+ function fill47(bytes,summary,count,trend) {
+   // Pertahankan panjang stream dan posisi byte pada indeks PDF.
+   const marker='TRACK47'+'_'.repeat(78);
+   const safe=summary.replace(/[^a-zA-Z0-9 .,|/-]/g,' ').slice(0,marker.length).padEnd(marker.length);
+   const enc=new TextEncoder(),key=enc.encode(marker),value=enc.encode(safe);
+   let hits=0;
+   for(let i=0;i<=bytes.length-key.length;i++){
+     if(bytes[i]===key[0] && key.every((v,j)=>bytes[i+j]===v)){
+       bytes.set(value,i);hits++;i+=key.length-1;
+     }
+   }
+   if(hits!==count)throw Error('PDF tidak lengkap');
+   const extra=enc.encode('TREND47'+'_'.repeat(78));
+   const line=enc.encode(trend.replace(/[^a-zA-Z0-9 .,+:/-]/g,' ').slice(0,85).padEnd(85));
+   let fields=0;
+   for(let i=0;i<=bytes.length-extra.length;i++){
+     if(bytes[i]===extra[0]&&extra.every((v,j)=>bytes[i+j]===v)){bytes.set(line,i);fields++;i+=extra.length-1}
+   }
+   if(fields!==count)throw Error('Ringkasan tidak lengkap');
+   return bytes;
+ }
+ function generate47(start) {
+   const summary=summary47(start),existing=guides47.get(start);
+   if(existing?.summary===summary)return existing.job;
+   const job=fetch(asset47('h'+start+'.bin'),{credentials:'omit',referrerPolicy:'no-referrer'}).then(async response=>{
+     if(!response.ok)throw Error('Panduan belum tersedia');
+     const bytes=fill47(new Uint8Array(await response.arrayBuffer()),summary,period47(start)[1],trend47(start));
+     return new Blob([bytes],{type:'application/pdf'});
+   });
+   guides47.set(start,{summary,job});
+   job.catch(()=>{if(guides47.get(start)?.job===job)guides47.delete(start)});
+   return job;
+ }
+ const writeBase47=write21;
+ write21=async function(d,k,v,finish,...rest){
+   const result=await writeBase47(d,k,v,finish,...rest);
+   if(k===5 && finish && remote[d]?.done?.[5])generate47(d);
+   return result;
+ };
+ const mealBase47=mealView;
+ mealView=function(){
+   mealBase47();
+   const d=day,[start,count]=period47(d),guide=$('#inlineBox').querySelector('details');
+   const body=guide.querySelector('p');
+   body.replaceChildren();
+   const button=(label,action)=>{
+     const b=document.createElement('button');
+     b.type='button';b.textContent=label;b.onclick=action;
+     b.style.cssText='background:white;color:#14558a;border:1px solid #b7d3ec;border-radius:8px;padding:8px 10px;font:600 13px system-ui;cursor:pointer';
+     return b;
+   };
+   guide.open=true;
+   if(!remote[start]?.done?.[5]){
+     body.textContent='Selesaikan Tracking hari '+start+' untuk membuka panduan makan. ';
+     body.append(button('Buka Tracking',()=>{if(day!==start)visit(start);pickTask(5)}));
+     return;
+   }
+   const bar=document.createElement('span'),status=document.createElement('span'),frame=document.createElement('span'),pic=new Image();
+   bar.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;margin:8px 0';
+   frame.style.cssText='display:block;overflow:auto;max-width:100%;background:white;border-radius:8px';
+   pic.style.cssText='display:block;width:100%;max-width:none;height:auto;margin:0 auto';
+   frame.append(pic);
+   let index=d-start;
+   const show=()=>{
+     pic.alt='Panduan Meal Plan halaman '+(index+1);
+     pic.src=asset47('h'+start+'-'+(index+1)+'.jpg');
+     frame.scrollLeft=0;
+     pos.textContent=(index+1)+' / '+count;
+     prev.disabled=index===0;next.disabled=index===count-1;
+     for(const b of [prev,next])b.style.opacity=b.disabled?'.42':'1';
+   };
+   const pos=document.createElement('span'),prev=button('‹',()=>{if(index>0){index--;show()}}),next=button('›',()=>{if(index<count-1){index++;show()}});
+   prev.ariaLabel='Halaman sebelumnya';next.ariaLabel='Halaman berikutnya';pos.setAttribute('aria-live','polite');
+   const zoom=button('Perbesar',()=>{const big=pic.style.minWidth==='700px';pic.style.minWidth=big?'':'700px';zoom.textContent=big?'Perbesar':'Perkecil'});
+   const dl=button('Unduh PDF',()=>{
+     const a=document.createElement('a');a.href=URL.createObjectURL(pdf);
+     a.download='MealPlan-'+(start===10?'Lanjutan':'H'+start+'-H'+(start+count-1))+'.pdf';
+     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   });
+   let pdf;
+   function load(){
+     dl.disabled=true;status.textContent='Menyiapkan PDF…';
+     generate47(start).then(file=>{
+       pdf=file;dl.disabled=false;status.textContent='PDF berisi data Tracking pribadi. Menu bersifat umum.';
+     }).catch(()=>{status.textContent='PDF belum dapat dimuat. ';status.append(button('Coba lagi',load))});
+   }
+   pic.onerror=()=>{pic.alt='Gambar belum tersedia. Gunakan Unduh PDF.'};
+   bar.append(prev,pos,next,zoom,dl);
+   body.append(summary47(start),document.createElement('br'),trend47(start),frame,bar,status);
+   show();load();
+ };
+
  const originalPick=pickTask;
  pickTask=function(i){
   originalPick(i);
