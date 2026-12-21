@@ -1,3 +1,13 @@
+// Konfigurasi URL Google Apps Script untuk Beratidealku.
+// Jika deployment berubah, ganti hanya alamat /exec pada baris layanan terkait.
+// File ini publik. Jangan simpan password, token, atau kunci API di sini.
+
+// Login bersama Admin, Member dan Peserta (termasuk FIT Challenge).
+const URL_loginBeratideal = 'https://script.google.com/macros/s/AKfycbyqG-wRre6eHZAAbxFyvk58C5MxGWIjeij0UEGpEL0R7cu0h9krhpSn-9MhGSremrywhw/exec';
+
+// Form pendaftaran lama memakai deployment tersendiri (formDaftar1.html).
+const URL_dbDaftarLegacy = 'https://script.google.com/macros/s/AKfycbxXc9AvIgxa8uhdC7RrR0tigO04QSL8hS-q15f0N5WPUWWykpnHNt5ripJYbdfS6dzS/exec';
+
 // ********** Deklarasi Variabel URL Public ***********
 // UNTUK APLIKASI BERATIDEAL DAN FILE-FILE PENDUKUNGNYA
 // **************************************************** 
@@ -5,14 +15,12 @@
 
 // URl dbUSER (TabelUser, LogNotif) :
 // jsDashboard.js, jsSetupUser.js untuk :
-// - loginBeratideal.html
 // - formDashboard.html
 const URL_dbUser ='https://script.google.com/macros/s/AKfycbxXxje8Jxg-ZmTFMt21UdKGheJ1TFRdHSQLpffP2aZ53B63SklPVEvuGYcdK1q81ufRdg/exec';
 
 // url dbProgram (PROGRAM , DATAKONSUMEN): 
 // jsFitTracker.js, jsFollowCrm.js, jsProg10hari untuk :
 // - formDashboard.html
-// - prog10hari.html
 const URL_dbProgram ='https://script.google.com/macros/s/AKfycbxZM6wn-U8mJfNzLm3iXFNlWA1Mlt6Cjk-A_zYmErsezi2lsVpSEp628qj--I4alN_24Q/exec';
 
 // URl dbWETools (SurveyData, DataWE) : 
@@ -142,3 +150,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+function isBeratidealkuScriptUrl(value) {
+    try {
+        const address = new URL(value);
+        return address.origin === 'https://script.google.com' &&
+            !address.username && !address.password &&
+            /^\/macros\/s\/[\w-]+\/exec$/.test(address.pathname);
+    } catch {
+        return false;
+    }
+}

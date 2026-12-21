@@ -13,7 +13,6 @@ DATAKONSUMEN :
 
 // ********* Deklarasi Variabel Public **********
 // url dbProgram untuk aplikasi : prog10hari
-// const URL_dbProgram = 'https://script.google.com/macros/s/AKfycby4Q7O3S_UETsBMGlmxuqJ0cQ2F_v6T9RPw-fiohbOtTyqiyP7dVZml9r8FkNUIGAW2Jg/exec';
 
 /*****************************************
  * Load peserta data from Google Sheets
@@ -340,8 +339,9 @@ function validateGoogleSheetsUrl(url) {
     
     // Basic URL validation
     try {
-        new URL(url);
-        return url.includes('script.google.com');
+        return typeof isBeratidealkuScriptUrl === 'function'
+            ? isBeratidealkuScriptUrl(url)
+            : new URL(url).origin === new URL(URL_dbProgram).origin;
     } catch (error) {
         console.error('Invalid Google Sheets URL:', error);
         return false;
