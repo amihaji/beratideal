@@ -84,7 +84,10 @@ form.onsubmit=async event=>{
      clearTimeout(timer);
      ok?resolve():reject();
     };
+    // srcdoc resolves relative hashes against the parent login URL.
+    // Keep the frame's history entries and Back behavior without rewriting its URL.
     panel.srcdoc=result.portal
+     .replace(/(history(?:\.(?:pushState|replaceState)|\[swap\?['"]replaceState['"]:['"]pushState['"]\])\(\{[^{}\n]+\},''),[^)\n]+\)/g,'$1)')
      .replace(/<img src="data:image\/png;base64,[^"]+" alt="Logo" width="199"[^>]*>/,'<img src="images/logo-beratidealku.png" alt="Beratidealku" width="199" height="38" class="me-2">')
      .replace(/<img src="data:image\/png;base64,[^"]+" alt="Logo" width="150"[^>]*>/,'<img src="images/herbalife-independent.png" alt="Herbalife Independent" style="display:block;width:min(180px,85%);height:auto;margin:9px auto 4px">')
      .replace('if(session21)run21(enter)','if(session21)enter().then(()=>parent.portalReady37(window,true),()=>parent.portalReady37(window,false))');
