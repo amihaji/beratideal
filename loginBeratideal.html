@@ -10,16 +10,23 @@
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f2f6fa;color:#102942;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px}
 main{background:white;border-radius:20px;width:min(100%,400px);box-shadow:0 12px 45px #132f5014;overflow:hidden}
-header{padding:20px 26px;border-bottom:3px solid #ff922e}
-header img{display:block;max-width:100%;height:auto}
+header{border-bottom:3px solid #ff922e;background:#102942}
+header img{display:block;width:100%;height:clamp(98px,19vh,148px);object-fit:cover;object-position:58% 36%}
+footer{text-align:center;color:#526679;font-size:12px;padding:13px 0 18px;border-top:1px solid #ebeff4}
+footer img{display:block;width:150px;height:auto;margin:5px auto 0}
+input{display:block}
+input[aria-invalid=true]{border-color:#de691e;outline:2px solid #ffe0c7;outline-offset:1px}
+.tip{position:relative;width:fit-content;max-width:100%;margin:7px auto 0;padding:5px 9px 5px 29px;color:#152940;background:white;border:1px solid #ced6df;border-radius:6px;font:500 12px/1.35 system-ui,sans-serif;box-shadow:0 2px 6px #10294218;overflow-wrap:anywhere}
+.tip:before{content:"";position:absolute;left:19px;top:-5px;background:white;width:8px;height:8px;border:solid #ced6df;border-width:1px 0 0 1px;transform:rotate(45deg)}
+.tip:after{content:"!";position:absolute;left:8px;top:6px;color:white;background:#d6540a;border-radius:3px;width:14px;font:bold 11px/14px system-ui;text-align:center}
 #masuk[aria-busy=true]{display:flex;align-items:center;justify-content:center;gap:10px;cursor:wait}
 #masuk[aria-busy=true]::before{content:"";width:15px;height:15px;border:2px solid #10294244;border-top-color:#102942;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-form{padding:24px clamp(18px,6vw,28px)}
+form{padding:18px clamp(18px,6vw,28px)}
 h1{margin:0 0 18px;font-size:23px}
 label{font-size:14px;font-weight:600;display:block;margin:14px 0 6px}
 input{width:100%;font:inherit;font-size:16px;border:1px solid #c9d6e1;border-radius:9px;padding:12px;color:inherit}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #80baf6;outline-offset:2px}
+input:focus-visible:not([aria-invalid=true]),button:focus-visible,a:focus-visible{outline:3px solid #80baf6;outline-offset:2px}
 div{position:relative}
 button{font:inherit;cursor:pointer;border:0;font-weight:700}
 #masuk{border-radius:10px;width:100%;padding:12px;background:#ff942f;color:#0b2036;margin-top:24px}
@@ -29,17 +36,18 @@ a{display:block;text-align:center;color:#165990;margin-top:18px;text-decoration:
 </head>
 <body>
 <main>
-<header><img src="images/logo-beratidealku.png" alt="Beratidealku" width="199" height="38"></header>
-<form method="post" action="about:blank" autocomplete="on">
+<header><img src="images/background-1.webp" alt="" fetchpriority="high"></header>
+<form novalidate method="post" action="about:blank" autocomplete="on">
 <h1>Login</h1>
 <label for="uid">User ID</label>
 <input id="uid" name="uid" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" required placeholder="Masukkan User ID">
-<label for="pass">Password</label>
-<div><input id="pass" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Masukkan password"></div>
-<p id="configError" role="alert" hidden>Konfigurasi login tidak tersedia. Muat ulang halaman.</p>
+<label for="pass">Kata sandi</label>
+<div><input id="pass" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Masukkan kata sandi"></div>
+<p class="tip" id="configError" role="alert" hidden>Konfigurasi login tidak tersedia. Muat ulang halaman.</p>
 <button id="masuk" type="submit" disabled>Masuk</button>
 <a href="./index.html">← Kembali ke beranda</a>
 </form>
+<footer>Powered by<img src="images/logo-beratidealku.png" alt="Beratidealku" width="199" height="38"></footer>
 </main>
 <script src="js/jsLoadUrlPublic.js?v=35"></script>
 <script>
@@ -123,16 +131,45 @@ function resetLogin(){
  pwd.value='';submitBtn.disabled=!ready;submitBtn.setAttribute('aria-busy','false');submitBtn.removeAttribute('aria-label');
 }
 resetLogin();
+const uid=form.elements.uid;
+function clearTip(){
+ if(!ready)return;
+ errorBox.hidden=true;
+ for(const el of [uid,pwd]){
+  el.removeAttribute('aria-invalid');
+  el.removeAttribute('aria-describedby');
+ }
+}
+function showTip(message,field){
+ clearTip();
+ const anchor=field===uid?uid:pwd.parentElement;
+ anchor.after(errorBox);
+ errorBox.textContent=message;
+ errorBox.hidden=false;
+ if(field){
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-describedby',errorBox.id);
+  field.focus();
+ }
+}
+form.addEventListener('input',clearTip);
+form.addEventListener('keydown',e=>{if(e.key==='Escape')clearTip()});
 form.onsubmit=async event=>{
  event.preventDefault();
  if(!ready||submitBtn.disabled)return;
+ if(!uid.value.trim())return showTip('Masukkan User ID.',uid);
+ if(!pwd.value)return showTip('Masukkan kata sandi.',pwd);
+ clearTip();
  submitBtn.disabled=true;submitBtn.setAttribute('aria-busy','true');submitBtn.setAttribute('aria-label','Sedang masuk');errorBox.hidden=true;
  try{
   const body=JSON.stringify({client:'web36',op:'login',id:document.getElementById('uid').value.trim(),pass:pwd.value});
   pwd.value='';
   const response=await fetch(form.action,{signal:AbortSignal.timeout(60000),method:'POST',body,headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',referrerPolicy:'no-referrer'});
   const result=await response.json();
-  if(!result.ok){errorBox.textContent=result.message||'Login gagal. Periksa kembali akun Anda.';errorBox.hidden=false;return}
+  if(!result.ok){const msg=result.message||'';
+   if(msg.includes('10 menit'))return showTip('Coba lagi dalam 10 menit.');
+   if(msg.includes('User ID'))return showTip('Periksa User ID, kata sandi, atau status akun.',pwd);
+   return showTip('Belum bisa masuk. Silakan coba lagi.')}
   if(!result.token||!result.portal)throw Error();
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(result.portal));
   const signature=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
@@ -186,7 +223,7 @@ form.onsubmit=async event=>{
    delete window.portalReady37;
   }
  }catch{
-  errorBox.textContent='Aplikasi belum dapat dimuat. Periksa koneksi lalu coba lagi.';errorBox.hidden=false;
+  showTip('Periksa koneksi dan coba lagi.');
  }finally{resetLogin()}
 };
 window.onpageshow=resetLogin;
