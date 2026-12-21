@@ -48,6 +48,75 @@ const ready=typeof URL_loginBeratideal==='string' && typeof isBeratidealkuScript
 if(ready) form.action=URL_loginBeratideal;
 document.getElementById('configError').hidden=ready;
 const pwd=document.getElementById('pass'),submitBtn=document.getElementById('masuk'),errorBox=document.getElementById('configError');
+// Runs inside the verified portal. The load endpoint authorizes participants only.
+function install39(){
+ const originalPick=pickTask;
+ pickTask=function(i){
+  originalPick(i);
+  if(day<=0||selection!==i||!stats[day][i])return;
+  const box=$('#inlineBox');
+  if(i===0){
+   const done=box.querySelector('button.action');
+   if(done?.disabled)done.remove();
+   const play=box.querySelector('.cover');
+   if(play)play.setAttribute('aria-label','Putar ulang materi Hari '+day);
+  }
+  if(i<1||i>4)return;
+  let guide=box.querySelector('details');
+  if(!guide){
+   guide=document.createElement('details');
+   guide.innerHTML='<summary></summary><div></div>';
+   guide.querySelector('summary').textContent='Panduan '+labels[i];
+   box.querySelector('.between').after(guide);
+   box.classList.add('work');
+   if(i===4)guide.querySelector('div').textContent='Catat jam mulai tidur dalam format 24 jam dan lama tidur.';
+  }
+  if(i===2||i===3){
+   guide.innerHTML='<summary>Panduan '+labels[i]+'</summary><div></div>';
+   setupPages(guide,i===2?workGuides[day]:waterPages,{page:0},day,labels[i]);
+  }
+  guide.open=true;
+  guide.scrollIntoView({block:'nearest'});
+ };
+ let lastClip;
+ runVideo=async function(button){
+  if(button.disabled)return;
+  const media=button.dataset.media,original=button.innerHTML;
+  button.disabled=true;
+  button.innerHTML='<span style="color:white;background:#102942;padding:8px;border-radius:8px">Memuat video…</span>';
+  function retry(message){
+   button.disabled=false;
+   button.innerHTML=original;
+   const note=button.parentElement?.nextElementSibling;
+   if(note?.tagName==='SMALL')note.textContent=message+' Ketuk Putar untuk mencoba lagi.';
+  }
+  try{
+   if(lastClip?.media!==media){
+    const r=await api21('video',{media});
+    if(!button.isConnected)return;
+    if(!r.video)return retry('Video belum tersedia.');
+    const raw=atob(r.video),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    lastClip={media,blob:new Blob([bytes],{type:'video/mp4'}),sample:r.sample};
+   }
+   const v=document.createElement('video'),url=URL.createObjectURL(lastClip.blob);
+   v.controls=true;v.playsInline=true;v.preload='auto';
+   const cleanup=new MutationObserver(()=>{
+    if(!v.isConnected){cleanup.disconnect();v.pause();URL.revokeObjectURL(url)}
+   });
+   v.onerror=()=>{
+    if(!v.isConnected)return;
+    lastClip=null;v.replaceWith(button);retry('Video gagal dimuat.');
+   };
+   button.replaceWith(v);
+   cleanup.observe(document.body,{subtree:true,childList:true});
+   const note=v.parentElement.nextElementSibling;
+   if(note?.tagName==='SMALL')note.textContent=lastClip.sample?'Video contoh dari paket kelas.':'Video pembelajaran.';
+   v.src=url;
+   v.play().catch(()=>{if(v.isConnected&&note?.tagName==='SMALL')note.textContent='Ketuk tombol putar pada video.'});
+  }catch(e){retry(e.message||'Video gagal dimuat.')}
+ };
+}
 let session36='';
 window.takeSession36=()=>{const token=session36;session36='';return token};
 function resetLogin(){
@@ -87,6 +156,11 @@ form.onsubmit=async event=>{
     // srcdoc resolves relative hashes against the parent login URL.
     // Keep the frame's history entries and Back behavior without rewriting its URL.
     panel.srcdoc=result.portal
+     .replace('<p>PDF panduan hari ${d} tersedia di kelas asli.</p>','')
+     .replace('const profile=await api21(\'profile\')',`let profile;
+      try{await refresh21();auth.close();$('#app21').hidden=false;return}
+      catch(e){if(e.message!=='Akses ditolak.')throw e;profile=await api21('profile')}`)
+     .replace('function start21(){',()=>install39.toString()+'\nfunction start21(){ install39();')
      .replace(/(history(?:\.(?:pushState|replaceState)|\[swap\?['"]replaceState['"]:['"]pushState['"]\])\(\{[^{}\n]+\},''),[^)\n]+\)/g,'$1)')
      .replace(/<img src="data:image\/png;base64,[^"]+" alt="Logo" width="199"[^>]*>/,'<img src="images/logo-beratidealku.png" alt="Beratidealku" width="199" height="38" class="me-2">')
      .replace(/<img src="data:image\/png;base64,[^"]+" alt="Logo" width="150"[^>]*>/,'<img src="images/herbalife-independent.png" alt="Herbalife Independent" style="display:block;width:min(180px,85%);height:auto;margin:9px auto 4px">')
