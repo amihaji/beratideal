@@ -126,9 +126,186 @@ function install39(){
    if(k===5 && finish && remote[d]?.done?.[5])generate47(d);
    return result;
  };
+ // R47E.1 | Editor peserta. Draf mengikuti masa hidup portal dan tidak ditulis ke perangkat.
+ const bahanE=[
+["ER004","Apel segar",58,0.3],
+["ER012","Buah naga merah segar",71,1.7],
+["ER013","Buah naga putih segar",56,0.8],
+["ER031","Jambu biji",49,0.9],
+["ER039","Jeruk manis segar",45,0.9],
+["ER054","Mangga segar",52,0.7],
+["ER067","Melon segar",37,0.6],
+["ER073","Pepaya segar",46,0.5],
+["ER074","Pisang ambon segar",108,1],
+["ER081","Pisang kepok segar",109,0.8],
+["ER105","Semangka segar",28,0.5],
+["AP001","Nasi putih",180,3],
+["AP005","Nasi beras merah",149,2.8],
+["AP010","Jagung muda rebus",142,5],
+["AP012","Jagung kuning pipil rebus",154,3.8],
+["BP011","Ubi jalar kuning kukus",100,0.7],
+["BR013","Kentang segar",62,2.1],
+["CP013","Kacang tanah rebus",220,10.6],
+["CP061","Tahu mentah",80,10.9],
+["CP062","Tahu goreng",115,9.7],
+["CP076","Tempe kedelai murni goreng",350,24.5],
+["CP077","Tempe kedelai murni mentah",201,20.8],
+["HP001","Telur ayam dadar",251,16.3],
+["HR002","Telur ayam ras segar",154,12.4],
+["JR006","Susu sapi segar",61,3.2],
+["DP031","Gado-gado",137,6.1]
+]
+, menuE=[[["Oat pisang dan susu", "Formula 1 Shake Mix dan pisang"], ["Pepaya", "Apel"], ["Nasi, ikan bakar dan sayur bening", "Nasi, telur balado dan tumis labu"], ["Jagung kukus", "Singkong kukus", "Shake"], ["Sup ayam, wortel dan kentang", "Nasi, pepes ikan dan lalapan", "Shake"]], [["Bubur ayam dan telur", "Formula 1 Shake Mix dan pepaya"], ["Pisang", "Buah naga"], ["Nasi, ayam panggang dan tumis buncis", "Gado-gado dengan tempe dan lontong"], ["Yoghurt tawar", "Yoghurt dan buah", "Shake"], ["Nasi, tahu tumis dan pakcoy", "Sup tahu, jamur dan nasi", "Shake"]], [["Roti gandum dan alpukat", "Formula 1 Shake Mix dan apel"], ["Jeruk", "Pir"], ["Nasi, pepes tahu dan sayur asem", "Nasi, ayam woku dan kangkung"], ["Edamame", "Jagung rebus", "Shake"], ["Ikan kuah asam, nasi dan bayam", "Nasi, telur kukus dan wortel", "Shake"]], [["Nasi uduk dan telur dadar", "Formula 1 Shake Mix dan pir"], ["Melon", "Mangga"], ["Kentang, ayam kukus dan brokoli", "Nasi, ikan kembung dan urap"], ["Ubi kukus", "Pisang kukus", "Shake"], ["Nasi, tempe dan sayur sop", "Kentang, ayam dan brokoli", "Shake"]], [["Ubi kukus dan telur rebus", "Formula 1 Shake Mix dan stroberi"], ["Semangka", "Jambu biji"], ["Nasi, ikan kuah kuning dan bayam", "Nasi, tempe panggang dan capcai"], ["Kacang rebus", "Edamame", "Shake"], ["Bihun kuah ayam dan sawi", "Nasi, ikan tim dan sayur asem", "Shake"]], [["Bubur kacang hijau", "Formula 1 Shake Mix dan mangga"], ["Apel", "Pepaya"], ["Nasi, telur balado dan tumis labu", "Nasi, ayam kecap dan sawi"], ["Singkong kukus", "Ubi panggang", "Shake"], ["Nasi, pepes ikan dan lalapan", "Sup jagung, tahu dan nasi", "Shake"]], [["Nasi kuning dan tempe", "Formula 1 Shake Mix dan melon"], ["Buah naga", "Jeruk"], ["Gado-gado dengan tempe dan lontong", "Kentang, ikan panggang dan wortel"], ["Yoghurt dan buah", "Kacang rebus", "Shake"], ["Sup tahu, jamur dan nasi", "Nasi, ayam bakar dan timun", "Shake"]], [["Omelet sayur dan roti", "Formula 1 Shake Mix dan pisang"], ["Pir", "Apel"], ["Nasi, ayam woku dan kangkung", "Nasi, tahu kukus dan tumis bayam"], ["Jagung rebus", "Jagung kukus", "Shake"], ["Nasi, telur kukus dan wortel", "Soto ayam, nasi dan kol", "Shake"]], [["Oat apel dan kayu manis", "Formula 1 Shake Mix dan pepaya"], ["Mangga", "Melon"], ["Nasi, ikan kembung dan urap", "Nasi, ikan bakar dan lalapan"], ["Pisang kukus", "Yoghurt tawar", "Shake"], ["Kentang, ayam dan brokoli", "Nasi, tempe dan sayur lodeh", "Shake"]], [["Roti isi telur dan tomat", "Formula 1 Shake Mix dan apel"], ["Jambu biji", "Pir"], ["Nasi, tempe panggang dan capcai", "Nasi, ayam suwir dan buncis"], ["Edamame", "Singkong kukus", "Shake"], ["Nasi, ikan tim dan sayur asem", "Sup ikan, kentang dan wortel", "Shake"]], [["Bubur Manado dan tahu", "Formula 1 Shake Mix dan pir"], ["Pepaya", "Pisang"], ["Nasi, ayam kecap dan sawi", "Nasi, telur dadar dan sayur bening"], ["Ubi panggang", "Ubi kukus", "Shake"], ["Sup jagung, tahu dan nasi", "Nasi, ayam panggang dan capcai", "Shake"]], [["Jagung rebus dan telur", "Formula 1 Shake Mix dan stroberi"], ["Jeruk", "Pepaya"], ["Kentang, ikan panggang dan wortel", "Nasi, ikan bakar dan sayur bening"], ["Kacang rebus", "Jagung kukus", "Shake"], ["Nasi, ayam bakar dan timun", "Sup ayam, wortel dan kentang", "Shake"]], [["Pisang panggang dan yoghurt", "Formula 1 Shake Mix dan mangga"], ["Apel", "Pisang"], ["Nasi, tahu kukus dan tumis bayam", "Nasi, ayam panggang dan tumis buncis"], ["Jagung kukus", "Yoghurt tawar", "Shake"], ["Soto ayam, nasi dan kol", "Nasi, tahu tumis dan pakcoy", "Shake"]], [["Nasi tim ayam dan wortel", "Formula 1 Shake Mix dan melon"], ["Melon", "Jeruk"], ["Nasi, ikan bakar dan lalapan", "Nasi, pepes tahu dan sayur asem"], ["Yoghurt tawar", "Edamame", "Shake"], ["Nasi, tempe dan sayur lodeh", "Ikan kuah asam, nasi dan bayam", "Shake"]], [["Kentang panggang dan telur", "Formula 1 Shake Mix dan pisang"], ["Pir", "Melon"], ["Nasi, ayam suwir dan buncis", "Kentang, ayam kukus dan brokoli"], ["Singkong kukus", "Ubi kukus", "Shake"], ["Sup ikan, kentang dan wortel", "Nasi, tempe dan sayur sop", "Shake"]], [["Lontong sayur dan tahu", "Formula 1 Shake Mix dan pepaya"], ["Pisang", "Semangka"], ["Nasi, telur dadar dan sayur bening", "Nasi, ikan kuah kuning dan bayam"], ["Ubi kukus", "Kacang rebus", "Shake"], ["Nasi, ayam panggang dan capcai", "Bihun kuah ayam dan sawi", "Shake"]]];
+ const satuanE=['porsi','buah','potong','centong','sendok makan','mangkuk','gelas','sendok takar','gram'];
+ const buahE={Apel:'ER004',Pepaya:'ER073',Mangga:'ER054',Semangka:'ER105',Melon:'ER067','Jambu biji':'ER031'};
+ const draftsE=new Map();
+ const formatE=n=>n.toLocaleString('id-ID',{maximumFractionDigits:2});
+ // Nilai TKPI hanya berlaku untuk bahan yang teridentifikasi dengan berat dalam gram.
+ function hitungE(items){
+   let k=0,p=0,n=0;
+   for(const t of items){
+     const f=bahanE.find(a=>a[0]===t.id);
+     if(!f||t.unit!=='gram'||!(+t.qty>0&&+t.qty<=99999))continue;
+     k+=f[2]*t.qty/100;p+=f[3]*t.qty/100;n++;
+   }
+   return {k,p,n,left:items.length-n};
+ }
+ function ringkasE(items){
+   const {k,p,n,left}=hitungE(items);
+   return (n?'Subtotal '+formatE(k)+' kkal · '+formatE(p)+' g protein':'')+
+     (left?(n?' · ':'')+left+' entri belum dihitung':'');
+ }
+ // Lima string yang dapat dibaca oleh portal lama, WhatsApp dan Apps Script R45.
+ function teksE(m){
+   if(!m.items.length||m.items.some(t=>!(+t.qty>0&&+t.qty<=99999)))return '';
+   return [...m.items.map(t=>'• '+t.name+' ('+String(+t.qty).replace('.',',')+' '+t.unit+')'),
+     m.note.trim()?'Catatan: '+m.note.trim():'',ringkasE(m.items)].filter(Boolean).join('\n');
+ }
+ function pesertaE(d){
+   const box=$('#inlineBox'),entries=Array.from(box.querySelectorAll('.mealentry'));
+   if(entries.length!==5||!mealNotes[d])return;
+   const locked=stats[d][1];
+   if(locked){draftsE.delete(d);return}
+   if(!document.getElementById('styleMealE')){
+     const css=document.createElement('style');css.id='styleMealE';
+     css.textContent=`
+     #inlineBox .pe{font:13px/1.5 system-ui;color:#173551;min-width:0;margin-top:6px;overflow-wrap:anywhere}
+     #inlineBox .pe button{font:600 13px system-ui;min-height:36px;border-radius:8px;background:white;border:1px solid #cdddec;color:#175593;padding:7px;cursor:pointer;text-align:left}
+     #inlineBox .pe button.active{color:white;background:#145a9c;border-color:#145a9c}
+     #inlineBox .pe button.orange{background:#ff933b;border-color:#ff933b;color:#102943}
+     #inlineBox .pe button.remove{color:#ac2639}
+     #inlineBox .pe input,#inlineBox .pe select{box-sizing:border-box;min-width:0;width:100%;padding:8px;border-radius:8px;border:1px solid #ccdae6;background:#fff;color:#112c47;font:14px system-ui}
+     #inlineBox .pe .line{display:grid;gap:6px;grid-template-columns:1fr 1.4fr auto;margin:6px 0}
+     #inlineBox .pe .tabs{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+     #inlineBox .pe .choices{display:grid;gap:5px;max-height:185px;overflow:auto;margin:6px 0}
+     #inlineBox .pe .item{background:#f2f7fc;padding:9px;border-radius:10px;margin:6px 0}
+     #inlineBox .pe small{display:block;color:#51667a;font-size:12px}
+     #inlineBox .pe .warn{color:#964208}
+     #inlineBox .pe .total{background:#102f52;color:#fff;padding:12px;border-radius:10px;margin:10px 0}
+     #inlineBox .pe [hidden]{display:none!important}
+     #inlineBox .wafood{white-space:pre-line}
+     @media(max-width:520px){#inlineBox .pe button{font-size:12px;padding:6px}}
+     `;
+     document.head.append(css);
+   }
+   if(!draftsE.has(d))draftsE.set(d,entries.map((el,i)=>({items:[],note:mealNotes[d][i]||'',mode:0})));
+   const list=draftsE.get(d);
+   function node(tag,text,cls){
+     const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el
+   }
+   function button(label,fn,cls){
+     const el=node('button',label,cls);el.type='button';el.onclick=fn;return el
+   }
+   function input(title,value='',type='text'){
+     const el=node('input');el.type=type;el.value=value;el.placeholder=title;el.setAttribute('aria-label',title);
+     if(type==='number'){el.min='0.01';el.max='99999';el.step='any'}
+     return el
+   }
+   function units(value){
+     const el=node('select');el.setAttribute('aria-label','Satuan');
+     satuanE.forEach(u=>el.add(new Option(u,u)));el.value=value;return el
+   }
+   const header=node('div',null,'pe'),total=node('div',null,'total');
+   header.append(total,node('small','Unggah foto dan pilih makanan untuk setiap waktu makan. Gunakan gram jika berat bahan diketahui. WhatsApp opsional.'));
+   entries[0].before(header);
+   const info=box.querySelector('progress + small');if(info)info.hidden=true;
+   const refresh=()=>{total.textContent='Hari '+d+' · '+(ringkasE(list.flatMap(m=>m.items))||'Belum ada makanan tercatat')};
+   entries.forEach((entry,i)=>{
+     const m=list[i],old=entry.querySelector('textarea'),label=old.parentElement;
+     old.hidden=true;old.style.display='none';old.required=false;
+     for(const child of label.childNodes)if(child.nodeType===3)child.textContent='';
+     const panel=node('div',null,'pe'),toggle=button('',()=>{area.hidden=!area.hidden;sync(false)}),area=node('div'),status=node('small'),tabs=node('div',null,'tabs'),picker=node('div'),rows=node('div'),note=node('textarea'),error=node('small',null,'warn');
+     note.placeholder='Catatan tambahan (opsional)';note.setAttribute('aria-label','Catatan tambahan');note.maxLength=500;note.rows=1;note.value=m.note;
+     area.hidden=i!==0;area.append(tabs,picker,rows,note,error,button('Simpan draf',()=>{
+       if(!sync(true))return;
+       area.hidden=true;sync(false);toggle.focus()
+     },'orange'),node('small','Draf hanya di tab ini. Kirim kelima menu dengan tombol Selesai Meal Plan.'));
+     panel.append(toggle,status,area);entry.append(panel);
+     function sync(write=true){
+       const text=teksE(m),ok=!!text&&text.length<=2000;
+       toggle.textContent=(area.hidden?'Buka':'Tutup')+' isi makanan'+(m.items.length?' · '+m.items.length:'');
+       toggle.setAttribute('aria-expanded',String(!area.hidden));
+       error.textContent=text.length>2000?'Ringkas catatan hingga 2.000 karakter.':!text?(m.items.length?'Isi jumlah lebih dari 0 sampai 99.999.':'Pilih atau tambah makanan.'):'';
+       status.textContent=m.items.length?m.items.map(t=>t.name+' ('+(t.qty||'?')+' '+t.unit+')').join(', ')+' · '+ringkasE(m.items):'';
+       if(write&&old.value!==(ok?text:'')){old.value=ok?text:'';old.oninput();old.style.display='none'}
+       refresh();return ok
+     }
+     note.oninput=()=>{m.note=note.value;sync()};
+     function drawRows(){
+       rows.replaceChildren();
+       m.items.forEach((t,j)=>{
+         const wrap=node('div',null,'item'),line=node('div',null,'line'),q=input('Jumlah '+t.name,t.qty,'number'),u=units(t.unit),sub=node('small');
+         const update=()=>{t.qty=q.value;t.unit=u.value;sub.textContent=ringkasE([t]);sync()};
+         q.oninput=u.onchange=update;sub.textContent=ringkasE([t]);
+         line.append(q,u,button('Hapus',()=>{m.items.splice(j,1);drawRows()},'remove'));
+         wrap.append(node('b',t.name),line,sub);rows.append(wrap)
+       });sync()
+     }
+     function add(name,id='',qty='1',unit='porsi',replace=false){
+       if(replace&&m.items.length&&!confirm('Ganti daftar makanan ini? Foto dan catatan tetap tersimpan.'))return;
+       if(replace)m.items=[];
+       m.items.push({name,id,qty,unit});drawRows();
+       if(!qty)rows.lastChild.querySelector('input').focus()
+     }
+     function choose(mode,initial=''){
+       m.mode=mode;tabs.replaceChildren();picker.replaceChildren();
+       ['Menu panduan','Cari makanan','Lainnya'].forEach((s,j)=>tabs.append(button(s,()=>choose(j),mode===j?'active':'')));
+       const choices=node('div',null,'choices');
+       if(mode===0){
+         if(!remote[period47(d)[0]]?.done?.[5]){picker.append(node('small','Selesaikan Tracking untuk membuka pilihan panduan. Anda tetap bisa mencari atau menulis makanan.'));return}
+         menuE[d-1][i].forEach((name,j)=>{
+           const id=buahE[name];
+           choices.append(button(['Tanpa Herbalife','Kombinasi Herbalife','Alternatif'][j]+' · '+name,()=>add(name,id||'',id?'':'1',id?'gram':'porsi',true)))
+         });picker.append(choices)
+       }else if(mode===1){
+         const search=input('Cari nasi, telur, apel…','','search');
+         search.oninput=()=>{
+           choices.replaceChildren();
+           const q=search.value.trim().toLowerCase();
+           bahanE.filter(f=>f[1].toLowerCase().includes(q)).forEach(([id,name])=>choices.append(button(name,()=>add(name,id,'','gram'))));
+           if(!choices.children.length)choices.append(button('Tulis sebagai makanan lainnya',()=>choose(2,search.value)))
+         };picker.append(search,choices);search.oninput();search.focus()
+       }else{
+         const name=input('Nama makanan',initial.slice(0,90)),line=node('div',null,'line'),qty=input('Jumlah','1','number'),u=units('porsi'),msg=node('small',null,'warn');
+         name.maxLength=90;
+         line.append(qty,u,button('Tambah',()=>{
+           if(!name.value.trim()||!(+qty.value>0&&+qty.value<=99999)){msg.textContent='Isi nama dan jumlah yang valid.';return}
+           add(name.value.trim(),'',qty.value,u.value);name.value='';qty.value='1';msg.textContent=''
+         },'orange'));picker.append(name,line,msg)
+       }
+     }
+     choose(m.mode);drawRows()
+   });
+   const finish=box.querySelector('.action'),send=finish.onclick;
+   finish.onclick=()=>{
+     if(day===d&&!stats[d][1]&&!finish.disabled&&confirm('Kirim dan kunci lima catatan makan hari ini? Setelah selesai, foto dan isi makanan tidak bisa diubah.'))send.call(finish)
+   }
+ }
+
  const mealBase47=mealView;
  mealView=function(){
    mealBase47();
+   pesertaE(day);
    const d=day,[start,count]=period47(d),guide=$('#inlineBox').querySelector('details');
    const body=guide.querySelector('p');
    body.replaceChildren();
