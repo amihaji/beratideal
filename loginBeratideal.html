@@ -28,20 +28,27 @@ a{display:block;text-align:center;color:#165990;margin-top:18px;text-decoration:
 <body>
 <main>
 <header><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" stroke="#ff9b3c" fill="none" stroke-width="3" stroke-linecap="round"><path d="M3 12v8m4-12v16M25 8v16m4-12v8M7 16h18"/></svg>Beratidealku</header>
-<form method="post" action="https://script.google.com/macros/s/AKfycbyqG-wRre6eHZAAbxFyvk58C5MxGWIjeij0UEGpEL0R7cu0h9krhpSn-9MhGSremrywhw/exec" autocomplete="on">
+<form method="post" action="about:blank" autocomplete="on">
 <h1>Login</h1>
 <label for="uid">User ID</label>
 <input id="uid" name="uid" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" required placeholder="Masukkan User ID">
 <label for="pass">Password</label>
 <div><input id="pass" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Masukkan password"><button id="lihat" type="button" aria-controls="pass">Lihat</button></div>
-<button id="masuk" type="submit">Masuk</button>
+<p id="configError" role="alert" hidden>Konfigurasi login tidak tersedia. Muat ulang halaman.</p>
+<button id="masuk" type="submit" disabled>Masuk</button>
 <a href="./index.html">← Kembali ke beranda</a>
 </form>
 </main>
+<script src="js/jsLoadUrlPublic.js?v=35"></script>
 <script>
+const form=document.querySelector('form');
+const ready=typeof URL_loginBeratideal==='string' && typeof isBeratidealkuScriptUrl==='function' && isBeratidealkuScriptUrl(URL_loginBeratideal);
+if(ready) form.action=URL_loginBeratideal;
+document.getElementById('configError').hidden=ready;
 const pwd=document.getElementById('pass'),toggle=document.getElementById('lihat'),submitBtn=document.getElementById('masuk');
 toggle.onclick=()=>{pwd.type=pwd.type==='password'?'text':'password';toggle.textContent=pwd.type==='password'?'Lihat':'Tutup'};
-document.querySelector('form').onsubmit=()=>{submitBtn.disabled=true;submitBtn.textContent='Memeriksa akun…'};
-window.onpageshow=()=>{pwd.value='';pwd.type='password';toggle.textContent='Lihat';submitBtn.disabled=false;submitBtn.textContent='Masuk'};
+submitBtn.disabled=!ready;
+form.onsubmit=()=>{if(!ready)return false;submitBtn.disabled=true;submitBtn.textContent='Memeriksa akun…'};
+window.onpageshow=()=>{pwd.value='';pwd.type='password';toggle.textContent='Lihat';submitBtn.disabled=!ready;submitBtn.textContent='Masuk'};
 </script>
 </body></html>
