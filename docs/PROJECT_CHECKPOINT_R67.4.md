@@ -1,0 +1,9 @@
+# Beratidealku & FIT Challenge | R67.4 | 22 Desember 2026
+UAT program 10 hari dan sinkronisasi dashboard. Acuan R67.3, gsFITChallenge versi 9 dan Portal R36. Peserta simulasi amintest, target Turun Berat Badan, sponsor hestiy. Pertahankan data Hari 1 sampai 4.
+## Selesai dan teruji
+Hari 2, 3 dan 4 diselesaikan berurutan lewat portal. Video contoh Hari 2 diputar penuh. Hari 3 dan 4 diuji sebagian karena video sama dan tombol lanjut tersedia. Tiap hari memakai 5 gambar simulasi dan 5 entri katalog seperti Hari 1, subtotal 618,6 kkal dan 16,2 g protein hanya untuk uji aritmetika. Workout jalan cepat 07.00 sampai 07.30, Water 2 liter, istirahat 22.00 selama 6 sampai 8 jam. Tanya Coach menyelesaikan alur draf tanpa penerima. Tidak mengirim pesan.
+dbProgram PROGRAM r32.amintest terverifikasi 50 poin dan 5 entri per hari. Dashboard peserta 4/10, 40%, 200/500. Tracking tidak muncul pada Hari 2 sampai 4, muncul setelah Materi Hari 5. Hari 6 terkunci. Form Hari 5 kosong dan dua tombol nonaktif.
+Uji server langsung melalui manage64_ dengan peran amihaji dan hestiy menghasilkan pemilik hestiy dan jumlah aktivitas 8/7/7/7 untuk keduanya. Tampilan visual dua dashboard belum diperiksa. Integrasi65.gs sementara dipakai untuk pemeriksaan lalu dipulihkan. Tidak deploy ulang. Dokumen baru PROJECT_CHECKPOINT_R67.4.md. Gambar Sim21.jpg sampai Sim45.jpg hanya berkas uji untuk tiga hari.
+## Kendala dan pekerjaan berikut
+Program.gs aktif hanya membaca COACH global dan nilainya kosong. Belum mengubah rute. Verifikasi pemetaan nomor per sponsor dan aturan cadangan sebelum implementasi. Masih ada risiko video bisa ditandai selesai lebih awal, materi identik, menu umum, dan unduhan PDF belum terkonfirmasi melalui browser.
+R67.5 lanjutkan dari Tracking Hari 5 setelah persetujuan data simulasi baru. Periksa perubahan terhadap 80 kg dan 96 cm Hari 1, panduan Hari 5 sampai 9, kemudian sisa aktivitas sampai Hari 10. Jangan reset, jangan kirim WA.
