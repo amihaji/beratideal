@@ -27,7 +27,7 @@ function web36_(e) {
     if (request.client === 'web36') {
       out = fitApi(request);
       if (out.ok && request.op === 'login') {
-        out.portal = siapkan_(true, null, true);
+        if (!['admin', 'member'].includes(out.role)) out.portal = siapkan_(true, null, true);
       }
     }
   } catch (err) {
@@ -55,8 +55,7 @@ function doPost(e) {
     pass: input.password
   }) : null;
   if (!result || !result.ok || !/^([a-f0-9-]{72})$/i.test(result.token || '')) {
-    const msg = result &&
-        String(result.message).startsWith('Terlalu banyak') ? 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.' : 'Login belum berhasil. Periksa User ID, password, dan akses akun.';
+    const msg = result && String(result.message).startsWith('Terlalu banyak') ? 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.' : 'Login belum berhasil. Periksa User ID, password, dan akses akun.';
     return HtmlService.createHtmlOutput('<main style="font:16px/1.6 system-ui;color:#12395e;max-width:380px;margin:12vh auto;padding:22px"><h2>Beratidealku</h2><p>' + msg + '</p><a href="https://www.beratidealku.com/loginBeratideal.html" target="_top">Kembali ke Login</a></main>').setTitle('Login | Beratidealku').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   return siapkan_(true, result.token).setTitle('Beratidealku').addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -72,8 +71,7 @@ function doGet(e) {
     const b = DriveApp.getFileById('12T6WEmolWx0d9dQ7jz03KEwdAVKQEt1a').getBlob();
     const sha = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b.getBytes()).map(n => ('0' + (n & 255).toString(16)).slice(-2)).join('');
     require_(sha === '08cc5b1802fddc241e1ebfee67efd4b25afdf821e5b1c9431c1705976589561c', 'Salinan halaman berubah.');
-    return HtmlService.createHtmlOutput(b.getDataAsString('UTF-8')
-        .replaceAll('FITURL27', ScriptApp.getService().getUrl())).setTitle('Beratidealku | FIT Challenge R32').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    return HtmlService.createHtmlOutput(b.getDataAsString('UTF-8').replaceAll('FITURL27', ScriptApp.getService().getUrl())).setTitle('Beratidealku | FIT Challenge R32').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   return siapkan_(true).setTitle('Beratidealku | Login').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -84,9 +82,7 @@ function doGet(e) {
  * Hasil: Teks HTML atau objek HtmlOutput.
  */
 function siapkan_(web = false, entryToken = null, raw36 = false) {
-  require_(sheet_('PROGRAM').getRange('BB1').getValue() === 'R21 JSON' &&
-      sheet_('FEEDBACK') &&
-      sheet_('HASIL_QUIZ'), 'Periksa struktur tabel peserta.');
+  require_(sheet_('PROGRAM').getRange('BB1').getValue() === 'R21 JSON' && sheet_('FEEDBACK') && sheet_('HASIL_QUIZ'), 'Periksa struktur tabel peserta.');
   const file = DriveApp.getFileById('1LMvf9zC2LwDFSvZMlbcuLr5RKMAN8r9q').getBlob();
   const sha = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, file.getBytes()).map(n => ('0' + (n & 255).toString(16)).slice(-2)).join('');
   // Cocokkan sidik berkas portal sebelum mengirim HTML ke browser.
@@ -108,10 +104,7 @@ function siapkan_(web = false, entryToken = null, raw36 = false) {
     return file.getDataAsString('UTF-8');
   }
   const url = ScriptApp.getService().getUrl() || '';
-  const html = file.getDataAsString('UTF-8')
-      .replaceAll('fitID31', 'fitID32')
-      .replace('Contoh hari yang sudah selesai. Foto dan keterangan lama tidak tersedia dalam simulasi.', 'Meal Plan sudah selesai di kelas sebelumnya.')
-      .replace('<script>const paths', '<script>window.loginURL26=' + JSON.stringify(url) + ';const paths');
+  const html = file.getDataAsString('UTF-8').replaceAll('fitID31', 'fitID32').replace('Contoh hari yang sudah selesai. Foto dan keterangan lama tidak tersedia dalam simulasi.', 'Meal Plan sudah selesai di kelas sebelumnya.').replace('<script>const paths', '<script>window.loginURL26=' + JSON.stringify(url) + ';const paths');
   if (entryToken) {
     const marker = 'let session21=(()=>{';
     const end = ',remote={},quizItems=';
@@ -134,9 +127,15 @@ function fitApi(request) {
     require_(PropertiesService.getScriptProperties().getProperty('READY32') === 'yes', 'Kelas belum aktif.');
     const c = CacheService.getScriptCache();
     const binding = 'web34';
-    require_(['profile', 'dashboard', 'login', 'logout', 'video', 'photo', 'load', 'feedback', 'quiz', 'certificate', 'write'].includes(request.op));
+    require_(['manage64', 'profile', 'dashboard', 'login', 'logout', 'video', 'photo', 'load', 'feedback', 'quiz', 'certificate', 'write'].includes(request.op));
     if (request.op === 'login') {
-      return login30_(request, c, binding);
+      const result = login30_(request, c, binding);
+      if (result.ok && request.dashboard64 === true) {
+        const s = readSession_(result, c, binding).session;
+        result.role = s.role;
+        if (s.role === 'peserta') result.product64 = product64_(s.id);
+      }
+      return result;
     }
     const {
       key,
@@ -151,6 +150,7 @@ function fitApi(request) {
     // Baca ulang hak akses agar perubahan peran langsung terdeteksi.
     const user = account30_(session.id.slice(4));
     require_(user && session.role === user.role && session.id === user.id, 'Sesi berakhir. Masuk kembali.');
+    if (request.op === 'manage64') return manage64_(user, request);
     if (request.op === 'profile') {
       return {
         ok: true,

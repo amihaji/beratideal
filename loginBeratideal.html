@@ -546,7 +546,7 @@ form.onsubmit=async event=>{
  clearTip();
  submitBtn.disabled=true;submitBtn.setAttribute('aria-busy','true');submitBtn.setAttribute('aria-label','Sedang masuk');errorBox.hidden=true;
  try{
-  const body=JSON.stringify({client:'web36',op:'login',id:document.getElementById('uid').value.trim(),pass:pwd.value});
+  const body=JSON.stringify({client:'web36',dashboard64:true,op:'login',id:document.getElementById('uid').value.trim(),pass:pwd.value});
   pwd.value='';
   const response=await fetch(form.action,{signal:AbortSignal.timeout(60000),method:'POST',body,headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',referrerPolicy:'no-referrer'});
   const result=await response.json();
@@ -554,6 +554,11 @@ form.onsubmit=async event=>{
    if(msg.includes('10 menit'))return showTip('Coba lagi dalam 10 menit.');
    if(msg.includes('User ID'))return showTip('Periksa User ID, kata sandi, atau status akun.',pwd);
    return showTip('Belum bisa masuk. Silakan coba lagi.')}
+  if(result.token&&['admin','member'].includes(result.role)){
+    sessionStorage.setItem('dash64',result.token);
+    location.replace('./formDashboard.html');
+    return;
+  }
   if(!result.token||!result.portal)throw Error();
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(result.portal));
   const signature=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
@@ -577,7 +582,11 @@ form.onsubmit=async event=>{
     // srcdoc resolves relative hashes against the parent login URL.
     // Keep the frame's history entries and Back behavior without rewriting its URL.
     // R46: posisi tombol berubah, nomor aktivitas pada database tetap.
-    panel.srcdoc=result.portal
+    const destination=result.product64||'';
+    const target64=/^https:\/\/accounts\.myherbalife\.com\/Account\/Create\?[a-zA-Z0-9_.~%=&+\/-]+$/.test(destination)
+      ? 'href="'+destination.replaceAll('&','&amp;')+'"'
+      : 'aria-disabled="true" title="Hubungi sponsor untuk melengkapi link Herbalife" style="opacity:.55;cursor:default"';
+    panel.srcdoc=result.portal.replace(/href="https:\/\/accounts\.myherbalife\.com\/Account\/Create\?[^"]+"/g,()=>target64)
      .replace('function paint(){', `function activityOrder46(d){
        return trackingDays.includes(d) ? [0,5,1,2,3,4,6,7] : [0,1,2,3,4,6,7]
      }
