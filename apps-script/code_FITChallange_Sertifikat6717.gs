@@ -1,4 +1,4 @@
-// R67.22 | Semua konstanta dan fungsi bantu hanya berlaku di dalam penerbit sertifikat.
+// R67.24 | Semua konstanta dan fungsi bantu hanya berlaku di dalam penerbit sertifikat.
 function certificate6717_(result,id,name){
   // FIT Challenge R67.17. Semua fungsi di berkas ini hanya dipanggil di server.
   // Template PDF asli milik Beratidealku, satu halaman A4 lanskap.
@@ -69,10 +69,17 @@ function certificate6717_(result,id,name){
   // Pembaruan inkremental mempertahankan gambar asli, logo, garis, dan ukuran halaman.
   // Tabel objek hanya berlaku untuk PDF yang sidik berkasnya cocok.
   function build17_(original,f,code) {
-    const content='q\n'+text17_(f.name,421.05,247,33,423)+
+    // Gunakan bagian kosong template untuk menutup baris lama.
+    // Pindahkan label penerima 19 pt dan tulis kedua nama dengan font yang sama.
+    const area = (box,dx,dy) =>
+      'q '+box+' re W n 842.1053 0 0 595.3684 '+dx+' '+dy+' cm /Img1 Do Q\n';
+    const layout = area('300 292 242 28',220,0)+
+      area('300 274 242 27',0,-19)+area('105 92 172 26',0,-31);
+    const content=layout+'q\n'+text17_(f.name,421.05,243,33,423)+
       text17_(f.date,403,139.6,17,205,'left')+
-      text17_(f.coach,644,95.6,22,164)+
-      text17_('Nomor Sertifikat : '+code,421.05,321.4,11,254,'center','0.02 0.16 0.42')+'Q\n';
+      text17_('Hesty & Amin',190.5,96,22,164)+
+      text17_(f.coach,643,96,22,164)+
+      text17_('Nomor Sertifikat : '+code,421.05,314.5,14,254,'center','0.02 0.16 0.42')+'Q\n';
     let tail='\n';
     const offsets={};
     function object(id,body){
@@ -93,6 +100,20 @@ function certificate6717_(result,id,name){
   // Gunakan kunci transaksi fitApi yang sama agar dua permintaan tidak mengambil nomor sama.
 
   require_(result && result.r[3]==='OK' && result.r[4] && norm_(result.r[0])===norm_(id),'Lulus kuis terlebih dahulu.');
+  // Isi FOLDER_SERTIFIKAT hanya bila memakai folder privat terpisah.
+  const target = String(PropertiesService.getScriptProperties().getProperty('FOLDER_SERTIFIKAT') || '').trim();
+  function tujuan_(){
+    if(!target) return folder64_();
+    const dir = DriveApp.getFolderById(target);
+    require_(!dir.isTrashed() && dir.getSharingAccess()===DriveApp.Access.PRIVATE &&
+      dir.getEditors().length===0 && dir.getViewers().length===0,
+      'Gunakan folder sertifikat privat tanpa akses bersama.');
+    return dir;
+  }
+  function arsipValid_(file){
+    const parent = file.getParents().next().getId();
+    return target && parent===target ? tujuan_().getId()===parent : parent===folder64_().getId();
+  }
   const lock=LockService.getScriptLock();
   const own=!lock.hasLock();
   if(own)lock.waitLock(20000);
@@ -117,7 +138,7 @@ function certificate6717_(result,id,name){
       if(old[4]){
         const saved=DriveApp.getFileById(old[4]);
         if(!saved.isTrashed()){
-          require_(saved.getMimeType()==='application/pdf' && saved.getName()===old[3] && saved.getParents().next().getId()===folder64_().getId(),'Periksa arsip sertifikat.');
+          require_(saved.getMimeType()==='application/pdf' && saved.getName()===old[3] && arsipValid_(saved),'Periksa arsip sertifikat.');
           return response(saved,old[2],old[3]);
         }
       }
@@ -130,7 +151,7 @@ function certificate6717_(result,id,name){
       .map(v=>(v&255).toString(16).padStart(2,'0')).join('');
     require_(digest===certHash17_,'Template sertifikat berubah. Periksa file asli.');
     const blob=Utilities.newBlob(build17_(bytes,f,code),'application/pdf',filename);
-    const folder=folder64_();
+    const folder=tujuan_();
     const row=old?all.indexOf(old)+2:all.length+2;
     if(!old){
       const safe=v=>/^[=+@-]/.test(v)?"'"+v:v;
