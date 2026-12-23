@@ -61,6 +61,93 @@ document.getElementById('configError').hidden=ready;
 const pwd=document.getElementById('pass'),submitBtn=document.getElementById('masuk'),errorBox=document.getElementById('configError');
 // Runs inside the verified portal. The load endpoint authorizes participants only.
 function install39(){
+ // R67.16. Ambil metadata saat kelas dimuat, berkas hanya saat dipilih.
+ const originalApi6716=api21;
+ let files6716=[], unlocked6716=0, quizVersion6716='';
+ api21=async function(op,args={}){
+   const result=await originalApi6716(op,op==='quiz'?{...args,quizVersion:quizVersion6716}:args);
+   if(op==='load'){
+     files6716=result.materials||[];
+     unlocked6716=result.limit;
+     quizVersion6716=result.quizVersion||'';
+   }
+   return result;
+ };
+ async function render6716(d,panel){
+   const anchor=panel.querySelector('.player')||panel.querySelector('button.action');
+   if(!anchor)return;
+   const region=document.createElement('div');
+   anchor.before(region);
+   if(d>unlocked6716){
+     region.textContent='Memuat daftar materi…';
+     try{
+       const fresh=await originalApi6716('load');
+       files6716=fresh.materials||[];
+       unlocked6716=fresh.limit;
+     }catch(e){
+       region.textContent='Daftar materi gagal dimuat. Tutup dan buka kembali Materi.';
+       return;
+     }
+   }
+   if(!region.isConnected)return;
+   region.replaceChildren();
+   const rows=files6716.filter(x=>x.day===d);
+   if(rows.some(x=>x.type==='Video') && anchor.matches('.player')){
+     if(anchor.nextElementSibling?.tagName==='SMALL')anchor.nextElementSibling.remove();
+     anchor.remove();
+   }
+   for(const row of rows){
+     const block=document.createElement('section');
+     block.style.cssText='margin:12px 0;padding:12px;border-radius:12px;background:#eff6fd;overflow-wrap:anywhere';
+     const title=document.createElement('strong'),desc=document.createElement('p'),
+       trigger=document.createElement('button'),body=document.createElement('div');
+     title.textContent=row.name;
+     desc.textContent=row.note;
+     trigger.type='button';
+     trigger.className='action';
+     trigger.textContent=row.type==='PDF'?'Buka PDF':'Putar video';
+     block.append(title,desc,trigger,body);
+     region.append(block);
+     trigger.onclick=async()=>{
+       trigger.disabled=true;
+       trigger.setAttribute('aria-busy','true');
+       body.textContent='Memuat materi…';
+       try{
+         const r=await originalApi6716('material6716',{index:row.index,version:row.version});
+         if(!body.isConnected)return;
+         if(r.type!==row.type||!r.bytes)throw Error('Berkas tidak tersedia.');
+         const pdf=r.type==='PDF';
+         const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.bytes),c=>c.charCodeAt(0))],
+           {type:pdf?'application/pdf':'video/mp4'}));
+         const viewer=document.createElement(pdf?'iframe':'video');
+         viewer.style.cssText='display:block;width:100%;border:none;border-radius:8px;margin:8px 0;max-height:65vh';
+         viewer.title=row.name;
+         if(pdf)viewer.style.height='52vh';
+         else{viewer.controls=true;viewer.playsInline=true}
+         viewer.src=url;
+         body.replaceChildren(viewer);
+         const cleanup=new MutationObserver(()=>{
+           if(!viewer.isConnected){
+             cleanup.disconnect();
+             if(!pdf)viewer.pause();
+             URL.revokeObjectURL(url);
+           }
+         });
+         cleanup.observe(document.body,{subtree:true,childList:true});
+         if(pdf){
+           const link=document.createElement('a');
+           link.href=url;link.download='Materi-Hari-'+d+'.pdf';link.textContent='Unduh PDF';
+           body.append(link);
+         }else viewer.play().catch(()=>{});
+         trigger.hidden=true;
+       }catch(e){
+         body.textContent=e.message||'Materi gagal dimuat.';
+         trigger.disabled=false;
+       }finally{trigger.removeAttribute('aria-busy')}
+     };
+   }
+ }
+
  // R47E.2 | Indikator di tombol pemicu dan konfirmasi HTML.
  const themeE=document.createElement('style');
  themeE.textContent=`
@@ -445,6 +532,7 @@ function install39(){
  const originalPick=pickTask;
  pickTask=function(i){
   originalPick(i);
+  if(day>0 && i===0 && selection===0)render6716(day,$("#inlineBox"));
   if(day<=0||selection!==i||!stats[day][i])return;
   const box=$('#inlineBox');
   if(i===0){
@@ -634,3 +722,4 @@ form.onsubmit=async event=>{
 window.onpageshow=resetLogin;
 </script>
 </body></html>
+

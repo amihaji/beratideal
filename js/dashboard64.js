@@ -100,6 +100,62 @@ function resize62() {
 if (compact62.addEventListener) compact62.addEventListener('change', resize62);else compact62.addListener(resize62);
 
 // Memilih halaman berdasarkan izin sesi.
+// R67.16. Menyimpan draf dan menerbitkan merupakan dua tindakan terpisah.
+let live6716;
+function controls6716(){
+  if (!admin()) return;
+  const kind=tab==='quiz'?'quiz':'media';
+  const row=live6716?.[kind];
+  const label=kind==='quiz'?'kuis':'materi';
+  const note=!live6716?'Publikasi belum tersedia. Periksa versi Apps Script.':
+    row?'Terbit terakhir · '+row.count+' '+(kind==='quiz'?'soal':'berkas')+' · '+new Date(row.at).toLocaleString('id-ID'):
+    'Portal masih memakai '+label+' bawaan.';
+  const tools=live6716?btn('Terbitkan '+label,call('ask6716',kind,'publish'),'hot')+
+    (row?btn('Kembali ke bawaan',call('ask6716',kind,'reset')):''):'';
+  $('view').insertAdjacentHTML('afterbegin','<section class="spread"><div><b>'+esc(note)+'</b><small>Simpan mengubah draf. Terbitkan memperbarui portal peserta.</small></div><div class=row>'+tools+'</div></section>');
+}
+function ask6716(kind,mode){
+  const quiz=kind==='quiz', reset=mode==='reset';
+  if (!reset && (!revision64 || (quiz?db.quiz.length<10:!db.media.length))) {
+    return toast(!revision64?'Simpan draf terlebih dahulu.':quiz?'Tambahkan hingga minimal 10 soal.':'Tambahkan berkas materi.');
+  }
+  const what=quiz?'kuis':'materi';
+  const picker=quiz&&!reset?'<h3 id="picked6716">Pilih 10 soal</h3><div id="questions6716" style="max-height:38vh;overflow:auto">'+db.quiz.map((q,i)=>
+    '<label style="display:flex;align-items:start;gap:8px"><input type="checkbox" style="width:auto;flex:none" value="'+i+'" '+(db.quiz.length===10?'checked':'')+'>'+ (i+1)+'. '+esc(q.name)+'</label>').join('')+'</div>':'';
+  box(reset?'Kembali ke '+what+' bawaan?':'Terbitkan '+what+'?',
+    '<p>'+(reset?'Portal akan memakai '+what+' bawaan. Draf tetap tersimpan.':
+    quiz?'Seluruh peserta akan memakai 10 soal ini. Kuis yang sedang terbuka perlu dimuat ulang. Nilai lama tetap tersimpan.':
+    'Daftar materi peserta akan diganti dengan '+db.media.length+' berkas draf sesuai hari yang terbuka. Video bawaan dipakai jika tidak ada video baru.')+
+    '</p>'+picker+'<div class=row>'+btn('Batal','closeBox()')+
+    btn(reset?'Gunakan bawaan':'Terbitkan',call('commit6716',kind,mode),'hot')+'</div>');
+  if(picker){
+    const sync=()=>{
+      const n=$('questions6716').querySelectorAll('input:checked').length;
+      $('picked6716').textContent=n+' dari 10 soal dipilih';
+      $('content').querySelector('.hot').disabled=n!==10;
+    };
+    $('questions6716').onchange=sync;
+    sync();
+  }
+}
+async function commit6716(kind,mode){
+  if (busy64)return;
+  busy64=true;
+  const action=$('content').querySelector('.hot');
+  const text=action.textContent;
+  action.disabled=true;
+  action.innerHTML='<span class=spin64></span>';
+  try{
+    const indices=Array.from(document.querySelectorAll('#questions6716 input:checked'),el=>Number(el.value));
+    const out=await api64({kind,mode,indices,rev:revision64,version:live6716.version},'publish6716');
+    live6716=out.live;
+    closeBox();draw();toast('Publikasi diperbarui. Peserta dapat masuk ulang.');
+  }catch(e){
+    action.disabled=false;action.textContent=text;
+    if(action.isConnected)$('error').textContent=e.message;else toast(e.message);
+  }finally{busy64=false}
+}
+
 function draw() {
   $('account').innerHTML = options([[uid, me().role + ' · ' + me().name]], uid);
   $('exit').innerHTML = icon(13);
@@ -110,7 +166,8 @@ function draw() {
   }
   $('app').innerHTML = '<div class=spread><div><small>' + me().role + ' / ' + esc(me().name) + '</small><h1>' + titles[page] + '</h1></div>' + btn('Muat ulang', 'reload64()') + '</div><div id=view></div>';
   if (page === 14) programs61();else if (page === 15) analytics61();else if ([5, 7, 12, 13].includes(page) && !tab) directory61();else if (page === 6 && !tab) referral61();else if (page === 0) overview();else if (page === 10) backup();else if (page === 11) tests();else if (page === 3) monitor();else list();
-  if ([4, 9].includes(page)) $('view').insertAdjacentHTML('afterbegin', '<p class=tip>Master internal. Perubahan belum diterbitkan ke portal peserta.</p>');
+  if (page === 9) controls6716();
+  if (page === 4) $('view').insertAdjacentHTML('afterbegin', '<p class=tip>Master internal. Perubahan belum diterbitkan ke portal peserta.</p>');
 }
 function overview() {
   const all = visible('people'),
@@ -1043,6 +1100,7 @@ async function logout() {
 async function load64() {
   const result = await api64();
   uid = result.uid;
+  live6716 = result.live;
   db = result.db;
   // REFERRAL berisi profil pemilik kode. Nama pemilik tetap dipakai saat mengaitkan sponsor.
   for (const row of db.refs) row.sponsorId = row.owner;
@@ -1187,4 +1245,5 @@ function newAccount64(role) {
     save('Akun dibuat', 'newUser', x);
   };
 }
+
 
