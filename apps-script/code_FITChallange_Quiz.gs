@@ -1,11 +1,11 @@
-/* FIT Challenge R67.18 | Quiz.gs | Publikasi R67.16 dan sertifikat R67.17 */
+/* FIT Challenge R67.20 | Quiz.gs | Publikasi R67.16 dan sertifikat R67.17 */
 /**
  * Membaca maksimal sepuluh soal lengkap dan mencocokkan kunci jawaban.
  * Masukan: Tanpa masukan. Sumber dari tab QUIZ.
  * Hasil: Daftar soal, empat pilihan dan kunci untuk penilaian di server.
  */
 function bank_() {
-  if (currentQuiz6716_) return currentQuiz6716_;
+  if (typeof currentQuiz6716_ !== "undefined" && currentQuiz6716_) return currentQuiz6716_;
   return sheet_('QUIZ', DB.dbQuiz).getDataRange().getDisplayValues().slice(1).map(r => {
     const choices = r.slice(4, 8).map(v => v.replace(/^[A-D][.)]\s*/i, '').trim());
     const key = String(r[8] || '').trim();

@@ -1,4 +1,4 @@
-// R64 • Seluruh fungsi privat. Satu pintu melalui fitApi R48.
+// R67.20 | Seluruh fungsi privat. Satu pintu melalui fitApi R48.
 const source64_ = {
   DAFTAR: '1Kqi2rnXgNByYEKW3eT5rivnH4KfuL-94C-ep15_BFHg',
   REFERRAL: '1QBXPEYLNDYuu_dsoyTE6cgshLLq_fpNA7QNEWXXUuJc',
@@ -156,12 +156,15 @@ function participants64_(crm, refs, allowed) {
   crm.forEach(r => person(id64_(r[12]), r[4], r[2]));
   const now = new Date(),
     tasks = ['Materi', 'Meal Plan', 'Workout', 'Water', 'Istirahat', 'Tracking', 'Tanya', 'Selesai'];
-  table64_('PROGRAM').getDataRange().getValues().slice(1).forEach(r => {
+  table64_('PROGRAM').getDataRange().getValues().slice(1).forEach((r, index) => {
     const d = Number(r[2]),
       p = person(id64_(r[1]), String(r[4]), r[3]);
     if (!p || !Number.isInteger(d) || d < 1 || d > 10) return;
     if (r[53]) {
-      const z = JSON.parse(r[53]);
+      let z;
+      const pesan = 'Periksa PROGRAM kolom BB, baris ' + (index + 2) + '.';
+      try { z = JSON.parse(r[53]); } catch (err) { require_(false, pesan); }
+      require_(z && z.done && typeof z.done === 'object', pesan);
       if (Array.isArray(z[1])) p.notes[d] = z[1].slice(0, 5).map(v => String(v || ''));
       p.done[d - 1] = tasks.filter((t, i) => z.done[i] === true);
     }
@@ -180,6 +183,7 @@ function participants64_(crm, refs, allowed) {
 function manage64_(user, q) {
   require_(['admin', 'member'].includes(user.role), 'Akses ditolak.');
   const lock = LockService.getScriptLock();
+  let tahap = "TabelUser";
   if (q.change) lock.waitLock(15000);
   try {
     const uid = norm_(user.userId),
@@ -191,9 +195,12 @@ function manage64_(user, q) {
       can = i => admin || rights.includes(i);
     const allowed = id => admin || uid === id;
     const props = PropertiesService.getScriptProperties();
+    tahap = "MASTER64 di Drive";
     let rev = props.getProperty('MASTER64') || '',
       cfg = admin || can(7) ? config64_(rev) : {};
+    tahap = "REFERRAL";
     const refs = rows64_('REFERRAL');
+    tahap = "Quiz.gs dan QUIZ";
     if (admin && !rev) cfg.quiz = bank_().map(([name, choices, answer], i) => ({
       id: 'quiz' + i,
       name,
@@ -259,7 +266,9 @@ function manage64_(user, q) {
       });
     });
     const base = 'date number goal amount name address phone mail village sub city province ';
+    tahap = "DATAKONSUMEN";
     const crm = rows64_('DATAKONSUMEN');
+    tahap = "PROGRAM";
     if ([0, 2, 3, 14, 15].some(can)) db.people = participants64_(crm, refs, allowed);
     if (!can(3)) db.people.forEach(p => {
       delete p.notes;
@@ -275,6 +284,7 @@ function manage64_(user, q) {
       bound: norm_(r[26]),
       owner: norm_(r[26]) || r[19]
     }));
+    tahap = "FEEDBACK";
     if (can(12)) {
       const feedback = rows64_('FEEDBACK');
       db.crm.forEach(r => {
@@ -285,11 +295,13 @@ function manage64_(user, q) {
         }
       });
     }
+    tahap = "DAFTAR";
     if (can(5)) db.orders = rows64_('DAFTAR').filter(r => allowed(norm_(r[26]))).map((r, i) => ({
       id: 'o' + i,
       ...fields64_(base + 'bank receiver account transfer wa emailStatus paid _ status received _ receivedState', r),
       owner: norm_(r[26]) || r[24]
     }));
+    tahap = "DataWE";
     if (can(7)) {
       const [head, ...we] = table64_('DataWE').getDataRange().getDisplayValues();
       const col = v => head.findIndex(h => norm_(h) === v);
@@ -303,6 +315,7 @@ function manage64_(user, q) {
         note: r[col('rekomendasi')] || r[40]
       }));
     }
+    tahap = "LogNotif";
     if (admin) {
       db.candidates = all.filter(r => norm_(r[5]) === 'peserta').map(r => [norm_(r[0]), r[0] + ' · ' + r[1]]);
       const log = sheet_('LogNotif', userDB26);
@@ -317,6 +330,9 @@ function manage64_(user, q) {
       db,
       rev: admin ? rev : ''
     };
+  } catch (err) {
+    if (err.fit || q.change || q.asset) throw err;
+    require_(false, 'D05 Gagal membaca ' + tahap + '. Periksa sumber dan izin akses.');
   } finally {
     if (q.change) lock.releaseLock();
   }

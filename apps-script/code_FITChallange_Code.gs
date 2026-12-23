@@ -1,4 +1,4 @@
-/* FIT Challenge R67.18 | Code.gs | Publikasi R67.16 dan sertifikat R67.17 */
+/* FIT Challenge R67.20 | Code.gs | Publikasi R67.16 dan sertifikat R67.17 */
 /**
  * Membaca permintaan JSON dari halaman login dan meneruskannya ke fitApi.
  * Masukan: e berisi isi POST dari browser.
@@ -111,6 +111,7 @@ function siapkan_(web = false, entryToken = null, raw36 = false) {
  * Hasil: Objek dengan ok dan hasil operasi atau pesan kesalahan.
  */
 function fitApi(request) {
+  let tahap = "D01 sesi";
   try {
     require_(PropertiesService.getScriptProperties().getProperty('READY32') === 'yes', 'Kelas belum aktif.');
     const c = CacheService.getScriptCache();
@@ -136,12 +137,22 @@ function fitApi(request) {
       };
     }
     // Baca ulang hak akses agar perubahan peran langsung terdeteksi.
+    tahap = "D02 akun";
     const user = account30_(session.id.slice(4));
     require_(user && session.role === user.role && session.id === user.id, 'Sesi berakhir. Masuk kembali.');
     if (request.op === 'publish6716') return publish6716_(user, request);
     if (request.op === 'manage64') {
+      tahap = "D03 Dashboard64.gs";
       const response = manage64_(user, request);
-      if (user.role === 'admin' && !request.change && !request.asset) response.live = summary6716_(state6716_());
+      if (user.role === 'admin' && !request.change && !request.asset) {
+        // Metadata publikasi bersifat tambahan. Jangan tampilkan kontrol jika rusak.
+        try {
+          response.live = summary6716_(state6716_());
+        } catch (err) {
+          console.warn('D04 Periksa Publikasi6716.gs dan LIVE6716');
+          response.live = null;
+        }
+      }
       return response;
     }
     if (request.op === 'profile') {
@@ -203,7 +214,7 @@ function fitApi(request) {
   } catch (e) {
     return {
       ok: false,
-      message: e.fit ? e.message.slice(0, 220) : 'Layanan belum tersedia. Silakan coba kembali.'
+      message: e.fit ? e.message.slice(0, 220) : request && request.op === 'manage64' ? 'Dashboard gagal dimuat. Periksa ' + tahap + '.' : 'Layanan belum tersedia. Silakan coba kembali.'
     };
   }
 }
