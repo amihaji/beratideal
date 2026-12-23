@@ -1,4 +1,0 @@
-# Beratidealku & FITChallange | R66.3 | 22 Desember 2026
-Keputusan setelah R66.2 adalah menghubungkan amintest ke sponsor hestiy dengan hak peserta saja. Selesai memperbarui DATAKONSUMEN T4, U4 dan AA4 dari dbUser. TabelUser F4:T4 sudah sesuai tabel Amin sebelum pekerjaan dimulai, Login dan FIT Challenge Y, J:T N. Tidak ada perubahan sandi, kode atau deployment.
-Baca ulang berhasil untuk nama, telepon dan ID sponsor. Ketiga peserta muhdiqi, muhalga dan amintest kini terhubung ke hestiy. Uji lokal product64_ R64 pada data terkini menghasilkan tautan yang sama persis untuk amintest. File baru PROJECT_CHECKPOINT_R66.3.md.
-UAT antarmuka masih berjalan. Berikutnya verifikasi sesi baru amintest, tiga peserta di dashboard hestiy dan identitas sponsor Herbalife sebelum pendaftaran. SponsorId eksternal belum terverifikasi. Jangan mengulang pembersihan R66.

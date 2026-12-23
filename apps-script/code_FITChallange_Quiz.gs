@@ -1,3 +1,4 @@
+// R67.32 | 23 Desember 2026 | Gunakan penerbit di Sertifikat.gs, pertahankan penilaian.
 /* FIT Challenge R67.20 | Quiz.gs | Publikasi R67.16 dan sertifikat R67.17 */
 /**
  * Membaca maksimal sepuluh soal lengkap dan mencocokkan kunci jawaban.
@@ -31,7 +32,12 @@ function gradeQuiz_(value, result, id) {
   };
 }
 
-/** Pembuatan PDF dan nomor tetap ditangani Sertifikat6717.gs. */
+/** Pembuatan PDF dan nomor tetap ditangani Sertifikat.gs. */
 function getCertificate_(result, id, name) {
-  return certificate6717_(result, id, name);
+  return terbitkanSertifikatPeserta_(result, id, name);
+}
+
+// Mode pemeriksaan tanpa pembuatan file.
+function bacaArsipKuis_(result,id){
+  return terbitkanSertifikatPeserta_(result,id,'',true);
 }

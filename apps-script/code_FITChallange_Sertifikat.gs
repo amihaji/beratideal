@@ -1,3 +1,8 @@
+// R67.36 | 23 Desember 2026 | Kapital awal nama peserta dan coach pada PDF.
+// R67.35 | 23 Desember 2026 | Label penerima 18 pt.
+// R67.34 | 23 Desember 2026 | Label penerima 16 pt.
+// R67.33 | 23 Desember 2026 | Nomor 16 pt dan jarak label penerima diperbesar.
+// R67.32 | 23 Desember 2026 | Jalur khusus Quiz.gs dan pemeriksaan arsip tanpa penerbitan.
 /**
  * Sertifikat.gs | R67.31 | 23 Desember 2026
  * Tata letak R67.24. Penerbitan baru wajib ke folder SERTIFIKAT proyek.
@@ -36,7 +41,7 @@ function pindahkanSertifikatUji(){
 }
 
 // R67.24 | Semua konstanta dan fungsi bantu hanya berlaku di dalam penerbit sertifikat.
-function certificate6717_(result,id,name){
+function terbitkanSertifikatPeserta_(result,id,name,bacaSaja=false){
   // FIT Challenge R67.17. Semua fungsi di berkas ini hanya dipanggil di server.
   // Template PDF asli milik Beratidealku, satu halaman A4 lanskap.
   const certTemplate17_ = '1G-gGvqq0nlaOIsUi1Nk2zWaIS1l4KaUC';
@@ -105,18 +110,24 @@ function certificate6717_(result,id,name){
   
   // Pembaruan inkremental mempertahankan gambar asli, logo, garis, dan ukuran halaman.
   // Tabel objek hanya berlaku untuk PDF yang sidik berkasnya cocok.
+  // Format hanya untuk cetak, termasuk nama keluarga dan nama bersambung.
+  function namaCetak_(nilai) {
+    return clean17_(nilai).toLowerCase().replace(/(^|[\s.'-])([a-zà-öø-ÿ])/g,
+      (_, pemisah, huruf) => pemisah + huruf.toUpperCase());
+  }
+
   function build17_(original,f,code) {
     // Gunakan bagian kosong template untuk menutup baris lama.
-    // Pindahkan label penerima 19 pt dan tulis kedua nama dengan font yang sama.
+    // Tulis label sebagai teks PDF agar ukuran huruf tepat 16 pt.
     const area = (box,dx,dy) =>
       'q '+box+' re W n 842.1053 0 0 595.3684 '+dx+' '+dy+' cm /Img1 Do Q\n';
     const layout = area('300 292 242 28',220,0)+
-      area('300 274 242 27',0,-19)+area('105 92 172 26',0,-31);
-    const content=layout+'q\n'+text17_(f.name,421.05,243,33,423)+
+      text17_('Diserahkan kepada:',421.05,281,18,242)+area('105 92 172 26',0,-31);
+    const content=layout+'q\n'+text17_(namaCetak_(f.name),421.05,243,33,423)+
       text17_(f.date,403,139.6,17,205,'left')+
       text17_('Hesty & Amin',190.5,96,22,164)+
-      text17_(f.coach,643,96,22,164)+
-      text17_('Nomor Sertifikat : '+code,421.05,314.5,14,254,'center','0.02 0.16 0.42')+'Q\n';
+      text17_(namaCetak_(f.coach),643,96,22,164)+
+      text17_('Nomor Sertifikat : '+code,421.05,313,16,265,'center','0.02 0.16 0.42')+'Q\n';
     let tail='\n';
     const offsets={};
     function object(id,body){
@@ -152,6 +163,7 @@ function certificate6717_(result,id,name){
     const headers=['Kode hasil','User ID','No Sertifikat','Nama File','File ID','Tgl Selesai','Nama Peserta','Coach','Dibuat'];
     let tab=book.getSheetByName('SERTIFIKAT_6717');
     if(!tab){
+      require_(!bacaSaja,"Register belum ada.");
       tab=book.insertSheet('SERTIFIKAT_6717');
       tab.appendRow(headers);
       tab.setFrozenRows(1);
@@ -173,6 +185,7 @@ function certificate6717_(result,id,name){
         }
       }
     }
+    require_(!bacaSaja,"Arsip tidak ditemukan atau berada di sampah.");
     const f=old?{date:old[5],name:old[6],coach:old[7]}:facts17_(id,name);
     const code=old?old[2]:number17_(f.slug,f.short,new Set(all.map(r=>r[2])));
     const filename=old?old[3]:f.slug+'-'+code+'.pdf';
@@ -194,4 +207,18 @@ function certificate6717_(result,id,name){
     SpreadsheetApp.flush();
     return response(file,code,filename);
   }finally{if(own)lock.releaseLock()}
+}
+
+// Jalankan dari editor. Fungsi ini tidak mengubah file maupun data.
+function periksaArsipSertifikat(){
+  const id = 'r32.amintest';
+  const rows = sheet_('HASIL_QUIZ').getDataRange().getValues().slice(1);
+  const r = rows.find(row => norm_(row[0]) === id && row[3] === 'OK');
+  require_(r && r[4], 'Hasil lulus amintest tidak ditemukan.');
+  const dir = folderSertifikatProyek_();
+  const data = bacaArsipKuis_({r}, id);
+  require_(data.code === 'ABD221226-128' && data.pdf.startsWith('JVBER'), 'Periksa nomor dan PDF.');
+  const files = dir.getFilesByName(data.filename);
+  require_(files.hasNext() && files.next().getUrl() === data.url && !files.hasNext(), 'Lokasi atau jumlah file tidak sesuai.');
+  console.log('Arsip OK. Satu PDF di SERTIFIKAT, nomor ' + data.code);
 }

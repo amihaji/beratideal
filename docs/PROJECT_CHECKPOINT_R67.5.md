@@ -1,8 +1,0 @@
-# Beratidealku & FIT Challenge | R67.5 | 22 Desember 2026
-Tujuan UAT program 10 hari, evaluasi Tracking dan perutean WhatsApp per sponsor. Acuan R67.4. Amin menyetujui simulasi Hari 5 dan WhatsApp dinamis.
-## Implementasi dan pengujian
-gsFITChallenge Program.gs memuat nomorSponsor675_ dan formatWA675_. Sponsor dari DATAKONSUMEN lewat sponsor64_, satu REFERRAL aktif berdasarkan C dan X, nomor kolom G menjadi format 62. Bila tidak ditemukan, tidak valid atau ambigu, nomor kosong untuk pilihan manual. Tidak memakai COACH global. Integrasi65.gs dipulihkan setelah tes. Versi 10 aktif pada deployment versi 9 sebelumnya dengan URL dan izin sama. GitHub tidak berubah.
-Uji execute_ load di editor untuk amintest, muhdiqi, muhalga cocok dengan profil hestiy. Format 08, 8, 628 dan +628, masukan salah serta sponsor tak ditemukan lulus. Tidak mengirim pesan. Kepemilikan nomor eksternal dan tampilan WhatsApp setelah login baru belum diuji.
-amintest Hari 5 pria 46 tahun 170 cm 79 kg 94 cm olahraga ringan tersimpan dan terkunci, dbProgram PROGRAM AW OK. Grafik dan panduan menampilkan penurunan 1 kg dan 2 cm dibanding Hari 1. Navigasi halaman 1 sampai 5 lulus. MealPlan-H5-H9-UAT.pdf dibuat lokal dengan generator R64 dan template R47, lima halaman memuat hasil dan dua kolom menu. Unduhan langsung browser belum terverifikasi. Menu masih umum.
-## Berikutnya
-Progres 4/10 200 poin. Hari 5 hanya Tracking selesai. Muat ulang data peserta lewat sesi baru untuk uji rute WhatsApp tanpa mengirim. Jangan reset. Lanjut UAT aktivitas tersisa Hari 5 sampai 9, lalu Tracking Hari 10 dengan data simulasi disepakati. Periksa tampilan langsung kedua dashboard, materi contoh, dan personalisasi menu. Dokumen baru PROJECT_CHECKPOINT_R67.5.md.

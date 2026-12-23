@@ -1,4 +1,0 @@
-# Beratidealku & FITChallange | 22 Desember 2026 | R66.2
-Tujuan dan keputusan Amin setelah R66.1 adalah memakai tautan Herbalife sebelumnya untuk hestiy. Selesai menulis dan membaca ulang dbReferral REFERRAL Y2 untuk profil aktif hestiy. Tidak ada perubahan kode atau hak akses. File baru PROJECT_CHECKPOINT_R66.2.md.
-Validasi lokal fungsi product64_ dari R64 menggunakan hasil baca terbaru REFERRAL dan DATAKONSUMEN memberi URL persis untuk muhdiqi dan muhalga serta kosong untuk amintest. Tidak ada pendaftaran eksternal.
-UAT masih berjalan. URL semula dicontohkan untuk Amin. Pemilik SponsorId belum diverifikasi. Langkah selanjutnya login ulang peserta, buka Beli Produk dan cocokkan nama sponsor di Herbalife sebelum mendaftar. Bila berbeda, minta link resmi Hesty. Lanjutkan sisa UAT sesuai R66.1.
