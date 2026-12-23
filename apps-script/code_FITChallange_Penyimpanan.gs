@@ -1,3 +1,13 @@
+/**
+ * FIT Challenge | Penyimpanan.gs
+ * R67.27 | 23 Desember 2026
+ * Fungsi utama untuk menu Run. Hasil hanya ditulis ke Execution log.
+ * Pemeriksa internal R67.25 dipertahankan tanpa perubahan.
+ */
+function periksaPenyimpanan() {
+  periksaPenyimpanan6725_();
+}
+
 // R67.25 | Jalankan dari editor gsFITChallenge sebagai pemilik.
 // Hanya membaca konfigurasi dan akses. Tidak mengubah data atau izin.
 function periksaPenyimpanan6725_() {

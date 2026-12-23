@@ -1,3 +1,15 @@
+/**
+ * Code.gs | FIT Challenge | R67.30 | 23 Desember 2026
+ * Portal peserta diarahkan ke Portal.html di folder privat proyek.
+ * Verifikasi SHA-256 dan aturan login tetap sama.
+ * Jalankan periksaPortal sebelum memperbarui deployment lama.
+ */
+function periksaPortal() {
+  const html = siapkan_(true, null, true);
+  if (!html) throw Error('Portal kosong.');
+  console.log('Portal peserta OK. Struktur tabel, FILES32 dan SHA-256 sesuai.');
+}
+
 /* FIT Challenge R67.20 | Code.gs | Publikasi R67.16 dan sertifikat R67.17 */
 /**
  * Membaca permintaan JSON dari halaman login dan meneruskannya ke fitApi.
@@ -71,7 +83,7 @@ function doGet(e) {
  */
 function siapkan_(web = false, entryToken = null, raw36 = false) {
   require_(sheet_('PROGRAM').getRange('BB1').getValue() === 'R21 JSON' && sheet_('FEEDBACK') && sheet_('HASIL_QUIZ'), 'Periksa struktur tabel peserta.');
-  const file = DriveApp.getFileById('1LMvf9zC2LwDFSvZMlbcuLr5RKMAN8r9q').getBlob();
+  const file = DriveApp.getFileById('12QQ0qvUPmHsj9RA2SvRke6zdl3f131Cs').getBlob();
   const sha = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, file.getBytes()).map(n => ('0' + (n & 255).toString(16)).slice(-2)).join('');
   // Cocokkan sidik berkas portal sebelum mengirim HTML ke browser.
   require_(sha === 'bec9ff9bf105606be781c3d3d927c891f5a5071888721b475128d1f486230e19', 'File tampilan berubah. Gunakan versi asli R32.');

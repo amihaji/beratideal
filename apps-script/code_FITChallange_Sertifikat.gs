@@ -1,3 +1,40 @@
+/**
+ * Sertifikat.gs | R67.31 | 23 Desember 2026
+ * Tata letak R67.24. Penerbitan baru wajib ke folder SERTIFIKAT proyek.
+ * Sesudah deploy versi baru, pemilik dapat menjalankan pindahkanSertifikatUji.
+ * Hanya PDF uji yang terverifikasi akan dipindah. Isi dan ID tidak berubah.
+ */
+function folderSertifikatProyek_(){
+  const id = String(PropertiesService.getScriptProperties().getProperty('FOLDER_SERTIFIKAT') || '').trim();
+  require_(id === '1oTHHZBjgqcC0zSGrMdwC90BuNmZ3qUJB','Periksa ID FOLDER_SERTIFIKAT.');
+  const dir = DriveApp.getFolderById(id);
+  require_(!dir.isTrashed() && dir.getSharingAccess() === DriveApp.Access.PRIVATE &&
+    !dir.getEditors().length && !dir.getViewers().length,'Periksa izin folder SERTIFIKAT.');
+  return dir;
+}
+
+function pindahkanSertifikatUji(){
+  const lock=LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const dir=folderSertifikatProyek_();
+    const tab=table64_('PROGRAM').getParent().getSheetByName('SERTIFIKAT_6717');
+    require_(tab && tab.getLastRow()>1,'Register kosong.');
+    const rows=tab.getRange(2,2,tab.getLastRow()-1,4).getDisplayValues()
+      .filter(r=>r[1]==='ABD221226-128');
+    require_(rows.length===1 && rows[0][0]==='r32.amintest' &&
+      rows[0][2]==='ABDULHAJI-ABD221226-128.pdf' && rows[0][3]==='1MI8ID8AI7aRBdPVEuQdd3LZgv33tNzSK','Data uji tidak cocok.');
+    const file=DriveApp.getFileById(rows[0][3]);
+    require_(!file.isTrashed() && file.getName()===rows[0][2] && file.getMimeType()==='application/pdf','Periksa PDF uji.');
+    const asal=file.getParents().next().getId();
+    if(asal===dir.getId()) return console.log('PDF sudah di SERTIFIKAT.');
+    require_(asal===folder64_().getId() && !dir.getFilesByName(file.getName()).hasNext(),'Periksa sumber atau duplikat.');
+    file.moveTo(dir);
+    require_(DriveApp.getFileById(rows[0][3]).getParents().next().getId()===dir.getId(),'Periksa hasil pemindahan.');
+    console.log('PDF uji di SERTIFIKAT. Nomor dan ID tetap.');
+  } finally {lock.releaseLock();}
+}
+
 // R67.24 | Semua konstanta dan fungsi bantu hanya berlaku di dalam penerbit sertifikat.
 function certificate6717_(result,id,name){
   // FIT Challenge R67.17. Semua fungsi di berkas ini hanya dipanggil di server.
@@ -101,15 +138,8 @@ function certificate6717_(result,id,name){
 
   require_(result && result.r[3]==='OK' && result.r[4] && norm_(result.r[0])===norm_(id),'Lulus kuis terlebih dahulu.');
   // Isi FOLDER_SERTIFIKAT hanya bila memakai folder privat terpisah.
-  const target = String(PropertiesService.getScriptProperties().getProperty('FOLDER_SERTIFIKAT') || '').trim();
-  function tujuan_(){
-    if(!target) return folder64_();
-    const dir = DriveApp.getFolderById(target);
-    require_(!dir.isTrashed() && dir.getSharingAccess()===DriveApp.Access.PRIVATE &&
-      dir.getEditors().length===0 && dir.getViewers().length===0,
-      'Gunakan folder sertifikat privat tanpa akses bersama.');
-    return dir;
-  }
+  const target = String(PropertiesService.getScriptProperties().getProperty("FOLDER_SERTIFIKAT") || "").trim();
+  function tujuan_(){return folderSertifikatProyek_();}
   function arsipValid_(file){
     const parent = file.getParents().next().getId();
     return target && parent===target ? tujuan_().getId()===parent : parent===folder64_().getId();
