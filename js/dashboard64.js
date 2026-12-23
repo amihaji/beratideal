@@ -178,7 +178,7 @@ const followFields = {
     refs: {
       name: 'Kode referral',
       owner: 'Sponsor',
-      prospect: 'Calon peserta',
+      sponsorId: 'User ID sponsor',
       status: 'Status'
     },
     we: {
@@ -257,7 +257,7 @@ function choices(k, f, b = db) {
     users: ['Aktif', 'Nonaktif'],
     people: ['Aktif', 'Jeda'],
     orders: ['Menunggu', 'Lunas', 'Ditolak'],
-    refs: ['Prospek', 'Bergabung']
+    refs: [...new Set(visible('refs').map(row => row.status).filter(Boolean))].sort()
   }[k] || ['Terjadwal', 'Selesai'];
   return {
     goal: goals,
@@ -295,7 +295,7 @@ function list() {
   const k = tab || keys[page],
     fields = Object.keys(schema[k]),
     flt = fields.includes('day') ? 'day' : fields.includes('goal') ? 'goal' : fields.includes('status') ? 'status' : '';
-  $('view').innerHTML = ([6, 7].includes(page) ? '<div class=gap>' + btn('Kembali ke ' + titles[page], 'go(' + page + ')') + '</div>' : '') + (tabs[page] ? '<div class="tabs row gap">' + Object.entries(tabs[page]).map(([id, title]) => btn(title, call('go', page, id), k === id ? 'sel' : '')).join('') + '</div>' : '') + '<section><div class=spread><div class=row><input id=q type=search placeholder="Cari data…" aria-label="Cari" value="' + esc(search) + '" oninput="search=this.value;rows60()">' + (flt ? '<select aria-label="Filter" onchange="filter=this.value;rows60()">' + options([['', 'Semua ' + schema[k][flt]], ...choices(k, flt).map(v => [v, flt === 'day' ? 'Hari ' + v : v])], filter) + '</select>' : '') + '</div><div class=row>' + (k === 'quiz' ? '<a href="' + template + '" download="Template-Kuis.xlsx">Template Excel</a>' + btn('Impor Excel', 'pickExcel()') + btn('Coba kuis', 'playQuiz()') : '') + (admin() && ['users', 'people'].includes(k) ? btn('+ Tambah', call('newAccount64', k === 'users' ? 'member' : 'peserta'), 'hot') : '') + (admin() && master64.includes(k) ? btn('+ Tambah', 'edit()', 'hot') : '') + '</div></div><div id=rows></div></section>';
+  $('view').innerHTML = ([6, 7].includes(page) ? '<div class=gap>' + btn('Kembali ke ' + titles[page], 'go(' + page + ')') + '</div>' : '') + (tabs[page] ? '<div class="tabs row gap">' + Object.entries(tabs[page]).map(([id, title]) => btn(title, call('go', page, id), k === id ? 'sel' : '')).join('') + '</div>' : '') + '<section><div class=spread><div class=row><input id=q type=search placeholder="Cari data…" aria-label="Cari" value="' + esc(search) + '" oninput="search=this.value;rows60()">' + (flt ? '<select aria-label="Filter" onchange="filter=this.value;rows60()">' + options([['', 'Semua ' + schema[k][flt]], ...choices(k, flt).map(v => [v, flt === 'day' ? 'Hari ' + v : v])], filter) + '</select>' : '') + '</div><div class=row>' + (k === 'quiz' ? btn('Template Excel', 'downloadQuizTemplate()') + btn('Impor Excel', 'pickExcel()') + btn('Coba kuis', 'playQuiz()') : '') + (admin() && ['users', 'people'].includes(k) ? btn('+ Tambah', call('newAccount64', k === 'users' ? 'member' : 'peserta'), 'hot') : '') + (admin() && master64.includes(k) ? btn('+ Tambah', 'edit()', 'hot') : '') + '</div></div><div id=rows></div></section>';
   rows60();
 }
 function nutrition(r) {
@@ -316,6 +316,27 @@ function nutrition(r) {
   const f = foodBy(r.food);
   return !f || !g ? 'Belum dihitung' : describe(f.e * g / 100, f.p * g / 100);
 }
+// Catatan PROGRAM hanya dibaca. Jangan gabungkan dengan data master atau backup.
+function participantMeals() {
+  if (!admin() || !can(3)) return '';
+  const rows = [];
+  const query = search.trim().toLowerCase();
+  for (const person of visible('people')) {
+    for (const [day, notes] of Object.entries(person.notes || {})) {
+      if (!days.includes(day) || (filter && day !== filter) || !Array.isArray(notes)) continue;
+      notes.slice(0, times.length).forEach((value, index) => {
+        const note = String(value || '').trim();
+        const fields = [person.name, day, times[index], note];
+        if (!note || !fields.join(' ').toLowerCase().includes(query)) return;
+        rows.push(fields.map(esc));
+      });
+    }
+  }
+  return '<h3>Catatan FIT Challenge · ' + rows.length + '</h3>' +
+    '<small>Diambil dari aktivitas peserta. Hanya untuk dibaca.</small>' +
+    '<div class="meal-records">' + table(['Peserta', 'Hari', 'Waktu', 'Makanan dilaporkan'], rows) +
+    '</div><h3>Pemetaan bahan manual</h3>';
+}
 function rows60() {
   const k = tab || keys[page],
     fields = Object.keys(schema[k]),
@@ -327,10 +348,10 @@ function rows60() {
     if (f === 'amount') return fmt(v);
     if (['ingredient', 'second'].includes(f)) return b.foods.map(x => [x.id, x.name]);
     if (k === 'logs' && f === 'status') return [...notif61, 'Aktivitas'];
-    if (f === 'status') return pill(v, ['Aktif', 'Selesai', 'Bergabung', 'Lunas'].includes(v) ? '' : 'wait');
+    if (f === 'status') return pill(v, ['Aktif', 'AKTIF', 'Selesai', 'Bergabung', 'Lunas'].includes(v) ? '' : 'wait');
     return esc(v || ' ');
   }
-  $('rows').innerHTML = '<p>' + data.length + ' data</p>' + (k === 'recipes' ? '<small>Contoh resep dua bahan. Estimasi per porsi memakai berat bahan sebelum dimasak.</small>' : k === 'products' ? '<small>Isi nilai per sajian sesuai label produk. Kosongkan jika belum terverifikasi.</small>' : k === 'plans' ? '<small>Hari 10 sampai 16 adalah tujuh contoh hari lanjutan. Pilih Edit untuk mengubah menu.</small>' : '') + table([...Object.values(schema[k]), ...(k === 'recipes' ? ['Per porsi'] : k === 'meals' ? ['Estimasi'] : []), 'Aksi'], data.map(r => [...fields.map(f => cell(r, f)), ...(['recipes', 'meals'].includes(k) ? [nutrition(r)] : []), (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '') + (k === 'people' ? btn('Dapatkan Diskon', call('discount63', r.id)) : '') + (k === 'people' && can(3) ? btn('Pantau', call('go', 3, r.id)) : '') + (k === 'media' ? btn('Lihat', call('preview', r.id)) : '') + (k === 'orders' && admin() && r.status !== 'Lunas' ? btn('Verifikasi', call('edit', r.id)) : '') + (admin() && (master64.includes(k) || k === 'users' && r.id !== uid) ? btn('Edit', call('edit', r.id)) : k !== 'logs' ? btn('Detail', call('readRow', r.id)) : '')]));
+  $('rows').innerHTML = (k === 'meals' ? participantMeals() : '') + '<p>' + data.length + ' data</p>' + (k === 'recipes' ? '<small>Contoh resep dua bahan. Estimasi per porsi memakai berat bahan sebelum dimasak.</small>' : k === 'products' ? '<small>Isi nilai per sajian sesuai label produk. Kosongkan jika belum terverifikasi.</small>' : k === 'plans' ? '<small>Hari 10 sampai 16 adalah tujuh contoh hari lanjutan. Pilih Edit untuk mengubah menu.</small>' : '') + table([...Object.values(schema[k]), ...(k === 'recipes' ? ['Per porsi'] : k === 'meals' ? ['Estimasi'] : []), 'Aksi'], data.map(r => [...fields.map(f => cell(r, f)), ...(['recipes', 'meals'].includes(k) ? [nutrition(r)] : []), (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '') + (k === 'people' ? btn('Dapatkan Diskon', call('discount63', r.id)) : '') + (k === 'people' && can(3) ? btn('Pantau', call('go', 3, r.id)) : '') + (k === 'media' ? btn('Lihat', call('preview', r.id)) : '') + (k === 'orders' && admin() && r.status !== 'Lunas' ? btn('Verifikasi', call('edit', r.id)) : '') + (admin() && (master64.includes(k) || k === 'users' && r.id !== uid) ? btn('Edit', call('edit', r.id)) : k !== 'logs' ? btn('Detail', call('readRow', r.id)) : '')]));
 }
 function followWE(id) {
   const r = db.we.find(x => x.id === id);
@@ -456,6 +477,11 @@ function daily(id, i) {
   const p = visible('people').find(x => x.id === id),
     a = activity(i + 1);
   box('Hari ' + (i + 1) + ' · ' + p.name, a.map(t => '<label><input type=checkbox disabled ' + (p.done[i].includes(t) ? 'checked' : '') + '>' + t + '</label>').join('') + (p.notes?.[i + 1] || []).map((v, j) => '<p><b>' + times[j] + '</b><br>' + esc(v) + '</p>').join(''));
+}
+// Gunakan jalur unduhan yang sama dengan ekspor Fit Tracker.
+function downloadQuizTemplate() {
+  const bytes = Uint8Array.from(atob(template.split(',')[1]), c => c.charCodeAt(0));
+  download('Template-Kuis.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 function download(name, data, type) {
   const a = document.createElement('a');
@@ -989,6 +1015,8 @@ async function load64() {
   const result = await api64();
   uid = result.uid;
   db = result.db;
+  // REFERRAL berisi profil pemilik kode. Nama pemilik tetap dipakai saat mengaitkan sponsor.
+  for (const row of db.refs) row.sponsorId = row.owner;
   if (!result.rev && admin()) {
     db.foods = food.map(([id, name, e, p]) => ({
       id,
