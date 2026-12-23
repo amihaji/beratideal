@@ -1,4 +1,4 @@
-// R67.19 | Semua konstanta dan fungsi bantu hanya berlaku di dalam penerbit sertifikat.
+// R67.22 | Semua konstanta dan fungsi bantu hanya berlaku di dalam penerbit sertifikat.
 function certificate6717_(result,id,name){
   // FIT Challenge R67.17. Semua fungsi di berkas ini hanya dipanggil di server.
   // Template PDF asli milik Beratidealku, satu halaman A4 lanskap.
@@ -71,9 +71,8 @@ function certificate6717_(result,id,name){
   function build17_(original,f,code) {
     const content='q\n'+text17_(f.name,421.05,247,33,423)+
       text17_(f.date,403,139.6,17,205,'left')+
-      text17_(f.coach,644,85,22,164)+
-      text17_('No. Sertifikat',421,100,11,155,'center','0.19 0.34 0.52')+
-      text17_(code,421,81,15,180,'center','0.02 0.16 0.42')+'Q\n';
+      text17_(f.coach,644,95.6,22,164)+
+      text17_('Nomor Sertifikat : '+code,421.05,321.4,11,254,'center','0.02 0.16 0.42')+'Q\n';
     let tail='\n';
     const offsets={};
     function object(id,body){
