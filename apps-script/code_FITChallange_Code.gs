@@ -1,3 +1,4 @@
+// R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 /**
  * Code.gs | FIT Challenge | R67.30 | 23 Desember 2026
  * Portal peserta diarahkan ke Portal.html di folder privat proyek.
@@ -156,7 +157,7 @@ function fitApi(request) {
     if (request.op === 'manage64') {
       tahap = "D03 Dashboard64.gs";
       const response = manage64_(user, request);
-      if (user.role === 'admin' && !request.change && !request.asset) {
+      if (!response.fitOnly && user.role === 'admin' && !request.change && !request.asset) {
         // Metadata publikasi bersifat tambahan. Jangan tampilkan kontrol jika rusak.
         try {
           response.live = summary6716_(state6716_());

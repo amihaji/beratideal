@@ -1,3 +1,4 @@
+// R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 // R67.20 | Seluruh fungsi privat. Satu pintu melalui fitApi R48.
 const source64_ = {
   DAFTAR: '1Kqi2rnXgNByYEKW3eT5rivnH4KfuL-94C-ep15_BFHg',
@@ -194,14 +195,15 @@ function manage64_(user, q) {
     const rights = rights64_(self[0]),
       can = i => admin || rights.includes(i);
     const allowed = id => admin || uid === id;
+    const cepat = q.fitOnly === true && !q.change && !q.asset && can(0);
     const props = PropertiesService.getScriptProperties();
     tahap = "MASTER64 di Drive";
-    let rev = props.getProperty('MASTER64') || '',
-      cfg = admin || can(7) ? config64_(rev) : {};
+    let rev = cepat ? '' : props.getProperty('MASTER64') || '',
+      cfg = cepat ? {} : admin || can(7) ? config64_(rev) : {};
     tahap = "REFERRAL";
-    const refs = rows64_('REFERRAL');
+    const refs = cepat ? [] : rows64_('REFERRAL');
     tahap = "Quiz.gs dan QUIZ";
-    if (admin && !rev) cfg.quiz = bank_().map(([name, choices, answer], i) => ({
+    if (!cepat && admin && !rev) cfg.quiz = bank_().map(([name, choices, answer], i) => ({
       id: 'quiz' + i,
       name,
       a: choices[0],
@@ -241,15 +243,15 @@ function manage64_(user, q) {
       logs: [],
       crm: []
     };
-    master64_.forEach(k => db[k] = admin ? cfg[k] : k === 'follow' && can(7) ? cfg.follow.filter(x => allowed(x.owner)) : []);
-    db.users = all.filter(r => allowed(norm_(r[0])) && ['admin', 'member'].includes(norm_(r[5]))).map(r => ({
+    if (!cepat) master64_.forEach(k => db[k] = admin ? cfg[k] : k === 'follow' && can(7) ? cfg.follow.filter(x => allowed(x.owner)) : []);
+    db.users = (cepat ? self : all).filter(r => allowed(norm_(r[0])) && ['admin', 'member'].includes(norm_(r[5]))).map(r => ({
       id: norm_(r[0]),
       name: r[1],
       role: norm_(r[5]) === 'admin' ? 'Admin' : 'Member',
       status: norm_(r[7]) === 'y' ? 'Aktif' : 'Nonaktif',
       rights: rights64_(r)
     }));
-    if (can(6)) refs.forEach((r, i) => {
+    if (!cepat && can(6)) refs.forEach((r, i) => {
       const id = norm_(r[2]);
       if (!allowed(id)) return;
       db.refs.push({
@@ -278,6 +280,13 @@ function manage64_(user, q) {
       p.id = 'p' + i;
       delete p.product64;
     });
+    if (cepat) {
+      for (const p of db.people) {
+        delete p.notes;
+        delete p.product64;
+      }
+      return {ok:true, uid, db, rev:'', fitOnly:true};
+    }
     if (can(12)) db.crm = crm.filter(r => allowed(norm_(r[26]))).map((r, i) => ({
       id: 'c' + i,
       ...fields64_(base + 'user gender birth story feedback cert course _ sphone level smail coach coachPhone', r),
