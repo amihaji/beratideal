@@ -674,7 +674,10 @@ form.onsubmit=async event=>{
     const target64=/^https:\/\/accounts\.myherbalife\.com\/Account\/Create\?[a-zA-Z0-9_.~%=&+\/-]+$/.test(destination)
       ? 'href="'+destination.replaceAll('&','&amp;')+'"'
       : 'aria-disabled="true" title="Hubungi sponsor untuk melengkapi link Herbalife" style="opacity:.55;cursor:default"';
-    panel.srcdoc=result.portal.replace(/href="https:\/\/accounts\.myherbalife\.com\/Account\/Create\?[^"]+"/g,()=>target64)
+    // R67.17. Samakan nama berkas pada unduhan browser dan Drive.
+    const portal17=result.portal.replace("save.download='Sertifikat-FIT-Challenge.pdf'",
+      "save.download=r.filename||'Sertifikat-FIT-Challenge.pdf'");
+    panel.srcdoc=portal17.replace(/href="https:\/\/accounts\.myherbalife\.com\/Account\/Create\?[^"]+"/g,()=>target64)
      .replace('function paint(){', `function activityOrder46(d){
        return trackingDays.includes(d) ? [0,5,1,2,3,4,6,7] : [0,1,2,3,4,6,7]
      }
@@ -722,4 +725,5 @@ form.onsubmit=async event=>{
 window.onpageshow=resetLogin;
 </script>
 </body></html>
+
 
