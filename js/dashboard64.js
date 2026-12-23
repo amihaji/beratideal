@@ -732,15 +732,44 @@ const score61 = p => p.done.flat().reduce((n, t) => n + ({
     Istirahat: 15
   }[t] || 0), 0),
   pct = (a, n) => Math.round(a * 100 / (n || 1));
+// Statistik mengikuti cakupan peserta akun yang sedang masuk.
 function programs61() {
-  $('view').innerHTML = goals.map((g, i) => {
-    const a = visible('people').filter(p => p.goal === g),
-      n = a.length;
-    return '<section style="--t:' + colors[i] + '"><div class=spread><h2>' + g + '</h2>' + pill(n + ' peserta', 'blue') + '</div><p>' + ['Pengaturan pola makan dan aktivitas untuk menurunkan berat badan.', 'Peningkatan massa tubuh dengan pola makan dan aktivitas terarah.', 'Pemeliharaan stamina dan kebugaran harian.'][i] + '</p><div class=charts><div><b>Tingkat penyelesaian modul</b>' + days.map((d, j) => {
-      const c = a.filter(p => p.done[j].includes('Selesai')).length;
-      return '<div class=spread><small>Modul ' + d + '</small><small>' + c + ' peserta (' + pct(c, n) + '%)</small></div>' + track(pct(c, n));
-    }).join('') + '</div><div><h3>Status program</h3>' + ['Tingkat penyelesaian', 'Rata-rata progres', 'Peserta aktif'].map((l, j) => '<div class="spread gap">' + l + '<b>' + [pct(a.filter(p => count(p) === 10).length, n) + '%', pct(a.reduce((s, p) => s + count(p), 0), 10 * n) + '%', a.filter(p => p.last !== '' && +p.last <= 7).length][j] + '</b></div>').join('') + (can(2) ? btn('Lihat peserta', call('go', 2, '', g)) : '') + '</div></div></section>';
-  }).join('');
+  const people = visible('people');
+  const descriptions = [
+    'Pengaturan pola makan dan aktivitas untuk menurunkan berat badan.',
+    'Peningkatan massa tubuh dengan pola makan dan aktivitas terarah.',
+    'Pemeliharaan stamina dan kebugaran harian.'
+  ];
+  const symbols = ['M3 6l7 7 4-4 7 9m-7 0h7v-7','M3 18l7-7 4 4 7-9m-7 0h7v7','M2 12h5l3-8 4 16 3-8h5'];
+  $('view').innerHTML = '<div class="programs15">' + goals.map((goal, i) => {
+    const group = people.filter(p => p.goal === goal);
+    const total = group.length;
+    const finished = group.filter(p => count(p) === 10).length;
+    const active = group.filter(p => p.last !== '' && +p.last <= 7).length;
+    const average = pct(group.reduce((sum,p) => sum + count(p),0),10 * total);
+    const rate = total ? pct(finished,total) + '%' : '—';
+    const bars = days.map((day,j) => {
+      const completed = group.filter(p => p.done[j].includes('Selesai')).length;
+      const percent = pct(completed,total);
+      return `<div class="module15">
+        <span>Modul ${day}</span>
+        <span class="rail15" aria-hidden="true"><i style="width:${percent}%"></i></span>
+        <span aria-label="${completed} dari ${total} peserta">${completed}/${total}</span>
+        <b>${percent}%</b></div>`;
+    }).join('');
+    return `<section class="goal15" style="--tone:${colors[i]}" aria-labelledby="goal15-${i}">
+      <div class="title15"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbols[i]}"/></svg>
+        <h2 id="goal15-${i}">${goal}</h2></div>
+      <p>${descriptions[i]}</p>
+      <div class="summary15"><div><small>Tingkat penyelesaian</small><strong>${rate}</strong></div>
+        <span>${finished} dari ${total} peserta selesai</span></div>
+      <div class="stats15"><div><small>Rata-rata progres</small><b>${total ? average + '%' : '—'}</b></div>
+        <div><small>Peserta aktif</small><b>${active}</b></div></div>
+      <h3>Penyelesaian modul</h3>
+      ${total ? '<small>Selesai / total peserta</small>' + bars : '<p>Belum ada peserta untuk program ini.</p>'}
+      ${can(2) ? btn('Lihat peserta',call('go',2,'',goal),'view15') : ''}
+    </section>`;
+  }).join('') + '</div>';
 }
 function analytics61() {
   const a = visible('people').filter(p => !filter || p.goal === filter),
@@ -1158,3 +1187,4 @@ function newAccount64(role) {
     save('Akun dibuat', 'newUser', x);
   };
 }
+
