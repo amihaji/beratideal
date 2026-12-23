@@ -1,96 +1,98 @@
-// FIT Challenge R67.17. Semua fungsi di berkas ini hanya dipanggil di server.
-// Template PDF asli milik Beratidealku, satu halaman A4 lanskap.
-const certTemplate17_ = '1G-gGvqq0nlaOIsUi1Nk2zWaIS1l4KaUC';
-const certHash17_ = 'f439608492883de8d66138d79e6ed731a23260335e56d104eb5cfb550546e1e3';
-const widths17_ = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500];
-function clean17_(v) {
-  return String(v || '').normalize('NFC').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim()
-    .replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-');
-}
-
-// Gunakan kata terakhir untuk kode dan nama berkas. Nama pada halaman tetap lengkap.
-function slug17_(name) {
-  const words = clean17_(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
-    .split(' ').map(s=>s.replace(/[^A-Z]/g,'')).filter(Boolean);
-  require_(words.length,'Nama peserta harus memiliki huruf Latin untuk nomor sertifikat.');
-  return words[words.length-1];
-}
-function number17_(slug,date,used) {
-  const prefix = slug.slice(0,3).padEnd(3,'X') + date + '-';
-  const start = Math.floor(Math.random()*900);
-  for(let i=0;i<900;i++){
-    const code = prefix + (100+(start+i)%900);
-    if(!used.has(code))return code;
-  }
-  throw Error('Kapasitas nomor habis.');
-}
-
-// Tanggal berasal dari waktu penyimpanan terakhir Hari 10 yang telah dikunci.
-function facts17_(id,name) {
-  const user=id64_(id);
-  const program=table64_('PROGRAM');
-  const hits=program.getRange(2,1,Math.max(1,program.getLastRow()-1),5).getValues()
-    .filter(r=>id64_(r[1])===user && Number(r[2])===10);
-  require_(hits.length===1 && hits[0][0] instanceof Date && !isNaN(+hits[0][0]),
-    'Periksa tanggal selesai Hari 10 di PROGRAM.');
-  const crm=rows64_('DATAKONSUMEN').filter(r=>id64_(r[12])===user);
-  require_(crm.length===1,'Periksa User ID peserta di DATAKONSUMEN.');
-  const r=crm[0];
-  const usable=v=>!['','-','·'].includes(clean17_(v));
-  let coach=[r[23],r[19]].find(usable);
-  if(!coach && r[26]){
-    const refs=rows64_('REFERRAL').filter(x=>norm_(x[2])===norm_(r[26]));
-    if(refs.length===1)coach=refs[0][3];
-  }
-  require_(usable(coach),'Nama coach atau sponsor belum tersedia.');
-  const full=clean17_(name);
-  const stamp=Utilities.formatDate(hits[0][0],'Asia/Makassar','ddMMyyyy');
-  const months='Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
-  return {name:full,coach:clean17_(coach),slug:slug17_(full),
-    date:stamp.slice(0,2)+' '+months[+stamp.slice(2,4)-1]+' '+stamp.slice(4),
-    short:stamp.slice(0,4)+stamp.slice(-2)};
-}
-
-// Konten hanya berupa teks PDF heksadesimal. Ukuran menyusut mengikuti lebar isian.
-function text17_(value,x,y,size,max,align='center',color='0 0 0'){
-  const codes=Array.from(value,c=>c.codePointAt(0));
-  require_(codes.length && codes.every(n=>n>=32 && (n<=126 || n>=160 && n<=255)),
-    'Nama memuat karakter yang belum didukung font sertifikat.');
-  const width=codes.reduce((a,n)=>a+widths17_[n],0)/1000;
-  const font=Math.min(size,max/width);
-  require_(font>=8,'Nama terlalu panjang untuk sertifikat. Periksa penulisan nama.');
-  const left=align==='center'?x-width*font/2:x;
-  const hex=codes.map(n=>n.toString(16).padStart(2,'0')).join('');
-  return 'BT /Cert '+font.toFixed(3)+' Tf '+color+' rg '+left.toFixed(3)+' '+y+' Td <'+hex+'> Tj ET\n';
-}
-
-// Pembaruan inkremental mempertahankan gambar asli, logo, garis, dan ukuran halaman.
-// Tabel objek hanya berlaku untuk PDF yang sidik berkasnya cocok.
-function build17_(original,f,code) {
-  const content='q\n'+text17_(f.name,421.05,247,33,423)+
-    text17_(f.date,403,139.6,17,205,'left')+
-    text17_(f.coach,644,85,22,164)+
-    text17_('No. Sertifikat',421,100,11,155,'center','0.19 0.34 0.52')+
-    text17_(code,421,81,15,180,'center','0.02 0.16 0.42')+'Q\n';
-  let tail='\n';
-  const offsets={};
-  function object(id,body){
-    offsets[id]=original.length+tail.length;
-    tail+=id+' 0 obj\n'+body+'\nendobj\n';
-  }
-  object(4,'<< /Type /Page /Parent 5 0 R /MediaBox [0 0 842.1053 595.3684] /Resources << /XObject << /Img1 7 0 R >> /Font << /Cert 14 0 R >> >> /Contents [8 0 R 15 0 R] >>');
-  object(14,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-  object(15,'<< /Length '+content.length+' >>\nstream\n'+content+'endstream');
-  const start=original.length+tail.length;
-  const ref=id=>String(offsets[id]).padStart(10,'0')+' 00000 n \n';
-  tail+='xref\n4 1\n'+ref(4)+'14 2\n'+ref(14)+ref(15)+
-    'trailer\n<< /Size 16 /Root 1 0 R /Prev 286326 >>\nstartxref\n'+start+'\n%%EOF\n';
-  return Array.from(original).concat(Array.from(tail,c=>c.charCodeAt(0)));
-}
-
-// Dipanggil dari getCertificate_ setelah pengecekan kelulusan.
-// Gunakan kunci transaksi fitApi yang sama agar dua permintaan tidak mengambil nomor sama.
+// R67.19 | Semua konstanta dan fungsi bantu hanya berlaku di dalam penerbit sertifikat.
 function certificate6717_(result,id,name){
+  // FIT Challenge R67.17. Semua fungsi di berkas ini hanya dipanggil di server.
+  // Template PDF asli milik Beratidealku, satu halaman A4 lanskap.
+  const certTemplate17_ = '1G-gGvqq0nlaOIsUi1Nk2zWaIS1l4KaUC';
+  const certHash17_ = 'f439608492883de8d66138d79e6ed731a23260335e56d104eb5cfb550546e1e3';
+  const widths17_ = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500];
+  function clean17_(v) {
+    return String(v || '').normalize('NFC').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim()
+      .replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-');
+  }
+  
+  // Gunakan kata terakhir untuk kode dan nama berkas. Nama pada halaman tetap lengkap.
+  function slug17_(name) {
+    const words = clean17_(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
+      .split(' ').map(s=>s.replace(/[^A-Z]/g,'')).filter(Boolean);
+    require_(words.length,'Nama peserta harus memiliki huruf Latin untuk nomor sertifikat.');
+    return words[words.length-1];
+  }
+  function number17_(slug,date,used) {
+    const prefix = slug.slice(0,3).padEnd(3,'X') + date + '-';
+    const start = Math.floor(Math.random()*900);
+    for(let i=0;i<900;i++){
+      const code = prefix + (100+(start+i)%900);
+      if(!used.has(code))return code;
+    }
+    throw Error('Kapasitas nomor habis.');
+  }
+  
+  // Tanggal berasal dari waktu penyimpanan terakhir Hari 10 yang telah dikunci.
+  function facts17_(id,name) {
+    const user=id64_(id);
+    const program=table64_('PROGRAM');
+    const hits=program.getRange(2,1,Math.max(1,program.getLastRow()-1),5).getValues()
+      .filter(r=>id64_(r[1])===user && Number(r[2])===10);
+    require_(hits.length===1 && hits[0][0] instanceof Date && !isNaN(+hits[0][0]),
+      'Periksa tanggal selesai Hari 10 di PROGRAM.');
+    const crm=rows64_('DATAKONSUMEN').filter(r=>id64_(r[12])===user);
+    require_(crm.length===1,'Periksa User ID peserta di DATAKONSUMEN.');
+    const r=crm[0];
+    const usable=v=>!['','-','·'].includes(clean17_(v));
+    let coach=[r[23],r[19]].find(usable);
+    if(!coach && r[26]){
+      const refs=rows64_('REFERRAL').filter(x=>norm_(x[2])===norm_(r[26]));
+      if(refs.length===1)coach=refs[0][3];
+    }
+    require_(usable(coach),'Nama coach atau sponsor belum tersedia.');
+    const full=clean17_(name);
+    const stamp=Utilities.formatDate(hits[0][0],'Asia/Makassar','ddMMyyyy');
+    const months='Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
+    return {name:full,coach:clean17_(coach),slug:slug17_(full),
+      date:stamp.slice(0,2)+' '+months[+stamp.slice(2,4)-1]+' '+stamp.slice(4),
+      short:stamp.slice(0,4)+stamp.slice(-2)};
+  }
+  
+  // Konten hanya berupa teks PDF heksadesimal. Ukuran menyusut mengikuti lebar isian.
+  function text17_(value,x,y,size,max,align='center',color='0 0 0'){
+    const codes=Array.from(value,c=>c.codePointAt(0));
+    require_(codes.length && codes.every(n=>n>=32 && (n<=126 || n>=160 && n<=255)),
+      'Nama memuat karakter yang belum didukung font sertifikat.');
+    const width=codes.reduce((a,n)=>a+widths17_[n],0)/1000;
+    const font=Math.min(size,max/width);
+    require_(font>=8,'Nama terlalu panjang untuk sertifikat. Periksa penulisan nama.');
+    const left=align==='center'?x-width*font/2:x;
+    const hex=codes.map(n=>n.toString(16).padStart(2,'0')).join('');
+    return 'BT /Cert '+font.toFixed(3)+' Tf '+color+' rg '+left.toFixed(3)+' '+y+' Td <'+hex+'> Tj ET\n';
+  }
+  
+  // Pembaruan inkremental mempertahankan gambar asli, logo, garis, dan ukuran halaman.
+  // Tabel objek hanya berlaku untuk PDF yang sidik berkasnya cocok.
+  function build17_(original,f,code) {
+    const content='q\n'+text17_(f.name,421.05,247,33,423)+
+      text17_(f.date,403,139.6,17,205,'left')+
+      text17_(f.coach,644,85,22,164)+
+      text17_('No. Sertifikat',421,100,11,155,'center','0.19 0.34 0.52')+
+      text17_(code,421,81,15,180,'center','0.02 0.16 0.42')+'Q\n';
+    let tail='\n';
+    const offsets={};
+    function object(id,body){
+      offsets[id]=original.length+tail.length;
+      tail+=id+' 0 obj\n'+body+'\nendobj\n';
+    }
+    object(4,'<< /Type /Page /Parent 5 0 R /MediaBox [0 0 842.1053 595.3684] /Resources << /XObject << /Img1 7 0 R >> /Font << /Cert 14 0 R >> >> /Contents [8 0 R 15 0 R] >>');
+    object(14,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    object(15,'<< /Length '+content.length+' >>\nstream\n'+content+'endstream');
+    const start=original.length+tail.length;
+    const ref=id=>String(offsets[id]).padStart(10,'0')+' 00000 n \n';
+    tail+='xref\n4 1\n'+ref(4)+'14 2\n'+ref(14)+ref(15)+
+      'trailer\n<< /Size 16 /Root 1 0 R /Prev 286326 >>\nstartxref\n'+start+'\n%%EOF\n';
+    return Array.from(original).concat(Array.from(tail,c=>c.charCodeAt(0)));
+  }
+  
+  // Dipanggil dari getCertificate_ setelah pengecekan kelulusan.
+  // Gunakan kunci transaksi fitApi yang sama agar dua permintaan tidak mengambil nomor sama.
+
   require_(result && result.r[3]==='OK' && result.r[4] && norm_(result.r[0])===norm_(id),'Lulus kuis terlebih dahulu.');
   const lock=LockService.getScriptLock();
   const own=!lock.hasLock();
