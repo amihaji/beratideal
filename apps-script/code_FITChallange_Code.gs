@@ -1,16 +1,4 @@
-/*======================================================================
- * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
- * 01 / 15     Code.gs
- * Pintu masuk website dan pemuatan portal
- *
- *   web36_
- *   doPost
- *   doGet
- *   siapkan_
- *   fitApi
- *
- * R44 mempertahankan data Water lama. R45 memisahkan tugas dan dokumentasi.
- ======================================================================*/
+/* FIT Challenge R67.18 | Code.gs | Publikasi R67.16 dan sertifikat R67.17 */
 /**
  * Membaca permintaan JSON dari halaman login dan meneruskannya ke fitApi.
  * Masukan: e berisi isi POST dari browser.
@@ -127,7 +115,7 @@ function fitApi(request) {
     require_(PropertiesService.getScriptProperties().getProperty('READY32') === 'yes', 'Kelas belum aktif.');
     const c = CacheService.getScriptCache();
     const binding = 'web34';
-    require_(['manage64', 'profile', 'dashboard', 'login', 'logout', 'video', 'photo', 'load', 'feedback', 'quiz', 'certificate', 'write'].includes(request.op));
+    require_(['publish6716', 'material6716', 'manage64', 'profile', 'dashboard', 'login', 'logout', 'video', 'photo', 'load', 'feedback', 'quiz', 'certificate', 'write'].includes(request.op));
     if (request.op === 'login') {
       const result = login30_(request, c, binding);
       if (result.ok && request.dashboard64 === true) {
@@ -150,7 +138,12 @@ function fitApi(request) {
     // Baca ulang hak akses agar perubahan peran langsung terdeteksi.
     const user = account30_(session.id.slice(4));
     require_(user && session.role === user.role && session.id === user.id, 'Sesi berakhir. Masuk kembali.');
-    if (request.op === 'manage64') return manage64_(user, request);
+    if (request.op === 'publish6716') return publish6716_(user, request);
+    if (request.op === 'manage64') {
+      const response = manage64_(user, request);
+      if (user.role === 'admin' && !request.change && !request.asset) response.live = summary6716_(state6716_());
+      return response;
+    }
     if (request.op === 'profile') {
       return {
         ok: true,
@@ -189,10 +182,10 @@ function fitApi(request) {
         video: Utilities.base64Encode(file.getBlob().getBytes())
       };
     }
-    if (['photo', 'load'].includes(request.op)) {
+    if (['photo', 'load', 'material6716'].includes(request.op)) {
       return {
         ok: true,
-        ...execute_(user, request)
+        ...execute6716_(user, request)
       };
     }
     // Kunci proses tulis agar dua permintaan tidak mengubah baris bersamaan.
@@ -201,7 +194,7 @@ function fitApi(request) {
     try {
       return {
         ok: true,
-        ...execute_(user, request)
+        ...execute6716_(user, request)
       };
     } finally {
       SpreadsheetApp.flush();
