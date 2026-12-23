@@ -1,3 +1,4 @@
+// R67.37 | 23 Desember 2026 | Gunakan tab SERTIFIKAT di dbProgram tanpa akhiran versi.
 // R67.36 | 23 Desember 2026 | Kapital awal nama peserta dan coach pada PDF.
 // R67.35 | 23 Desember 2026 | Label penerima 18 pt.
 // R67.34 | 23 Desember 2026 | Label penerima 16 pt.
@@ -23,7 +24,7 @@ function pindahkanSertifikatUji(){
   lock.waitLock(20000);
   try {
     const dir=folderSertifikatProyek_();
-    const tab=table64_('PROGRAM').getParent().getSheetByName('SERTIFIKAT_6717');
+    const tab=table64_('PROGRAM').getParent().getSheetByName('SERTIFIKAT');
     require_(tab && tab.getLastRow()>1,'Register kosong.');
     const rows=tab.getRange(2,2,tab.getLastRow()-1,4).getDisplayValues()
       .filter(r=>r[1]==='ABD221226-128');
@@ -161,15 +162,15 @@ function terbitkanSertifikatPeserta_(result,id,name,bacaSaja=false){
   try{
     const book=table64_('PROGRAM').getParent();
     const headers=['Kode hasil','User ID','No Sertifikat','Nama File','File ID','Tgl Selesai','Nama Peserta','Coach','Dibuat'];
-    let tab=book.getSheetByName('SERTIFIKAT_6717');
+    let tab=book.getSheetByName('SERTIFIKAT');
     if(!tab){
       require_(!bacaSaja,"Register belum ada.");
-      tab=book.insertSheet('SERTIFIKAT_6717');
+      tab=book.insertSheet('SERTIFIKAT');
       tab.appendRow(headers);
       tab.setFrozenRows(1);
     }
     const [head,...all]=tab.getDataRange().getDisplayValues();
-    require_(headers.every((h,i)=>head[i]===h),'Periksa kolom SERTIFIKAT_6717.');
+    require_(headers.every((h,i)=>head[i]===h),'Periksa kolom SERTIFIKAT.');
     const key=String(result.r[4]);
     const matches=all.filter(r=>r[0]===key);
     require_(matches.length<=1,'Kode hasil ganda.');

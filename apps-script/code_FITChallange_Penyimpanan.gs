@@ -1,3 +1,4 @@
+// R67.37 | 23 Desember 2026 | Gunakan tab SERTIFIKAT di dbProgram tanpa akhiran versi.
 /**
  * FIT Challenge | Penyimpanan.gs
  * R67.27 | 23 Desember 2026
@@ -37,7 +38,7 @@ function periksaPenyimpanan6725_() {
       console.log(key + ' gagal dibaca. Periksa akses akun pelaksana.');
     }
   }
-  const tab = table64_('PROGRAM').getParent().getSheetByName('SERTIFIKAT_6717');
+  const tab = table64_('PROGRAM').getParent().getSheetByName('SERTIFIKAT');
   if (!tab) return console.log('Tab sertifikat belum ditemukan.');
   const jumlah = Math.max(0, tab.getLastRow() - 1);
   const terisi = jumlah ? tab.getRange(2,5,jumlah,1).getDisplayValues().filter(r => r[0].trim()).length : 0;
