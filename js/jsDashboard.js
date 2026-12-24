@@ -1,3 +1,4 @@
+// R67.46 | Verifikasi pembayaran melalui Pendaftaran dan CRM.
 // R67.45 | 24 Desember 2026 | Audit CRUD. Tambah satu baris relasi, validasi sponsor dan kolom.
 // Pemasangan: timpa js/jsDashboard.js bersama formDashboard.html sesudah pembaruan Apps Script.
 // R67.44 | 24 Desember 2026 | Tambah memakai plus dalam lingkaran. Hubungkan Akun memakai dua pengguna.
@@ -341,7 +342,7 @@ function choices(k, f, b = db) {
   if (f === 'status') return {
     users: ['Aktif', 'Nonaktif'],
     people: ['Aktif', 'Jeda'],
-    orders: ['Menunggu', 'Lunas', 'Ditolak'],
+    orders: ['Menunggu', 'Ditolak'],
     refs: [...new Set(visible('refs').map(row => row.status).filter(Boolean))].sort()
   }[k] || ['Terjadwal', 'Selesai'];
   return {
@@ -469,7 +470,7 @@ function edit(id) {
   if (!r || !admin() && !(['crm', 'follow'].includes(k) && id)) return;
   const manual=['orders','crm','we'].includes(k);
   if (manual && (id || !admin())) return;
-  const fields=Object.keys(schema[k]).filter(f=>!manual || !(k==='crm'?['user','sphone','smail','level','status','note']:k==='we'?['status','sphone']:[]).includes(f));
+  const fields=Object.keys(schema[k]).filter(f=>!manual || !(k==='crm'?['user','sphone','smail','level','status','note']:k==='we'?['status','sphone']:['paid']).includes(f));
   const form = fields.map(f => {
     const label=schema[k][f];
     const items = manual && f==='owner' ? [['','Pilih sponsor aktif'],...db.users.filter(u=>u.status==='Aktif').map(u=>[u.id,u.name+' · '+u.id])] : choices(k, f),
@@ -479,7 +480,7 @@ function edit(id) {
       attrs = ' id="f_' + f + '" ' + (optional ? '' : 'required ') + (k === 'users' && ['role', 'name'].includes(f) || (!admin() || r.refAlias) && f === 'owner' || id && k === 'plans' && ['day', 'time'].includes(f) || r.person && k === 'orders' && f !== 'status' ? 'disabled ' : '');
     return '<label>' + label + (items ? '<select ' + attrs + '>' + options(items, v) + '</select>' : f === 'note' ? '<textarea ' + attrs + '>' + esc(v) + '</textarea>' : '<input ' + attrs + ' maxlength=350 ' + (numeric ? 'type=number min=0 step=any' : '') + ' value="' + esc(v) + '">') + '</label>';
   }).join('');
-  box((id ? 'Edit' : 'Tambah') + ' · ' + (tabs[page]?.[k] || titles[page]), '<form id=editor>' + form + (k === 'users' ? '<div id=permissions><b>Akses Member</b><div class=pair>' + rights.map(i => '<label><input type=checkbox id="r' + i + '" ' + ((r.rights || [0, 2, 3]).includes(i) ? 'checked' : '') + '>' + titles[i] + '</label>').join('') + '</div></div>' : '') + (k === 'media' ? '<label>Unggah PDF atau video MP4 (maks. 20 MB)<input id=upload type=file accept=".pdf,.mp4"></label><small>' + esc(r.filename || 'Berkas disimpan di Drive privat') + '</small>' : '') + (k === 'crm' ? '<div class=tip>Gunakan nomor, nama, program dan sponsor yang sama dengan Pendaftaran. Hubungkan akun setelah menyimpan.</div>' : k === 'orders' ? '<div class=tip>Status bayar hanya dicatat. Hubungkan akun melalui FollowUp CRM.</div>' : '') + '<div class=actions>' + (id && admin() && master64.includes(k) && uid !== id ? btn('Hapus', call('removeRow', id), 'danger') : '') + btn('Batal', 'closeBox()') + '<button class=hot>Simpan</button></div></form>');
+  box((id ? 'Edit' : 'Tambah') + ' · ' + (tabs[page]?.[k] || titles[page]), '<form id=editor>' + form + (k === 'users' ? '<div id=permissions><b>Akses Member</b><div class=pair>' + rights.map(i => '<label><input type=checkbox id="r' + i + '" ' + ((r.rights || [0, 2, 3]).includes(i) ? 'checked' : '') + '>' + titles[i] + '</label>').join('') + '</div></div>' : '') + (k === 'media' ? '<label>Unggah PDF atau video MP4 (maks. 20 MB)<input id=upload type=file accept=".pdf,.mp4"></label><small>' + esc(r.filename || 'Berkas disimpan di Drive privat') + '</small>' : '') + (k === 'crm' ? '<div class=tip>Gunakan nomor, nama, program dan sponsor yang sama dengan Pendaftaran. Hubungkan akun setelah menyimpan.</div>' : k === 'orders' ? '<div class=tip>Simpan dengan status Menunggu. Setelah dana masuk, pilih Verifikasi di kolom Aksi.</div>' : '') + '<div class=actions>' + (id && admin() && master64.includes(k) && uid !== id ? btn('Hapus', call('removeRow', id), 'danger') : '') + btn('Batal', 'closeBox()') + '<button class=hot>Simpan</button></div></form>');
   if (k === 'meals') {
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Konversi porsi');
@@ -979,7 +980,7 @@ function directoryRows() {
     fields = Object.keys(schema[k]),
     logs = k === 'logs';
   data61 = visible(k).filter(r => (logs ? r.by : r.name).toLowerCase().includes(search.trim().toLowerCase()) && (!filter || r.status === filter));
-  $('dirRows').innerHTML = '<small id=selCount>' + data61.length + ' data · ' + selection61.size + ' dipilih</small>' + table(['Pilih', ...Object.values(schema[k]), 'Aksi'], data61.map((r, i) => ['<input aria-label="Pilih baris ' + (i + 1) + '" type=checkbox class=pick61 ' + (selection61.has(r.id) ? 'checked' : '') + ' onchange="select61(' + i + ',this.checked)">', ...fields.map(f => esc(f === 'owner' ? owner(r[f]) : r[f] || '') || '·'), btn('Detail', call('readRow', r.id)) + (admin() && k === 'crm' && r.number && (!r.bound || !r.user || r.user === '-') ? btn('Hubungkan Akun', call('bindAccount64', i)) : '') + (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '')]));
+  $('dirRows').innerHTML = '<small id=selCount>' + data61.length + ' data · ' + selection61.size + ' dipilih</small>' + table(['Pilih', ...Object.values(schema[k]), 'Aksi'], data61.map((r, i) => ['<input aria-label="Pilih baris ' + (i + 1) + '" type=checkbox class=pick61 ' + (selection61.has(r.id) ? 'checked' : '') + ' onchange="select61(' + i + ',this.checked)">', ...fields.map(f => esc(f === 'owner' ? owner(r[f]) : r[f] || '') || '·'), btn('Detail', call('readRow', r.id)) + (admin() && k === 'orders' ? btn('Verifikasi',call('paymentForm',i)) : '') + (admin() && k === 'crm' && r.number && (!r.bound || !r.user || r.user === '-') ? btn('Hubungkan Akun', call('bindAccount64', i)) : '') + (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '')]));
   const th = $('dirRows').querySelector('th');
   th.innerHTML = '<input type=checkbox id=all61 aria-label="Pilih semua hasil" onchange="selection61=this.checked?new Set(data61.map(x=>x.id)):new Set();directoryRows()" ' + (data61.length && selection61.size === data61.length ? 'checked' : '') + '>';
 }
@@ -1241,7 +1242,7 @@ async function save(note, key = tab || keys[page], value) {
   const change = key === 'refs' ? 'profiles' : key;
   if (!value) value = change === 'profiles' ? db.profiles.find(x => x.id === uid) : db[change];
   document.body.inert = true;
-  const button = document.querySelector('#editor button.hot,#new64 button.hot,#pair64 button.hot,#refForm button.hot,#importNow,#deleteNow');
+  const button = document.querySelector('#verifyOrder button.hot,#editor button.hot,#new64 button.hot,#pair64 button.hot,#refForm button.hot,#importNow,#deleteNow');
   if (button) button.innerHTML = '<span class=spin64></span>';
   let committed = false;
   try {
@@ -1313,29 +1314,56 @@ window.addEventListener('pageshow', e => {
   if (e.persisted) location.reload();
 });
 reload64();
+
 function bindAccount64(i) {
-  const r = data61[i];
-  if (!admin() || page !== 12 || !r) return;
-  const candidates = db.candidates.filter(([id]) => !r.user || r.user === '-' || id === r.user.toLowerCase());
-  const owners = db.refs.filter(x => x.status.toUpperCase() === 'AKTIF' && (!r.bound || x.owner === r.bound)).map(x => [x.owner, x.prospect + ' · ' + x.owner]);
-  box('Hubungkan akun peserta', '<p>' + esc(r.name) + ' · ' + esc(r.number) + '</p><p>Pastikan pengguna dan sponsor sudah benar. Sponsor yang terikat tidak dapat diganti di sini.</p><form id=pair64><label>Peserta<select required id=participant64>' + options([['', 'Pilih akun'], ...candidates], '') + '</select></label><label>Sponsor<select required id=owner64>' + options([['', 'Pilih sponsor'], ...owners], r.bound) + '</select></label><div class=actions><button class=hot>Simpan</button></div></form>');
-  $('pair64').onsubmit = e => {
+  if(!admin() || page!==12 || !data61[i]) return;
+  const orders=db.orders.filter(r=>r.number===data61[i].number);
+  if(orders.length!==1) return toast('Periksa nomor pesanan di Pendaftaran.');
+  paymentForm(-1,orders[0]);
+}
+function paymentForm(i,fromCRM){
+  if(!admin()) return;
+  const r=fromCRM || (page===5 && data61[i]);
+  if(!r) return;
+  const customer=db.crm.find(c=>c.number===r.number);
+  const linked=customer?.user && customer.user!=='-' ? customer.user.replace(/^r32\./i,'').toLowerCase() : '';
+  const fixed=r.bound || customer?.bound || '';
+  const list=db.refs.filter(x=>x.status.toUpperCase()==='AKTIF'&&(!fixed||x.owner===fixed)).map(x=>[x.owner,x.prospect+' · '+x.owner]);
+  const accounts=db.candidates.filter(([id])=>!linked||id===linked);
+  const rows=[['No Pesanan',r.number],['Nama',r.name],['Program',r.goal],['HP',r.phone],['Email',r.mail],['Rekening tujuan',[r.bank,r.receiver,r.account].filter(Boolean).join(' · ')],['Harga',r.amount],['Tagihan',r.transfer && r.transfer!=='-'?r.transfer:r.amount],['Status bayar',r.status],['Sponsor tercatat',r.sponsor||fixed]];
+  let proof='Bukti belum tersedia. Periksa mutasi rekening.';
+  try{
+    const u=new URL(r.proof);
+    if(u.origin==='https://drive.google.com' && !u.username && !u.password)
+      proof='<a target="_blank" rel="noopener noreferrer" href="'+esc(u.href)+'">Lihat bukti transfer</a>';
+  }catch{}
+  box('Verifikasi & aktivasi peserta','<dl class="recordDetails">'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'-')+'</dd>').join('')+'</dl>'+proof+
+    '<form id=verifyOrder><label>Sponsor<select required id=paySponsor>'+options([['','Pilih sponsor'],...list],fixed)+'</select></label>'+
+    '<label>Akun peserta<select required id=payUser>'+options([['','Pilih akun'],...accounts,...(linked?[]:[['@new','Buat akun peserta baru']])],linked)+'</select></label>'+
+    '<fieldset id=payNew hidden disabled><label>User ID baru<input id=payLogin required minlength=6 maxlength=30 autocomplete=off></label><label>Kata sandi awal<input type=password required id=payPass minlength=12 maxlength=72 autocomplete=new-password></label><small>Minimal 12 karakter. Sampaikan kredensial secara pribadi.</small></fieldset>'+
+    '<label>Nominal yang diterima (Rp)<input id=payAmount required inputmode=numeric pattern="[0-9]+" placeholder="Angka tanpa pemisah"></label>'+
+    '<label><input type=checkbox id=payConfirm required> Saya sudah mencocokkan mutasi, nomor pesanan, peserta dan sponsor.</label>'+
+    '<div class=actions>'+btn('Batal','closeBox()')+'<button class=hot>Verifikasi &amp; Aktifkan</button></div></form>');
+  $('payUser').onchange=()=>{const off=$('payUser').value!=='@new';$('payNew').hidden=off;$('payNew').disabled=off;if(off)$('payPass').value='';};
+  $('verifyOrder').onsubmit=e=>{
     e.preventDefault();
-    save('Akun dihubungkan', 'bind', {
-      number: r.number,
-      user: $('participant64').value,
-      owner: $('owner64').value
-    });
+    const create=$('payUser').value==='@new';
+    const value={number:r.number,owner:$('paySponsor').value,create,user:create?$('payLogin').value.trim():$('payUser').value,
+      amount:$('payAmount').value.trim(),confirm:$('payConfirm').checked,
+      snapshot:[r.number,r.goal,r.amount,r.name,r.phone,r.mail,r.transfer,r.proof,r.status,r.sponsor,r.sponsorPhone,r.bound].map(v=>v||'')};
+    if(create)value.pass=$('payPass').value;
+    $('payPass').value='';
+    save('Pembayaran terverifikasi dan akun peserta aktif','verifyOrder',value);
   };
 }
 function newAccount64(role) {
   if (!admin()) return;
   const participant = role === 'peserta';
-  box(participant ? 'Tambah akun peserta' : 'Tambah user', '<form id=new64><label>User ID<input name=login required pattern="[a-z][a-z0-9._\\-]{5,29}" placeholder="6 sampai 30 karakter, mulai dengan huruf kecil"></label><label>Nama lengkap<input name=name required maxlength=100></label><label>Email<input type=email name=mail required></label><label>WhatsApp<input type=tel name=phone required pattern="[0-9]{9,15}"></label><label>Kata sandi<input name=pass type=password required minlength=12 maxlength=72 autocomplete=new-password placeholder="Minimal 12 karakter"></label><label>Level<select name=role>' + (participant ? '<option value=peserta>Peserta</option>' : '<option value=member>Member</option><option value=admin>Admin</option>') + '</select></label><p>' + (participant ? 'Setelah menyimpan, hubungkan pesanan di FollowUp CRM.' : 'Member baru mendapat akses Fit Tracker, Peserta, Aktivitas dan Referral. Admin memiliki akses penuh.') + '</p><div class=actions><button class=hot>Simpan</button></div></form>');
+  box(participant ? 'Tambah akun peserta' : 'Tambah user', '<form id=new64><label>User ID<input name=login required pattern="[a-z][a-z0-9._\\-]{5,29}" placeholder="6 sampai 30 karakter, mulai dengan huruf kecil"></label><label>Nama lengkap<input name=name required maxlength=100></label><label>Email<input type=email name=mail required></label><label>WhatsApp<input type=tel name=phone required pattern="[0-9]{9,15}"></label><label>Kata sandi<input name=pass type=password required minlength=12 maxlength=72 autocomplete=new-password placeholder="Minimal 12 karakter"></label><label>Level<select name=role>' + (participant ? '<option value=peserta>Peserta</option>' : '<option value=member>Member</option><option value=admin>Admin</option>') + '</select></label><p>' + (participant ? 'Login peserta baru belum aktif. Verifikasi dana di Pendaftaran untuk mengaktifkan akun.' : 'Member baru mendapat akses Fit Tracker, Peserta, Aktivitas dan Referral. Admin memiliki akses penuh.') + '</p><div class=actions><button class=hot>Simpan</button></div></form>');
   $('new64').onsubmit = e => {
     e.preventDefault();
     const x = Object.fromEntries(new FormData(e.currentTarget));
-    save('Akun dibuat', 'newUser', x);
+    save(participant?'Akun menunggu verifikasi pembayaran':'Akun dibuat', 'newUser', x);
   };
 }
 

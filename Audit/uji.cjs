@@ -1,11 +1,11 @@
 const fs=require('fs'),vm=require('vm'),a=require('assert').strict
 const headers=require('./kolom.json'),data=Object.fromEntries(Object.entries(headers).map(([k,v])=>[k,[v]]))
 const user=(id,role)=>[id,id,'test@example.org','08123456789','',role,'0','Y','N',...Array(11).fill('Y')]
-Object.assign(data,{TabelUser:[[],user('admin1','admin'),user('coach1','member'),user('coach2','member'),user('murid1','peserta')],PROGRAM:[[]],FEEDBACK:[[]],LogNotif:[[]]})
-const sheet_=n=>{const d=data[n];a.ok(d,n);return {getLastRow:()=>d.length,getDataRange:()=>({getDisplayValues:()=>d.map(r=>r.map(String)),getValues:()=>d}),getRange(i,j,h=1,w=1){if(typeof i==='string')return {getValue:()=>d[0][i==='AA1'?26:24]};return {isBlank:()=>!d[i-1],setNumberFormat(){return this},setValue(x){this.setValues([[x]])},setValues([r]){a.equal(r.length,w);let row=d[i-1]??=[];r.forEach((v,k)=>row[j-1+k]=v)}}}}}
+Object.assign(data,{TabelUser:[['User ID','','','','','','','Login','Fit Challange'],user('admin1','admin'),user('coach1','member'),user('coach2','member'),user('murid1','peserta')],PROGRAM:[[]],FEEDBACK:[[]],LogNotif:[[]]})
+const sheet_=n=>{const d=data[n];a.ok(d,n);return {getLastRow:()=>d.length,getDataRange:()=>({getDisplayValues:()=>d.map(r=>r.map(String)),getValues:()=>d}),getRange(i,j,h=1,w=1){if(typeof i==='string')return {getValue:()=>d[0][i==='AA1'?26:24]};return {getDisplayValues:()=>[d[i-1].slice(j-1,j-1+w)],isBlank:()=>!d[i-1],setNumberFormat(){return this},setValue(x){this.setValues([[x]])},setValues([r]){a.equal(r.length,w);let row=d[i-1]??=[];r.forEach((v,k)=>row[j-1+k]=v)}}}}}
 const props={},files={}
 let seq=0
-let c={sheet_,norm_:x=>String(x??'').trim().toLowerCase(),require_:(v,m)=>{if(!v)throw Error(m||'ditolak')},DB:{production:'db'},userDB26:'user',SpreadsheetApp:{flush(){}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>props[k]=v})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},bank_:()=>[],MimeType:{PLAIN_TEXT:'txt'},DriveApp:{Access:{PRIVATE:1},getFolderById:()=>({getSharingAccess:()=>1,createFile:(name,v)=>{const id='f'+ ++seq;files[id]=v;return {getId:()=>id}}}),getFileById:id=>({getBlob:()=>({getDataAsString:()=>files[id]})})}}
+let c={sheet_,norm_:x=>String(x??'').trim().toLowerCase(),require_:(v,m)=>{if(!v)throw Error(m||'ditolak')},DB:{production:'db'},userDB26:'user',SpreadsheetApp:{flush(){}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],deleteProperty:k=>delete props[k],setProperty:(k,v)=>props[k]=v})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},bank_:()=>[],MimeType:{PLAIN_TEXT:'txt'},DriveApp:{Access:{PRIVATE:1},getFolderById:()=>({getSharingAccess:()=>1,createFile:(name,v)=>{const id='f'+ ++seq;files[id]=v;return {getId:()=>id}}}),getFileById:id=>({getBlob:()=>({getDataAsString:()=>files[id]})})}}
 vm.runInNewContext(fs.readFileSync('AppsScript/Dashboard.gs','utf8'),c)
 const run=(id='admin1',q={})=>c.manage64_({userId:id,role:id==='admin1'?'admin':'member'},q)
 const x={owner:'coach1',name:'Ayu',phone:'08123456789',date:'24/12/2026',goal:'Jaga Stamina',number:'P001',amount:'250000',status:'Menunggu',mail:'tes@example.org',note:'Catatan',bmi:'23',score:'80'}
@@ -27,7 +27,23 @@ run('coach1',{change:'profiles',value:profile})
 run('coach1',{change:'profiles',value:{...profile,name:'Coach A'}})
 a.equal(data.REFERRAL.length,2)
 a.throws(()=>run('coach2',{change:'profiles',value:profile}))
-run('admin1',{change:'bind',value:{user:'murid1',owner:'coach1',number:'P001'}})
+const snapshot=r=>[1,2,3,4,6,7,15,19,20,24,25,26].map(i=>String(r[i]||''))
+const check=(value,actor='admin1')=>run(actor,{change:'verifyOrder',value})
+const v={user:'murid1',owner:'coach1',number:'P001',confirm:true,amount:'250000',snapshot:snapshot(data.DAFTAR[1])}
+a.throws(()=>run('admin1',{change:'bind',value:v}))
+a.throws(()=>check(v,'coach1'))
+a.throws(()=>check({...v,amount:'249999'}))
+a.throws(()=>check({...v,confirm:false}))
+a.throws(()=>check({...v,owner:'coach2'}))
+a.throws(()=>check(v),/Identitas/)
+Object.assign(data.TabelUser[4],{1:x.name,2:x.mail,8:'Y'})
+a.equal(data.DAFTAR[1][20],'Menunggu')
+check(v)
+a.equal(data.DAFTAR[1][20],'Lunas')
+a.throws(()=>check(v),/berubah/)
+check({...v,snapshot:snapshot(data.DAFTAR[1])})
+a.equal(data.DATAKONSUMEN.length,2)
+console.log('verifikasi akun lama, duplikat, peran dan nominal OK')
 a.equal(run('coach1').db.people[0].product64,profile.herbalife)
 a.equal(run('coach2').db.people.length,0)
 a.equal(run('coach1',{fitOnly:true}).db.people.length,1)
@@ -63,4 +79,38 @@ for(const [page,k] of [[5,'orders'],[12,'crm'],[7,'we']]){
  a.equal(ui('db.'+k+'[1].name'),'Budi')
  console.log('Form '+k+' OK')
 }
+
+// Uji baru menggunakan tiruan dependensi eksternal. Tidak menguji algoritma sandi.
+Object.assign(c,{Utilities:{newBlob:v=>({getBytes:()=>Buffer.from(v)}),getUuid:()=>require('crypto').randomUUID()},
+bcrypt30_:{encodeBase64:()=>'',hashSync:()=>'SIMULASI'},verify30_:()=>true})
+const newer={...x,number:'P003',name:'Citra',phone:'08123456712',transfer:'250123'}
+add('orders',newer)
+const rec=data.DAFTAR.at(-1)
+rec[19]='https://drive.google.com/file/d/example/view'
+const req={create:true,user:'peserta3',pass:'simulasi-12345',owner:'coach1',amount:'250123',confirm:true,number:'P003',snapshot:snapshot(rec)}
+a.throws(()=>check({...req,amount:'250000'}))
+const flush=c.SpreadsheetApp.flush
+let count=0
+c.SpreadsheetApp.flush=()=>{if(++count===2) throw Error('Simulasi interupsi')}
+a.throws(()=>check(req),/interupsi/)
+c.SpreadsheetApp.flush=flush
+a.equal(data.TabelUser.at(-1)[7],'N')
+check({...req,create:false,snapshot:snapshot(rec)})
+a.equal(data.TabelUser.at(-1)[7],'Y')
+a.equal(data.DATAKONSUMEN.filter(r=>r[1]==='P003').length,1)
+a.equal(rec[19],'https://drive.google.com/file/d/example/view')
+a.equal(rec[20],'Lunas')
+a.equal(run('coach1').db.people.find(p=>p.id==='peserta3').product64,profile.herbalife)
+add('orders',{...newer,name:'Didi',number:'P004',phone:'08123456713'})
+await ui('page=5;tab="";load64()')
+ui("paymentForm(data61.findIndex(r=>r.number==='P004'))")
+a.ok(e.content.innerHTML.includes('Verifikasi &amp; Aktifkan'))
+for(const [id,val] of Object.entries({payUser:'@new',payLogin:'peserta4',payPass:'simulasi-12345',payAmount:'250123',paySponsor:'coach1'}))obj.getElementById(id).value=val
+obj.getElementById('payConfirm').checked=true
+e.verifyOrder.onsubmit({preventDefault(){}})
+await new Promise(resolve=>setImmediate(resolve))
+a.equal(data.DAFTAR.at(-1)[20],'Lunas')
+a.equal(data.DATAKONSUMEN.at(-1)[12],'peserta4')
+a.equal(data.TabelUser.at(-1)[7],'Y')
+console.log('Akun baru, pemulihan, form Pendaftaran OK')
 })().catch(e=>{console.error(e.message,e.stack.split('\n').filter(l=>l.length<150).slice(0,5));process.exitCode=1})
