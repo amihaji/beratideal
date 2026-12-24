@@ -1,4 +1,5 @@
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
+// R67.46 | 24 Desember 2026 | Verifikasi admin, CRM dan aktivasi peserta. Timpa Dashboard.gs, deploy ulang lalu unggah kedua file web.
 // R67.45 | 24 Desember 2026 | Audit CRUD. Tambah satu baris relasi, validasi sponsor dan kolom.
 // Pemasangan: timpa Dashboard.gs lalu perbarui deployment yang sama sebelum mengunggah frontend.
 // R67.42 | 24 Desember 2026 | Cek Link Sponsor dan tabel Referral sesuai akses.
@@ -407,7 +408,7 @@ function manage64_(user, q) {
       if (k === 'addRecord' && admin) {
         tambahRelasi_(q.value, all);
       } else if (k === 'newUser' && admin) createUser64_(q.value, all);
-      else if (k === 'bind' && admin) bind64_(q.value, all, refs);
+      else if (k === 'verifyOrder' && admin) verifyOrder_(q.value, all, refs, uid);
       else if (k === 'profiles' && can(6)) profileSave64_(uid, q.value, refs);
       else if (k === 'users' && admin) userSave64_(uid, q.value, all);
       else {
@@ -617,7 +618,15 @@ function manage64_(user, q) {
               'bank receiver account transfer wa emailStatus paid _ status received _ receivedState',
             r
           ),
-          owner: norm_(r[26]) || r[24]
+          owner: norm_(r[26]) || r[24],
+          ...(admin
+            ? {
+                proof: r[19] || '',
+                bound: norm_(r[26]),
+                sponsor: r[24] || '',
+                sponsorPhone: r[25] || ''
+              }
+            : {})
         }));
     tahap = 'DataWE';
     if (can(7)) {
@@ -667,58 +676,276 @@ function manage64_(user, q) {
 }
 
 // Hubungkan pesanan setelah Admin memeriksa identitas. Tidak mengalihkan sponsor lama.
-// Menautkan akun dengan data peserta.
-function bind64_(x, users, refs) {
-  const id = norm_(x.user),
+
+// Semua penulisan verifikasi berada di dalam ScriptLock manage64_.
+// Jangan menerima nominal pesanan, identitas, atau peran akun dari formulir sebagai sumber data.
+// Membaca nominal pesanan untuk pemeriksaan pembayaran.
+function amountOrder_(value) {
+  const v = String(value || '')
+    .trim()
+    .replace(/^Rp\.?\s*/i, '')
+    .replace(/,00$/, '');
+  require_(/^(?:\d{1,15}|\d{1,3}(?:\.\d{3})+)$/.test(v), 'Periksa nominal di DAFTAR.');
+  const n = Number(v.replace(/\./g, ''));
+  require_(Number.isSafeInteger(n) && n > 0, 'Nominal harus positif.');
+  return n;
+}
+// Memeriksa pembayaran sebelum menghubungkan pesanan dengan akun peserta.
+function verifyOrder_(x, users, refs, actor) {
+  require_(
+    x && x.confirm === true && x.snapshot,
+    'Konfirmasi penerimaan dana diperlukan.'
+  );
+  const order = String(x.number || '').trim(),
+    uid = norm_(x.user),
     owner = norm_(x.owner);
-  const order = String(x.number || '').trim();
   require_(
     order &&
       order !== '-' &&
-      id &&
+      uid &&
       owner &&
-      !/^=/.test(id + owner) &&
-      !owner.startsWith('=')
+      owner !== uid &&
+      !/^[=]/.test(owner) &&
+      !/^[=]/.test(uid),
+    'Periksa pesanan dan akun.'
+  );
+  const od = table64_('DAFTAR'),
+    crm = table64_('DATAKONSUMEN'),
+    us = table64_('TabelUser');
+  const [h, ...orders] = od.getDataRange().getDisplayValues();
+  const [hc, ...rows] = crm.getDataRange().getDisplayValues();
+  const hu = us.getRange(1, 1, 1, 9).getDisplayValues()[0];
+  require_(
+    h[1] === 'No Pesanan' &&
+      h[18] === 'Tgl Bayar' &&
+      h[20] === 'Status Bayar' &&
+      h[26] === 'SponsorID64' &&
+      hc[1] === 'No Pesanan' &&
+      hc[12] === 'User ID' &&
+      hc[26] === 'SponsorID64' &&
+      hu[0] === 'User ID' &&
+      hu[7] === 'Login' &&
+      /^fit chall/i.test(hu[8]),
+    'Periksa header database.'
+  );
+  // Menguji kondisi norm_(r[1]) === norm_(order).
+  const match = (r) => norm_(r[1]) === norm_(order);
+  const hits = orders.filter(match),
+    existing = rows.filter(match);
+  require_(
+    hits.length === 1 && existing.length <= 1,
+    'Nomor pesanan hilang atau ganda.'
+  );
+  const r = hits[0],
+    pos = orders.indexOf(r) + 2,
+    prior = existing[0];
+  // Menyiapkan nilai mobile dari v.
+  const mobile = (v) =>
+    String(v || '')
+      .replace(/\D/g, '')
+      .replace(/^(62|0)/, '');
+  // Menguji kondisi norm_(a) === norm_(b).
+  const same = (a, b) => norm_(a) === norm_(b);
+  const before = [
+    r[1],
+    r[2],
+    r[3],
+    r[4],
+    r[6],
+    r[7],
+    r[15],
+    r[19],
+    r[20],
+    r[24],
+    r[25],
+    norm_(r[26])
+  ].map((v) => v || '');
+  require_(
+    JSON.stringify(before) === JSON.stringify(x.snapshot),
+    'Pesanan berubah. Muat ulang dan periksa kembali.'
   );
   require_(
-    users.filter((r) => norm_(r[0]) === id && norm_(r[5]) === 'peserta').length === 1,
-    'Periksa akun peserta.'
+    [
+      '',
+      '-',
+      'menunggu',
+      'pending',
+      'belum bayar',
+      'belum',
+      'ok',
+      'lunas',
+      'sudah bayar',
+      'konfirmasi'
+    ].includes(norm_(r[20])),
+    'Status pembayaran tidak dapat diproses.'
   );
   require_(
-    buy64_(owner, refs) &&
-      users.some(
-        (r) =>
-          norm_(r[0]) === owner &&
-          norm_(r[7]) === 'y' &&
-          ['admin', 'member'].includes(norm_(r[5]))
-      ),
-    'Lengkapi profil sponsor dahulu.'
+    norm_(r[4]) &&
+      mobile(r[6]).length >= 8 &&
+      ['Turun Berat Badan', 'Naik Berat Badan', 'Jaga Stamina'].includes(r[2]),
+    'Periksa profil dan program.'
   );
-  const crm = rows64_('DATAKONSUMEN');
+  const price = amountOrder_(r[3]);
+  const target = amountOrder_(r[15] && r[15] !== '-' ? r[15] : r[3]);
   require_(
-    !crm.some((r) => id64_(r[12]) === id && norm_(r[26]) && norm_(r[26]) !== owner),
-    'Peserta memiliki sponsor lain.'
+    price > 0 && amountOrder_(x.amount) === target,
+    'Nominal dana masuk berbeda dari tagihan.'
   );
-  const targets = ['DATAKONSUMEN', 'DAFTAR'].map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (n) => {
-    const s = table64_(n),
-      a = n === 'DAFTAR' ? rows64_(n) : crm;
-    const hits = a.filter((r) => String(r[1]).trim() === order);
+  const owners = users.filter((u) => same(u[0], owner)),
+    sponsor = owners[0];
+  require_(
+    owners.length === 1 &&
+      norm_(sponsor[7]) === 'y' &&
+      ['member', 'admin'].includes(norm_(sponsor[5])) &&
+      buy64_(owner, refs),
+    'Sponsor harus aktif dengan link Herbalife valid.'
+  );
+  require_(!norm_(r[26]) || same(r[26], owner), 'Sponsor pesanan berbeda.');
+  if (!norm_(r[26]) && mobile(r[25]))
     require_(
-      hits.length === 1 && s.getRange('AA1').getValue() === 'SponsorID64',
-      'Nomor pesanan harus unik pada kedua tabel.'
+      mobile(r[25]) === mobile(sponsor[3]) ||
+        refs.some(
+          (f) =>
+            same(f[2], owner) &&
+            norm_(f[23]) === 'aktif' &&
+            mobile(f[6]) === mobile(r[25])
+        ),
+      'HP sponsor berbeda. Periksa referral.'
     );
-    const r = hits[0],
-      i = a.indexOf(r) + 2;
-    require_(!norm_(r[26]) || norm_(r[26]) === owner, 'Sponsor sudah terikat.');
-    if (n === 'DATAKONSUMEN')
-      require_(['', '-', id].includes(id64_(r[12])), 'Akun sudah terikat.');
-    return {
-      s,
-      i
-    };
-  });
-  targets.forEach(({ s, i }) => s.getRange(i, 27).setNumberFormat('@').setValue(owner));
-  targets[0].s.getRange(targets[0].i, 13).setNumberFormat('@').setValue(id);
+  // Menentukan compatible melalui same().
+  const compatible = (name, phone, mail) =>
+    same(name, r[4]) &&
+    mobile(phone) === mobile(r[6]) &&
+    (!norm_(r[7]) || same(mail, r[7]));
+  if (prior)
+    require_(
+      compatible(prior[4], prior[6], prior[7]) &&
+        same(prior[2], r[2]) &&
+        (!norm_(prior[26]) || same(prior[26], owner)) &&
+        ['', '-', uid].includes(id64_(prior[12])),
+      'Data CRM, sponsor atau akun tidak cocok.'
+    );
+  require_(
+    !rows.some((z) => z !== prior && id64_(z[12]) === uid),
+    'Akun sudah terhubung ke pesanan lain.'
+  );
+  const props = PropertiesService.getScriptProperties(),
+    marker = 'pending.' + uid;
+  const matches = users.filter((u) => same(u[0], uid));
+  const account = matches[0];
+  if (x.create) {
+    require_(!matches.length, 'User ID sudah ada. Pilih akun yang sesuai.');
+    require_(
+      !users.some((u) => norm_(u[5]) === 'peserta' && compatible(u[1], u[3], u[2])),
+      'Peserta sudah memiliki akun. Pilih akun yang ada.'
+    );
+    createUser64_(
+      {
+        login: uid,
+        role: 'peserta',
+        name: r[4],
+        mail: r[7],
+        phone: mobile(r[6]),
+        pass: x.pass
+      },
+      users
+    );
+    SpreadsheetApp.flush();
+  } else {
+    require_(
+      matches.length === 1 &&
+        norm_(account[5]) === 'peserta' &&
+        compatible(account[1], account[3], account[2]),
+      'Identitas akun peserta tidak cocok.'
+    );
+    require_(
+      norm_(account[8]) === 'y' &&
+        Number(account[6] || 0) === 0 &&
+        (norm_(account[7]) === 'y' || props.getProperty(marker) === 'new'),
+      'Periksa status atau penguncian akun.'
+    );
+  }
+  const current = rows64_('DAFTAR')[pos - 2];
+  require_(
+    current && JSON.stringify(current) === JSON.stringify(r),
+    'Pesanan berubah saat diproses. Muat ulang dan pilih akun yang sudah dibuat.'
+  );
+  const currentCRM = rows64_('DATAKONSUMEN');
+  require_(
+    JSON.stringify(currentCRM.filter(match)) === JSON.stringify(existing) &&
+      (!prior ||
+        JSON.stringify(currentCRM[rows.indexOf(prior)]) === JSON.stringify(prior)),
+    'CRM berubah. Muat ulang sebelum melanjutkan.'
+  );
+  const idx = rows.indexOf(prior) + 2;
+  if (!prior) {
+    const line = [
+      ...r.slice(0, 12),
+      uid,
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      sponsor[1],
+      sponsor[3],
+      sponsor[5],
+      sponsor[2],
+      sponsor[1],
+      sponsor[3],
+      '',
+      owner
+    ];
+    require_(
+      line.every((v) => !/^\s*=/.test(String(v))),
+      'Periksa nilai CRM.'
+    );
+    const dest = crm.getRange(crm.getLastRow() + 1, 1, 1, 27);
+    require_(dest.isBlank(), 'Baris CRM berubah.');
+    dest.setNumberFormat('@').setValues([line]);
+  } else {
+    if (!norm_(prior[26])) crm.getRange(idx, 27).setNumberFormat('@').setValue(owner);
+    if (!['', '-'].includes(id64_(prior[12]))) require_(id64_(prior[12]) === uid);
+    else crm.getRange(idx, 13).setNumberFormat('@').setValue(uid);
+  }
+  if (!norm_(r[26])) od.getRange(pos, 27).setNumberFormat('@').setValue(owner);
+  if (!r[18] || r[18] === '-') od.getRange(pos, 19).setValue(new Date());
+  if (r[20] !== 'Lunas') od.getRange(pos, 21).setValue('Lunas');
+  SpreadsheetApp.flush();
+  const persisted = rows64_('DAFTAR').filter(match),
+    connected = rows64_('DATAKONSUMEN').filter(match);
+  require_(
+    persisted.length === 1 &&
+      persisted[0][20] === 'Lunas' &&
+      same(persisted[0][26], owner) &&
+      connected.length === 1 &&
+      id64_(connected[0][12]) === uid &&
+      same(connected[0][26], owner),
+    'Periksa penyimpanan pembayaran dan CRM sebelum aktivasi.'
+  );
+  const fresh = rows64_('TabelUser'),
+    f = fresh.filter((u) => same(u[0], uid));
+  require_(
+    f.length === 1 &&
+      norm_(f[0][5]) === 'peserta' &&
+      compatible(f[0][1], f[0][3], f[0][2]) &&
+      norm_(f[0][8]) === 'y' &&
+      Number(f[0][6] || 0) === 0,
+    'Periksa akun sebelum aktivasi.'
+  );
+  if (norm_(f[0][7]) !== 'y') {
+    require_(props.getProperty(marker) === 'new', 'Akun dinonaktifkan.');
+    us.getRange(fresh.indexOf(f[0]) + 2, 8).setValue('Y');
+    SpreadsheetApp.flush();
+  }
+  const active = rows64_('TabelUser').filter((u) => same(u[0], uid));
+  require_(
+    active.length === 1 && norm_(active[0][7]) === 'y' && norm_(active[0][8]) === 'y',
+    'Periksa akses peserta.'
+  );
+  if (props.getProperty(marker)) props.deleteProperty(marker);
+  console.log('Verifikasi pesanan %s oleh %s', order, actor);
 }
 
 // Akun baru menggunakan verifier bcrypt yang dibaca Authentication.gs R48.
@@ -765,7 +992,7 @@ function createUser64_(x, all) {
     verifier,
     role,
     0,
-    'Y',
+    role === 'peserta' ? 'N' : 'Y',
     role === 'peserta' ? 'Y' : 'N',
     ...flags,
     role === 'admin' ? 'Y' : 'N',
@@ -776,6 +1003,8 @@ function createUser64_(x, all) {
     i = s.getLastRow() + 1;
   s.getRange(i, 1, 1, 6).setNumberFormat('@');
   s.getRange(i, 1, 1, 20).setValues([row]);
+  if (role === 'peserta')
+    PropertiesService.getScriptProperties().setProperty('pending.' + id, 'new');
 }
 
 // Hanya dipanggil dari cabang admin manage64_ di dalam ScriptLock.
@@ -856,10 +1085,7 @@ function tambahRelasi_(request, users) {
     );
     require_(/^\d{1,15}$/.test(text(x.amount)), 'Harga harus berupa angka rupiah.');
     if (kind === 'orders')
-      require_(
-        ['Menunggu', 'Lunas', 'Ditolak'].includes(x.status),
-        'Periksa status bayar.'
-      );
+      require_(['Menunggu', 'Ditolak'].includes(x.status), 'Periksa status bayar.');
   }
   const s = table64_(name);
   const [head, ...existing] = s.getDataRange().getDisplayValues();
@@ -908,6 +1134,14 @@ function tambahRelasi_(request, users) {
         ),
       'Cocokkan nomor, nama, program dan sponsor dengan pesanan terkait.'
     );
+  }
+  if (kind === 'orders') {
+    require_(!text(x.paid), 'Tanggal bayar diisi saat verifikasi.');
+    if (text(x.transfer))
+      require_(
+        /^\d{1,15}$/.test(text(x.transfer)) && Number(x.transfer) > 0,
+        'Nominal transfer harus angka rupiah.'
+      );
   }
   const row = columns.map((k) => (k === '_' ? '' : text(data[k])));
   if (kind !== 'we') row[3] = Number(row[3]);
