@@ -1,3 +1,5 @@
+// R67.44 | 24 Desember 2026 | Tambah memakai plus dalam lingkaran. Hubungkan Akun memakai dua pengguna.
+// R67.43 | 24 Desember 2026 | Ikon berdasarkan fungsi dan rincian sejajar.
 // R67.42 | 24 Desember 2026 | Cek Link Sponsor dan tabel Referral sesuai akses.
 // R67.41 | 24 Desember 2026 | Dashboard admin dan member. Satu sesi, satu pemuatan awal, normalisasi WhatsApp dari dashboard lama.
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
@@ -8,9 +10,12 @@ const logo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMcAAAAmCAYAAABwHY/h
 const $ = id => document.getElementById(id),
   esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const paths = ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', 'M2 20v-2q0-5 7-5t7 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7M18 14q4 1 4 6', 'M4 4h16v16H4zM8 9h8M8 14h5', 'M2 12h5l3-9 4 18 3-9h5', 'M5 3v6q0 3 3 3t3-3V3M8 3v18M19 21V3q-5 2-4 10h4', 'M2 5h20v14H2zM2 10h20M6 15h4', 'M9 8l6-3M9 15l6 4M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0', 'M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12z', 'M3 3v18h18M7 16v-5M12 16V5M17 16V9', 'M4 4h16v16H4zM10 8l6 4-6 4z', 'M5 5a9 9 0 1 1-2 10M5 1v5h6M12 7v5l3 2', 'M4 12l5 5L20 5', 'M3 4h18v13H9l-6 4z', 'M10 3H3v18h7M7 12h14l-5-5M21 12l-5 5'];
-paths.push('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8');
 const icon = i => '<svg viewBox="0 0 24 24"><path d="' + paths[i] + '"/></svg>',
-  btn = (t, f, c = '') => '<button type=button class="' + c + '" onclick="' + esc(f) + '">' + t + '</button>',
+  btn = (t, f, c = '') => {
+    const add = t.startsWith('+ ');
+    const label = add ? '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>' + t.slice(2) : t;
+    return '<button type=button class="' + (add ? 'hot addRecord' : c) + '" onclick="' + esc(f) + '">' + label + '</button>';
+  },
   pill = (t, c = '') => '<span class="pill ' + c + '">' + esc(t) + '</span>',
   track = n => '<div class=track><i style="width:' + n + '%"></i></div>';
 const titles = ['Fit Tracker', 'User & hak akses', 'Peserta', 'Aktivitas 10 hari', 'Nutrisi & Meal Plan', 'Pendaftaran', 'Referral', 'FollowUp WE', '', 'Materi & kuis', 'Backup & restore', 'Uji integrasi', 'FollowUp CRM', 'Log notifikasi', 'Program', 'Analytics'],
@@ -449,7 +454,10 @@ function followWE(id) {
 function readRow(id) {
   const k = tab || keys[page],
     r = visible(k).find(x => x.id === id);
-  if (r) box('Rincian', Object.entries(schema[k]).map(([f, t]) => '<small>' + t + '</small><p>' + esc(f === 'owner' ? owner(r[f]) : r[f]) + '</p>').join(''));
+  if (r) box('Rincian', '<dl class="recordDetails">' + Object.entries(schema[k]).map(([f,t]) => {
+    const value=f==='owner'?owner(r[f]):r[f];
+    return '<dt>'+esc(t)+'</dt><dd>'+(value==null || String(value).trim()===''?'Belum tercatat':esc(value))+'</dd>';
+  }).join('')+'</dl>');
 }
 function edit(id) {
   const k = tab || keys[page],
@@ -768,20 +776,23 @@ function playQuiz() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') drawer(false);
 });
-const actionIcons = {
-  Hubungkan: 6,
-  'Cek Link Sponsor': paths.length - 1,
-  Pantau: 3,
-  Edit: 14,
-  Detail: 15,
-  Lihat: 15,
-  Verifikasi: 11,
-  Hapus: 16,
-  'Tindak lanjut': 12
-};
-paths.push('M4 16L16 4l4 4L8 20H4zM13 7l4 4', 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7');
+const actionIcons = Object.freeze({
+  'Hubungkan Akun': 'M11 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M1 20v-2q0-5 6.5-5t6.5 5v2M20 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 14q7 0 7 5v1',
+  'Cek Link Sponsor': 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8',
+  Pantau: 'M2 12h5l3-9 4 18 3-9h5',
+  Edit: 'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
+  Detail: 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  Lihat: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6',
+  Verifikasi: 'M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6',
+  Hapus: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+  'Tindak lanjut': 'M3 4h18v13H9l-6 4zM7 9h10M7 13h6'
+});
 function actionify(html) {
-  return html.replace(/<button ([^>]+)>(Hubungkan|Cek Link Sponsor|Pantau|Edit|Detail|Lihat|Verifikasi|Hapus|Tindak lanjut)<\/button>/g, (original, attr, t) => attr.includes('refDetail') ? original : '<button ' + attr + ' data-tip="' + t + '" aria-label="' + t + '">' + icon(actionIcons[t]) + '</button>');
+  return html.replace(/<button ([^>]+)>([^<>]+)<\/button>/g, (original, attr, t) => {
+    if (!Object.hasOwn(actionIcons,t)) return original;
+    const symbol='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+actionIcons[t]+'"/></svg>';
+    return '<button '+attr+' data-tip="'+t+'" aria-label="'+t+'">'+symbol+(attr.includes('refDetail')?' Detail':'')+'</button>';
+  });
 }
 function tip(e) {
   const b = e.target.closest('[data-tip]'),
@@ -801,7 +812,7 @@ function tip(e) {
 document.addEventListener('mouseout', e => {
   if (e.target.closest('[data-tip]') && !e.target.closest('[data-tip]').contains(e.relatedTarget)) $('hint61').hidden = true;
 });
-for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, tip);
+for (const ev of ['mouseover', 'focusin', 'touchstart']) document.addEventListener(ev, tip);
 for (const ev of ['scroll', 'click', 'focusout']) document.addEventListener(ev, () => $('hint61').hidden = true, true);
 const score61 = p => p.done.flat().reduce((n, t) => n + ({
     Workout: 15,
@@ -960,7 +971,7 @@ function directoryRows() {
     fields = Object.keys(schema[k]),
     logs = k === 'logs';
   data61 = visible(k).filter(r => (logs ? r.by : r.name).toLowerCase().includes(search.trim().toLowerCase()) && (!filter || r.status === filter));
-  $('dirRows').innerHTML = '<small id=selCount>' + data61.length + ' data · ' + selection61.size + ' dipilih</small>' + table(['Pilih', ...Object.values(schema[k]), 'Aksi'], data61.map((r, i) => ['<input aria-label="Pilih baris ' + (i + 1) + '" type=checkbox class=pick61 ' + (selection61.has(r.id) ? 'checked' : '') + ' onchange="select61(' + i + ',this.checked)">', ...fields.map(f => esc(f === 'owner' ? owner(r[f]) : r[f] || '') || '·'), btn('Detail', call('readRow', r.id)) + (admin() && k === 'crm' && r.number && (!r.bound || !r.user || r.user === '-') ? btn('Hubungkan', call('bindAccount64', i)) : '') + (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '')]));
+  $('dirRows').innerHTML = '<small id=selCount>' + data61.length + ' data · ' + selection61.size + ' dipilih</small>' + table(['Pilih', ...Object.values(schema[k]), 'Aksi'], data61.map((r, i) => ['<input aria-label="Pilih baris ' + (i + 1) + '" type=checkbox class=pick61 ' + (selection61.has(r.id) ? 'checked' : '') + ' onchange="select61(' + i + ',this.checked)">', ...fields.map(f => esc(f === 'owner' ? owner(r[f]) : r[f] || '') || '·'), btn('Detail', call('readRow', r.id)) + (admin() && k === 'crm' && r.number && (!r.bound || !r.user || r.user === '-') ? btn('Hubungkan Akun', call('bindAccount64', i)) : '') + (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '')]));
   const th = $('dirRows').querySelector('th');
   th.innerHTML = '<input type=checkbox id=all61 aria-label="Pilih semua hasil" onchange="selection61=this.checked?new Set(data61.map(x=>x.id)):new Set();directoryRows()" ' + (data61.length && selection61.size === data61.length ? 'checked' : '') + '>';
 }
@@ -1070,7 +1081,7 @@ function refDetail(children,i) {
   const r=(children?db.refChildren:db.refDirectory)[i];
   if (!r) return;
   const fields=[['User ID',r.user],[children?'Nama peserta':'Nama sponsor',r.name],...(children?[['Program',r.goal],['Sponsor',r.sponsor],['ID sponsor',r.parent]]:[['Status profil',r.status],['Link referral',r.link]]),['Kode referral',r.alias]];
-  box('Detail Referral','<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'-')+'</dd>').join('')+sponsorInfo(r.url,r.usable));
+  box('Detail Referral','<dl class=recordDetails>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'-')+'</dd>').join('')+sponsorInfo(r.url,r.usable));
 }
 function make61() {
   const a = $('palias').value.trim();
@@ -1117,8 +1128,8 @@ function sponsorInfo(raw,usable=true) {
 function discount63(id) {
   const p=visible('people').find(x=>x.id===id);
   if (!p || !can(2)) return;
-  box('Cek Link Sponsor','<dl><dt>Nama peserta</dt><dd>'+esc(p.name)+'</dd><dt>Sponsor</dt><dd>'+esc(p.sponsorName||owner(p.owner))+'</dd>'+
-    (p.ambiguous?'<dd>Lebih dari satu profil aktif. Periksa data Referral.</dd>':'')+sponsorInfo(p.checkUrl||p.product64,!!p.product64));
+  box('Cek Link Sponsor','<dl class=recordDetails><dt>Nama peserta</dt><dd>'+esc(p.name)+'</dd><dt>Sponsor</dt><dd>'+esc(p.sponsorName||owner(p.owner))+'</dd>'+
+    (p.ambiguous?'<dt>Catatan</dt><dd>Lebih dari satu profil aktif. Periksa data Referral.</dd>':'')+sponsorInfo(p.checkUrl||p.product64,!!p.product64));
 }
 
 // Komunikasi dengan deployment yang sama seperti halaman login.
