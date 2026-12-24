@@ -1,927 +1,979 @@
-/**************************************************************
-APLIKASI BERATIDEAL
-TAMPILAN DASHBOARD UNTUK :
-FitTracker, Data Peserta, Program, Analytics, Setup ,Log Notif
-Database :  dbUser, dbWETools
-***************************************************************/
+// R67.41 | 24 Desember 2026 | Dashboard admin dan member. Satu sesi, satu pemuatan awal, normalisasi WhatsApp dari dashboard lama.
+// R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
+const logo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMcAAAAmCAYAAABwHY/hAAAACXBIWXMAAAsTAAALEwEAmpwYAAALk2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNi4wLWMwMDIgNzkuMTY0NDYwLCAyMDIwLzA1LzEyLTE2OjA0OjE3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIiB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjEuMiAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDI0LTA1LTAzVDE2OjM1OjMwKzA4OjAwIiB4bXA6TW9kaWZ5RGF0ZT0iMjAyNC0wNS0yMVQxMzo0MDowNyswODowMCIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNC0wNS0yMVQxMzo0MDowNyswODowMCIgZGM6Zm9ybWF0PSJpbWFnZS9wbmciIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo4YzJiYTdlNy04MzVkLTQ4NGMtYWMzMC0zYWE2MGE4YjlhYWEiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDo1MWQ4ZTQ0Mi0zMzNjLWIxNDEtYjc4OS05OTY0N2NjMDNmZDQiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDpjODAxNjdiZS1kYTU4LWMxNDctOWM3MS0yNjk4ZjkyNjI4ZWMiIHRpZmY6T3JpZW50YXRpb249IjEiIHRpZmY6WFJlc29sdXRpb249IjcyMDAwMC8xMDAwMCIgdGlmZjpZUmVzb2x1dGlvbj0iNzIwMDAwLzEwMDAwIiB0aWZmOlJlc29sdXRpb25Vbml0PSIyIiBleGlmOkNvbG9yU3BhY2U9IjEiIGV4aWY6UGl4ZWxYRGltZW5zaW9uPSIxOTkiIGV4aWY6UGl4ZWxZRGltZW5zaW9uPSIzOCI+IDxwaG90b3Nob3A6VGV4dExheWVycz4gPHJkZjpCYWc+IDxyZGY6bGkgcGhvdG9zaG9wOkxheWVyTmFtZT0iQmVyYXRpZGVhbGt1IiBwaG90b3Nob3A6TGF5ZXJUZXh0PSJCZXJhdGlkZWFsa3UiLz4gPC9yZGY6QmFnPiA8L3Bob3Rvc2hvcDpUZXh0TGF5ZXJzPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmM4MDE2N2JlLWRhNTgtYzE0Ny05YzcxLTI2OThmOTI2MjhlYyIgc3RFdnQ6d2hlbj0iMjAyNC0wNS0wM1QxNjozNTozMCswODowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjIgKFdpbmRvd3MpIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjb252ZXJ0ZWQiIHN0RXZ0OnBhcmFtZXRlcnM9ImZyb20gaW1hZ2UvcG5nIHRvIGFwcGxpY2F0aW9uL3ZuZC5hZG9iZS5waG90b3Nob3AiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjFmZjA4OGY0LTliOWUtM2I0NC1iOTQ1LWRmNjg4ZjQ5NDE3NiIgc3RFdnQ6d2hlbj0iMjAyNC0wNS0wM1QxNjo0OToxOCswODowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjIgKFdpbmRvd3MpIiBzdEV2dDpjaGFuZ2VkPSIvIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDoxNTVlZmNkMC02MDNiLWQ2NDgtODdiMS0zMzM2YTZjMzY0NTUiIHN0RXZ0OndoZW49IjIwMjQtMDUtMjFUMTM6NDA6MDcrMDg6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyMS4yIChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY29udmVydGVkIiBzdEV2dDpwYXJhbWV0ZXJzPSJmcm9tIGFwcGxpY2F0aW9uL3ZuZC5hZG9iZS5waG90b3Nob3AgdG8gaW1hZ2UvcG5nIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJkZXJpdmVkIiBzdEV2dDpwYXJhbWV0ZXJzPSJjb252ZXJ0ZWQgZnJvbSBhcHBsaWNhdGlvbi92bmQuYWRvYmUucGhvdG9zaG9wIHRvIGltYWdlL3BuZyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6OGMyYmE3ZTctODM1ZC00ODRjLWFjMzAtM2FhNjBhOGI5YWFhIiBzdEV2dDp3aGVuPSIyMDI0LTA1LTIxVDEzOjQwOjA3KzA4OjAwIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjEuMiAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4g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',
+  template = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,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',
+  food = [["ER004", "Apel segar", 58, 0.3], ["ER012", "Buah naga merah segar", 71, 1.7], ["ER013", "Buah naga putih segar", 56, 0.8], ["ER031", "Jambu biji", 49, 0.9], ["ER039", "Jeruk manis segar", 45, 0.9], ["ER054", "Mangga segar", 52, 0.7], ["ER067", "Melon segar", 37, 0.6], ["ER073", "Pepaya segar", 46, 0.5], ["ER074", "Pisang ambon segar", 108, 1], ["ER081", "Pisang kepok segar", 109, 0.8], ["ER105", "Semangka segar", 28, 0.5], ["AP001", "Nasi putih", 180, 3], ["AP005", "Nasi beras merah", 149, 2.8], ["AP010", "Jagung muda rebus", 142, 5], ["AP012", "Jagung kuning pipil rebus", 154, 3.8], ["BP011", "Ubi jalar kuning kukus", 100, 0.7], ["BR013", "Kentang segar", 62, 2.1], ["CP013", "Kacang tanah rebus", 220, 10.6], ["CP061", "Tahu mentah", 80, 10.9], ["CP062", "Tahu goreng", 115, 9.7], ["CP076", "Tempe kedelai murni goreng", 350, 24.5], ["CP077", "Tempe kedelai murni mentah", 201, 20.8], ["HP001", "Telur ayam dadar", 251, 16.3], ["HR002", "Telur ayam ras segar", 154, 12.4], ["JR006", "Susu sapi segar", 61, 3.2], ["DP031", "Gado-gado", 137, 6.1]],
+  menus = [[["Oat pisang dan susu", "Formula 1 Shake Mix dan pisang"], ["Pepaya", "Apel"], ["Nasi, ikan bakar dan sayur bening", "Nasi, telur balado dan tumis labu"], ["Jagung kukus", "Singkong kukus", "Shake"], ["Sup ayam, wortel dan kentang", "Nasi, pepes ikan dan lalapan", "Shake"]], [["Bubur ayam dan telur", "Formula 1 Shake Mix dan pepaya"], ["Pisang", "Buah naga"], ["Nasi, ayam panggang dan tumis buncis", "Gado-gado dengan tempe dan lontong"], ["Yoghurt tawar", "Yoghurt dan buah", "Shake"], ["Nasi, tahu tumis dan pakcoy", "Sup tahu, jamur dan nasi", "Shake"]], [["Roti gandum dan alpukat", "Formula 1 Shake Mix dan apel"], ["Jeruk", "Pir"], ["Nasi, pepes tahu dan sayur asem", "Nasi, ayam woku dan kangkung"], ["Edamame", "Jagung rebus", "Shake"], ["Ikan kuah asam, nasi dan bayam", "Nasi, telur kukus dan wortel", "Shake"]], [["Nasi uduk dan telur dadar", "Formula 1 Shake Mix dan pir"], ["Melon", "Mangga"], ["Kentang, ayam kukus dan brokoli", "Nasi, ikan kembung dan urap"], ["Ubi kukus", "Pisang kukus", "Shake"], ["Nasi, tempe dan sayur sop", "Kentang, ayam dan brokoli", "Shake"]], [["Ubi kukus dan telur rebus", "Formula 1 Shake Mix dan stroberi"], ["Semangka", "Jambu biji"], ["Nasi, ikan kuah kuning dan bayam", "Nasi, tempe panggang dan capcai"], ["Kacang rebus", "Edamame", "Shake"], ["Bihun kuah ayam dan sawi", "Nasi, ikan tim dan sayur asem", "Shake"]], [["Bubur kacang hijau", "Formula 1 Shake Mix dan mangga"], ["Apel", "Pepaya"], ["Nasi, telur balado dan tumis labu", "Nasi, ayam kecap dan sawi"], ["Singkong kukus", "Ubi panggang", "Shake"], ["Nasi, pepes ikan dan lalapan", "Sup jagung, tahu dan nasi", "Shake"]], [["Nasi kuning dan tempe", "Formula 1 Shake Mix dan melon"], ["Buah naga", "Jeruk"], ["Gado-gado dengan tempe dan lontong", "Kentang, ikan panggang dan wortel"], ["Yoghurt dan buah", "Kacang rebus", "Shake"], ["Sup tahu, jamur dan nasi", "Nasi, ayam bakar dan timun", "Shake"]], [["Omelet sayur dan roti", "Formula 1 Shake Mix dan pisang"], ["Pir", "Apel"], ["Nasi, ayam woku dan kangkung", "Nasi, tahu kukus dan tumis bayam"], ["Jagung rebus", "Jagung kukus", "Shake"], ["Nasi, telur kukus dan wortel", "Soto ayam, nasi dan kol", "Shake"]], [["Oat apel dan kayu manis", "Formula 1 Shake Mix dan pepaya"], ["Mangga", "Melon"], ["Nasi, ikan kembung dan urap", "Nasi, ikan bakar dan lalapan"], ["Pisang kukus", "Yoghurt tawar", "Shake"], ["Kentang, ayam dan brokoli", "Nasi, tempe dan sayur lodeh", "Shake"]], [["Roti isi telur dan tomat", "Formula 1 Shake Mix dan apel"], ["Jambu biji", "Pir"], ["Nasi, tempe panggang dan capcai", "Nasi, ayam suwir dan buncis"], ["Edamame", "Singkong kukus", "Shake"], ["Nasi, ikan tim dan sayur asem", "Sup ikan, kentang dan wortel", "Shake"]], [["Bubur Manado dan tahu", "Formula 1 Shake Mix dan pir"], ["Pepaya", "Pisang"], ["Nasi, ayam kecap dan sawi", "Nasi, telur dadar dan sayur bening"], ["Ubi panggang", "Ubi kukus", "Shake"], ["Sup jagung, tahu dan nasi", "Nasi, ayam panggang dan capcai", "Shake"]], [["Jagung rebus dan telur", "Formula 1 Shake Mix dan stroberi"], ["Jeruk", "Pepaya"], ["Kentang, ikan panggang dan wortel", "Nasi, ikan bakar dan sayur bening"], ["Kacang rebus", "Jagung kukus", "Shake"], ["Nasi, ayam bakar dan timun", "Sup ayam, wortel dan kentang", "Shake"]], [["Pisang panggang dan yoghurt", "Formula 1 Shake Mix dan mangga"], ["Apel", "Pisang"], ["Nasi, tahu kukus dan tumis bayam", "Nasi, ayam panggang dan tumis buncis"], ["Jagung kukus", "Yoghurt tawar", "Shake"], ["Soto ayam, nasi dan kol", "Nasi, tahu tumis dan pakcoy", "Shake"]], [["Nasi tim ayam dan wortel", "Formula 1 Shake Mix dan melon"], ["Melon", "Jeruk"], ["Nasi, ikan bakar dan lalapan", "Nasi, pepes tahu dan sayur asem"], ["Yoghurt tawar", "Edamame", "Shake"], ["Nasi, tempe dan sayur lodeh", "Ikan kuah asam, nasi dan bayam", "Shake"]], [["Kentang panggang dan telur", "Formula 1 Shake Mix dan pisang"], ["Pir", "Melon"], ["Nasi, ayam suwir dan buncis", "Kentang, ayam kukus dan brokoli"], ["Singkong kukus", "Ubi kukus", "Shake"], ["Sup ikan, kentang dan wortel", "Nasi, tempe dan sayur sop", "Shake"]], [["Lontong sayur dan tahu", "Formula 1 Shake Mix dan pepaya"], ["Pisang", "Semangka"], ["Nasi, telur dadar dan sayur bening", "Nasi, ikan kuah kuning dan bayam"], ["Ubi kukus", "Kacang rebus", "Shake"], ["Nasi, ayam panggang dan capcai", "Bihun kuah ayam dan sawi", "Shake"]]];
+const $ = id => document.getElementById(id),
+  esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const paths = ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', 'M2 20v-2q0-5 7-5t7 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7M18 14q4 1 4 6', 'M4 4h16v16H4zM8 9h8M8 14h5', 'M2 12h5l3-9 4 18 3-9h5', 'M5 3v6q0 3 3 3t3-3V3M8 3v18M19 21V3q-5 2-4 10h4', 'M2 5h20v14H2zM2 10h20M6 15h4', 'M9 8l6-3M9 15l6 4M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0', 'M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12z', 'M3 3v18h18M7 16v-5M12 16V5M17 16V9', 'M4 4h16v16H4zM10 8l6 4-6 4z', 'M5 5a9 9 0 1 1-2 10M5 1v5h6M12 7v5l3 2', 'M4 12l5 5L20 5', 'M3 4h18v13H9l-6 4z', 'M10 3H3v18h7M7 12h14l-5-5M21 12l-5 5'];
+const icon = i => '<svg viewBox="0 0 24 24"><path d="' + paths[i] + '"/></svg>',
+  btn = (t, f, c = '') => '<button type=button class="' + c + '" onclick="' + esc(f) + '">' + t + '</button>',
+  pill = (t, c = '') => '<span class="pill ' + c + '">' + esc(t) + '</span>',
+  track = n => '<div class=track><i style="width:' + n + '%"></i></div>';
+const titles = ['Fit Tracker', 'User & hak akses', 'Peserta', 'Aktivitas 10 hari', 'Nutrisi & Meal Plan', 'Pendaftaran', 'Referral', 'FollowUp WE', '', 'Materi & kuis', 'Backup & restore', 'Uji integrasi', 'FollowUp CRM', 'Log notifikasi', 'Program', 'Analytics'],
+  keys = ['', 'users', 'people', '', 'foods', 'orders', 'refs', 'we', '', 'media', '', '', 'crm', 'logs', '', 'follow'];
+const goals = ['Turun Berat Badan', 'Naik Berat Badan', 'Jaga Stamina'],
+  colors = ['#2268bf', '#138773', '#ef8539'],
+  times = ['Sarapan', 'Camilan pagi', 'Makan siang', 'Camilan sore', 'Makan malam'],
+  tasks = ['Materi', 'Meal Plan', 'Workout', 'Water', 'Istirahat', 'Tracking', 'Tanya', 'Selesai'],
+  rights = [0, 2, 3, 5, 6, 7, 12, 14, 15];
+const days = Array.from({
+    length: 10
+  }, (_, i) => String(i + 1)),
+  activity = d => tasks.filter((t, i) => i !== 5 || [1, 5, 10].includes(+d));
+let db = {
+    users: []
+  },
+  uid = '',
+  page = 0,
+  tab = '',
+  search = '',
+  filter = '',
+  timer;
+const me = () => db.users.find(u => u.id === uid && u.status === 'Aktif'),
+  admin = () => me()?.role === 'Admin',
+  can = i => i !== 8 && i >= 0 && i < titles.length && !!me() && (admin() || rights.includes(i) && me().rights.includes(i)),
+  visible = k => db[k].filter(r => admin() || r.owner === uid),
+  owner = id => db.users.find(u => u.id === id)?.name || id || 'Tanpa sponsor',
+  count = p => p.done.filter((a, i) => activity(i + 1).every(t => a.includes(t))).length,
+  fmt = n => Number(n).toLocaleString('id-ID', {
+    maximumFractionDigits: 2
+  });
+function toast(s) {
+  $('toast').textContent = s;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').textContent = '', 3000);
+}
+function drawer(v) {
+  document.body.classList.toggle('open', v);
+}
+function closeBox() {
+  if ($('hint61').parentNode === $('modal')) {
+    document.body.append($('hint61'));
+    $('hint61').hidden = true;
+  }
+  $('modal').close();
+  $('content').replaceChildren();
+}
+function box(title, html) {
+  $('caption').textContent = title;
+  $('content').innerHTML = html + '<p id=error role=alert></p>';
+  if (!$('modal').open) $('modal').showModal();
+  $('modal').scrollTop = 0;
+}
+function options(list, v) {
+  return list.map(x => {
+    let [a, b] = Array.isArray(x) ? x : [x, x];
+    return '<option value="' + esc(a) + '" ' + (a === v ? 'selected' : '') + '>' + esc(b) + '</option>';
+  }).join('');
+}
+let fitOnly = false;
+async function go(i, t = '', f = '') {
+  if (i !== -1 && !can(i)) return;
+  if (t && i !== 3 && !Object.hasOwn(tabs[i] || {}, t)) return;
+  if (fitOnly && i !== 0) {
+    if (busy64) return;
+    busy64 = true;
+    drawer(false);
+    toast('Memuat data menu…');
+    try {
+      await load64(false);
+      if (!can(i)) return;
+    } catch (err) {
+      toast(err.message || 'Gagal memuat menu. Silakan coba lagi.');
+      return;
+    } finally { busy64 = false; }
+    toast('');
+  }
+  selection61.clear();
+  page = i;
+  tab = t;
+  filter = f;
+  search = '';
+  drawer(false);
+  closeBox();
+  draw();
+  window.scrollTo(0, 0);
+}
+const compact62 = window.matchMedia('(max-width: 1060px), (pointer: coarse) and (max-height: 600px) and (orientation: landscape)');
+function navigation62() {
+  const mobile = compact62.matches,
+    shortcuts = [0, 14, 15, 1].filter(can);
+  const dock = $('dock62');
+  const enabled = mobile && shortcuts.length > 0;
+  dock.hidden = !enabled;
+  document.body.classList.toggle('dockOn', enabled);
+  dock.innerHTML = enabled ? shortcuts.map(i => '<button type="button" ' + (i === page ? 'aria-current="page" ' : '') + 'onclick="go(' + i + ')"><span>' + icon(i === 14 ? 2 : i === 15 ? 8 : i) + '</span><b>' + (i === 1 ? 'User &amp; <wbr>hak akses' : titles[i]) + '</b></button>').join('') : '';
+  const inMenu = i => can(i) && (!mobile || !shortcuts.includes(i));
+  const groups = [["DASHBOARD", 0, 14, 15], ["FIT CHALLENGE", 2, 3, 4, 9], ["RELASI", 5, 6, 7, 12], ["SISTEM", 1, 13, 10, 11]];
+  $('menu').hidden = !groups.some(([, ...a]) => a.some(inMenu));
+  $('nav').innerHTML = '<div id=brand><img src="' + logo + '" alt="Beratidealku"></div>' + groups.map(([heading, ...a]) => a.some(inMenu) ? '<small>' + heading + '</small>' + a.filter(inMenu).map(i => btn(icon(i === 14 ? 2 : i === 15 ? 8 : i === 13 ? 10 : i) + titles[i], 'go(' + i + ')', i === page ? 'sel' : '')).join('') : '').join('');
+}
+function resize62() {
+  drawer(false);
+  navigation62();
+}
+if (compact62.addEventListener) compact62.addEventListener('change', resize62);else compact62.addListener(resize62);
 
-// ********* Deklarasi Variabel Public **********
-let followUpWEFallbackBound = false;
-let currentPage = 'fittracker';
-let pesertaData = [];
-let programsData = [];
-let analytics = {};
-let charts = {};
-let dashboardAdminPayload = null;
-const DEFAULT_USER_ACCESS = {
-    aksesLogin: 'N',
-    aksesFitChallange: 'N',
-    aksesFitTracker: 'N',
-    aksesProgram: 'N',
-    aksesAnalisa: 'N',
-    aksesDataPeserta: 'N',
-    aksesFollowWe: 'N',
-    aksesFollowCrm: 'N',
-    aksesReferral: 'N',
-    aksesPendaftaran: 'N',
-    aksesSetup: 'N',
-    aksesLogNotif: 'N',
-    aksesCoach: 'N'
+// Memilih halaman berdasarkan izin sesi.
+// R67.16. Menyimpan draf dan menerbitkan merupakan dua tindakan terpisah.
+let live6716;
+function controls6716(){
+  if (!admin()) return;
+  const kind=tab==='quiz'?'quiz':'media';
+  const row=live6716?.[kind];
+  const label=kind==='quiz'?'kuis':'materi';
+  const note=!live6716?'Publikasi belum tersedia. Periksa versi Apps Script.':
+    row?'Terbit terakhir · '+row.count+' '+(kind==='quiz'?'soal':'berkas')+' · '+new Date(row.at).toLocaleString('id-ID'):
+    'Portal masih memakai '+label+' bawaan.';
+  const tools=live6716?btn('Terbitkan '+label,call('ask6716',kind,'publish'),'hot')+
+    (row?btn('Kembali ke bawaan',call('ask6716',kind,'reset')):''):'';
+  $('view').insertAdjacentHTML('afterbegin','<section class="spread"><div><b>'+esc(note)+'</b><small>Simpan mengubah draf. Terbitkan memperbarui portal peserta.</small></div><div class=row>'+tools+'</div></section>');
+}
+function ask6716(kind,mode){
+  const quiz=kind==='quiz', reset=mode==='reset';
+  if (!reset && (!revision64 || (quiz?db.quiz.length<10:!db.media.length))) {
+    return toast(!revision64?'Simpan draf terlebih dahulu.':quiz?'Tambahkan hingga minimal 10 soal.':'Tambahkan berkas materi.');
+  }
+  const what=quiz?'kuis':'materi';
+  const picker=quiz&&!reset?'<h3 id="picked6716">Pilih 10 soal</h3><div id="questions6716" style="max-height:38vh;overflow:auto">'+db.quiz.map((q,i)=>
+    '<label style="display:flex;align-items:start;gap:8px"><input type="checkbox" style="width:auto;flex:none" value="'+i+'" '+(db.quiz.length===10?'checked':'')+'>'+ (i+1)+'. '+esc(q.name)+'</label>').join('')+'</div>':'';
+  box(reset?'Kembali ke '+what+' bawaan?':'Terbitkan '+what+'?',
+    '<p>'+(reset?'Portal akan memakai '+what+' bawaan. Draf tetap tersimpan.':
+    quiz?'Seluruh peserta akan memakai 10 soal ini. Kuis yang sedang terbuka perlu dimuat ulang. Nilai lama tetap tersimpan.':
+    'Daftar materi peserta akan diganti dengan '+db.media.length+' berkas draf sesuai hari yang terbuka. Video bawaan dipakai jika tidak ada video baru.')+
+    '</p>'+picker+'<div class=row>'+btn('Batal','closeBox()')+
+    btn(reset?'Gunakan bawaan':'Terbitkan',call('commit6716',kind,mode),'hot')+'</div>');
+  if(picker){
+    const sync=()=>{
+      const n=$('questions6716').querySelectorAll('input:checked').length;
+      $('picked6716').textContent=n+' dari 10 soal dipilih';
+      $('content').querySelector('.hot').disabled=n!==10;
+    };
+    $('questions6716').onchange=sync;
+    sync();
+  }
+}
+async function commit6716(kind,mode){
+  if (busy64)return;
+  busy64=true;
+  const action=$('content').querySelector('.hot');
+  const text=action.textContent;
+  action.disabled=true;
+  action.innerHTML='<span class=spin64></span>';
+  try{
+    const indices=Array.from(document.querySelectorAll('#questions6716 input:checked'),el=>Number(el.value));
+    const out=await api64({kind,mode,indices,rev:revision64,version:live6716.version},'publish6716');
+    live6716=out.live;
+    closeBox();draw();toast('Publikasi diperbarui. Peserta dapat masuk ulang.');
+  }catch(e){
+    action.disabled=false;action.textContent=text;
+    if(action.isConnected)$('error').textContent=e.message;else toast(e.message);
+  }finally{busy64=false}
+}
+
+function draw() {
+  // R67.39 | 24 Desember 2026 | Judul mengikuti level akun aktif.
+  $('roleTitle').textContent = admin() ? 'DASHBOARD ADMIN' : 'DASHBOARD MEMBER';
+  $('account').innerHTML = options([[uid, me().role + ' · ' + me().name]], uid);
+  $('exit').innerHTML = icon(13);
+  navigation62();
+  if (!can(page)) {
+    $('app').innerHTML = '<section><h1>' + (uid ? 'Belum ada akses' : 'Masuk ke dashboard') + '</h1><p>Hubungi Admin untuk meminta akses.</p></section>';
+    return;
+  }
+  $('app').innerHTML = '<div class=spread><div><small>' + me().role + ' / ' + esc(me().name) + '</small><h1>' + titles[page] + '</h1></div>' + btn('Muat ulang', 'reload64()') + '</div><div id=view></div>';
+  if (page === 14) programs61();else if (page === 15) analytics61();else if ([5, 7, 12, 13].includes(page) && !tab) directory61();else if (page === 6 && !tab) referral61();else if (page === 0) overview();else if (page === 10) backup();else if (page === 11) tests();else if (page === 3) monitor();else list();
+  if (page === 9) controls6716();
+  if (page === 4) $('view').insertAdjacentHTML('afterbegin', '<p class=tip>Master internal. Perubahan belum diterbitkan ke portal peserta.</p>');
+}
+function overview() {
+  const all = visible('people'),
+    a = all.filter(p => !filter || p.goal === filter),
+    n = a.length,
+    finished = a.filter(p => count(p) === 10).length,
+    active = a.filter(p => p.last !== '' && +p.last <= 7).length,
+    avg = n ? Math.round(a.reduce((s, p) => s + count(p) * 10, 0) / n) : 0;
+  $('view').innerHTML = '<div class="hero spread"><div><small>PROGRAM 10 HARI</small><b>' + (admin() ? 'Dashboard semua peserta' : 'Peserta binaan Anda') + '</b><small>FIT Challenge · Data peserta</small></div><select aria-label="Target program" onchange="filter=this.value;overview()">' + options([['', 'Semua target'], ...goals], filter) + '</select></div><div class=stats>' + ['Total peserta', 'Aktif 7 hari terakhir', 'Rata-rata progres', 'Program selesai'].map((x, i) => '<article><div class=spread><small>' + x + '</small><span class=tile>' + icon([1, 3, 8, 11][i]) + '</span></div><strong>' + [n, active, avg + '%', finished][i] + '</strong></article>').join('') + '</div><div class=grid>' + goals.map((g, i) => {
+    const group = all.filter(p => p.goal === g),
+      num = group.length,
+      ok = group.filter(p => count(p) === 10).length;
+    return '<button class=card style="--t:' + colors[i] + ';--p:' + colors[i] + '15" onclick="detail(' + i + ')"><div class=row><span class=tile>' + icon([8, 3, 7][i]) + '</span><h3>' + g + '</h3></div><div class="spread gap"><span><b>' + num + '</b> peserta</span><span>' + ok + ' selesai</span></div>' + track(num ? 100 * ok / num : 0) + '<div class=spread><small>Tingkat penyelesaian</small><span style="color:var(--t)">Lihat detail ›</span></div></button>';
+  }).join('') + '</div><div class=charts><article><h2>Aktivitas modul</h2><small>Jumlah peserta yang menuntaskan tiap hari</small><div class=bars>' + days.map((d, i) => {
+    let num = a.filter(p => p.done[i].includes('Selesai')).length;
+    return btn(num + '<i style="height:' + num * 72 / (n || 1) + '%"></i>H' + d, 'detail(-1,' + i + ')');
+  }).join('') + '</div></article><article><h2>Distribusi program</h2>' + donut(a) + '</article></div>' + (can(2) ? '<section><div class=spread><h2>Progres peserta</h2><div class=row>' + btn('Download Excel', 'export62()', 'excel62') + btn('Semua peserta', 'go(2)') + '</div></div>' + table(['Nama', 'Target', 'Hari selesai', 'Aksi'], a.map(p => [esc(p.name), p.goal, count(p) + '/10', can(3) ? btn('Pantau', call('go', 3, p.id)) : ''])) + '</section>' : '');
+}
+const call = (name, ...args) => name + '(' + args.map(x => JSON.stringify(x)).join(',') + ')';
+function donut(a) {
+  let end = 0,
+    stops = [],
+    labels = goals.map((g, i) => {
+      let n = a.filter(p => p.goal === g).length,
+        start = end;
+      end += 100 * n / (a.length || 1);
+      stops.push(colors[i] + ' ' + start + '% ' + end + '%');
+      return '<div class=spread><span><b style="color:' + colors[i] + '">●</b> ' + g + '</span><b>' + n + '</b></div>';
+    });
+  return '<div class=ring style="background:' + (a.length ? 'conic-gradient(' + stops + ')' : '#eef3f7') + '"><b>' + a.length + '<small>peserta</small></b></div>' + labels.join('');
+}
+function detail(i, d) {
+  if (!can(2)) return toast('Akses detail peserta belum diberikan');
+  box(i < 0 ? 'Selesai hari ' + (d + 1) : goals[i], table(['Peserta', 'Hari selesai', 'Aksi'], visible('people').filter(p => i < 0 ? (!filter || p.goal === filter) && p.done[d].includes('Selesai') : p.goal === goals[i]).map(p => [esc(p.name), count(p) + '/10', can(3) ? btn('Pantau', call('go', 3, p.id)) : ''])));
+}
+function table(h, rows) {
+  return actionify('<div class=scroll><table><thead><tr>' + h.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' + rows.map(a => '<tr>' + a.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table>' + (rows.length ? '' : '<p class=tip>Belum ada data yang cocok.</p>') + '</div>');
+}
+const followFields = {
+    name: 'Nama',
+    owner: 'Sponsor',
+    note: 'Catatan',
+    status: 'Status'
+  },
+  schema = {
+    users: {
+      name: 'Nama',
+      role: 'Level',
+      status: 'Status'
+    },
+    people: {
+      name: 'Nama peserta',
+      last: 'Hari sejak aktivitas',
+      goal: 'Target',
+      owner: 'Sponsor',
+      status: 'Status'
+    },
+    orders: {
+      name: 'Pemesan',
+      owner: 'Sponsor',
+      goal: 'Target',
+      amount: 'Biaya (Rp)',
+      status: 'Pembayaran'
+    },
+    refs: {
+      name: 'Kode referral',
+      owner: 'Sponsor',
+      sponsorId: 'User ID sponsor',
+      status: 'Status'
+    },
+    we: {
+      name: 'Nama',
+      owner: 'Sponsor',
+      bmi: 'IMT',
+      score: 'Skor',
+      note: 'Evaluasi'
+    },
+    crm: followFields,
+    follow: followFields,
+    logs: {
+      name: 'Waktu',
+      note: 'Aktivitas',
+      by: 'Oleh'
+    },
+    units: {
+      name: 'Nama satuan',
+      ingredient: 'Bahan',
+      grams: 'Setara gram'
+    },
+    products: {
+      name: 'Produk',
+      grams: 'Gram per saji',
+      e: 'Energi per saji',
+      p: 'Protein per saji',
+      note: 'Sumber label'
+    },
+    recipes: {
+      name: 'Nama resep',
+      ingredient: 'Bahan 1',
+      grams: 'Gram 1',
+      second: 'Bahan 2',
+      weight: 'Gram 2',
+      servings: 'Porsi'
+    },
+    foods: {
+      name: 'Bahan per 100 g',
+      e: 'Energi (kkal)',
+      p: 'Protein (g)'
+    },
+    plans: {
+      day: 'Hari',
+      time: 'Waktu',
+      normal: 'Tanpa Herbalife',
+      combo: 'Kombinasi Herbalife',
+      alt: 'Alternatif'
+    },
+    media: {
+      name: 'Judul',
+      day: 'Hari',
+      type: 'Jenis',
+      note: 'Keterangan'
+    },
+    quiz: {
+      name: 'Pertanyaan',
+      a: 'Pilihan A',
+      b: 'Pilihan B',
+      c: 'Pilihan C',
+      d: 'Pilihan D',
+      answer: 'Jawaban'
+    },
+    meals: {
+      name: 'Peserta',
+      day: 'Hari',
+      time: 'Waktu',
+      note: 'Makanan dilaporkan',
+      food: 'Pemetaan bahan',
+      grams: 'Berat (g)'
+    }
+  };
+function choices(k, f, b = db) {
+  if (['ingredient', 'second'].includes(f)) return b.foods.map(x => [x.id, x.name]);
+  if (k === 'logs' && f === 'status') return [...notif61, 'Aktivitas'];
+  if (f === 'status') return {
+    users: ['Aktif', 'Nonaktif'],
+    people: ['Aktif', 'Jeda'],
+    orders: ['Menunggu', 'Lunas', 'Ditolak'],
+    refs: [...new Set(visible('refs').map(row => row.status).filter(Boolean))].sort()
+  }[k] || ['Terjadwal', 'Selesai'];
+  return {
+    goal: goals,
+    role: ['Member', 'Admin'],
+    answer: ['A', 'B', 'C', 'D'],
+    type: ['PDF', 'Video'],
+    time: times,
+    day: k === 'plans' ? [...days, '11', '12', '13', '14', '15', '16'] : days,
+    owner: b.users.filter(u => u.role === 'Member' || b.profiles?.some(r => r.id === u.id)).map(u => [u.id, u.name]),
+    food: [['', 'Belum diverifikasi'], ...b.foods.map(x => [x.id, x.name]), ...b.recipes.map(x => [x.id, 'Resep · ' + x.name]), ...b.products.map(x => [x.id, 'Produk · ' + x.name])]
+  }[f];
+}
+const tabs = {
+  6: {
+    refs: 'Daftar kode'
+  },
+  7: {
+    follow: 'Jadwal'
+  },
+  4: {
+    foods: 'Bahan',
+    units: 'Satuan',
+    recipes: 'Resep',
+    products: 'Produk Herbalife',
+    plans: 'Panduan',
+    meals: 'Catatan peserta'
+  },
+  9: {
+    media: 'Materi modul',
+    quiz: 'Bank soal'
+  }
 };
-const MENU_ACCESS_MAP = [
-    { page: 'fittracker', navId: 'nav-fittracker', accessKey: 'aksesFitTracker' },
-    { page: 'programs', navId: 'nav-programs', accessKey: 'aksesProgram' },
-    { page: 'analytics', navId: 'nav-analytics', accessKey: 'aksesAnalisa' },
-    { page: 'peserta', navId: 'nav-peserta', accessKey: 'aksesDataPeserta' },
-    { page: 'followupwe', navId: 'nav-followupwe', accessKey: 'aksesFollowWe' },
-    { page: 'followupcrm', navId: 'nav-followupcrm', accessKey: 'aksesFollowCrm' },
-    { page: 'referral', navId: 'nav-referral', accessKey: 'aksesReferral' },
-    { page: 'pendaftaran', navId: 'nav-pendaftaran', accessKey: 'aksesPendaftaran' },
-    { page: 'setupuser', navId: 'nav-setupuser', accessKey: 'aksesSetup' },
-    { page: 'lognotif', navId: 'nav-lognotif', accessKey: 'aksesLogNotif' }
-];
-
-function getActiveUserLevel() {
-    return String(localStorage.getItem('userLevel') || '').trim().toLowerCase();
+// Tabel dan editor memakai definisi kolom yang sama.
+function list() {
+  const k = tab || keys[page],
+    fields = Object.keys(schema[k]),
+    flt = fields.includes('day') ? 'day' : fields.includes('goal') ? 'goal' : fields.includes('status') ? 'status' : '';
+  $('view').innerHTML = ([6, 7].includes(page) ? '<div class=gap>' + btn('Kembali ke ' + titles[page], 'go(' + page + ')') + '</div>' : '') + (tabs[page] ? '<div class="tabs row gap">' + Object.entries(tabs[page]).map(([id, title]) => btn(title, call('go', page, id), k === id ? 'sel' : '')).join('') + '</div>' : '') + '<section><div class=spread><div class=row><input id=q type=search placeholder="Cari data…" aria-label="Cari" value="' + esc(search) + '" oninput="search=this.value;rows60()">' + (flt ? '<select aria-label="Filter" onchange="filter=this.value;rows60()">' + options([['', 'Semua ' + schema[k][flt]], ...choices(k, flt).map(v => [v, flt === 'day' ? 'Hari ' + v : v])], filter) + '</select>' : '') + '</div><div class=row>' + (k === 'quiz' ? btn('Template Excel', 'downloadQuizTemplate()') + btn('Impor Excel', 'pickExcel()') + btn('Coba kuis', 'playQuiz()') : '') + (admin() && ['users', 'people'].includes(k) ? btn('+ Tambah', call('newAccount64', k === 'users' ? 'member' : 'peserta'), 'hot') : '') + (admin() && master64.includes(k) ? btn('+ Tambah', 'edit()', 'hot') : '') + '</div></div><div id=rows></div></section>';
+  rows60();
 }
-
-function normalizePhoneForCompare(value) {
-    const digits = String(value || '').replace(/\D/g, '');
-    if (!digits) return '';
-    if (digits.startsWith('62')) return digits.slice(2);
-    if (digits.startsWith('0')) return digits.slice(1);
-    return digits;
+function nutrition(r) {
+  const foodBy = id => db.foods.find(x => x.id === id),
+    recipe = r.servings ? r : db.recipes.find(x => x.id === r.food),
+    product = db.products.find(x => x.id === r.food);
+  const g = +r.grams,
+    describe = (e, p) => fmt(e) + ' kkal · ' + fmt(p) + ' g protein';
+  if (recipe) {
+    const a = foodBy(recipe.ingredient),
+      b = foodBy(recipe.second),
+      scale = r.servings ? 1 / +recipe.servings : g / (+recipe.grams + +recipe.weight);
+    if (!a || !b || !scale) return 'Belum dihitung';
+    const sum = f => (a[f] * recipe.grams + b[f] * recipe.weight) * scale / 100;
+    return describe(sum('e'), sum('p'));
+  }
+  if (product && +product.grams > 0 && product.e && product.p && g > 0) return describe(product.e * g / product.grams, product.p * g / product.grams);
+  const f = foodBy(r.food);
+  return !f || !g ? 'Belum dihitung' : describe(f.e * g / 100, f.p * g / 100);
 }
-
-function buildAnalyticsFromParticipants(participants) {
-    const items = Array.isArray(participants) ? participants.slice() : [];
-    const total = items.length;
-    const pointsSum = items.reduce((sum, item) => sum + (parseFloat(item.pointsTotal) || 0), 0);
-
-    const moduleCompletions = Array.from({ length: 10 }, (_, index) => {
-        const moduleNumber = index + 1;
-        const completedCount = items.filter((item) => {
-            const completedModules = Math.max(
-                parseInt(item.completedModules || 0, 10) || 0,
-                parseInt(item.lastCompletedModule || 0, 10) || 0
-            );
-            return completedModules >= moduleNumber;
-        }).length;
-
-        return {
-            module: moduleNumber,
-            label: `Modul ${moduleNumber}`,
-            completedCount: completedCount,
-            completionRate: total ? Math.round((completedCount / total) * 100) : 0
-        };
+// Catatan PROGRAM hanya dibaca. Jangan gabungkan dengan data master atau backup.
+function participantMeals() {
+  if (!admin() || !can(3)) return '';
+  const rows = [];
+  const query = search.trim().toLowerCase();
+  for (const person of visible('people')) {
+    for (const [day, notes] of Object.entries(person.notes || {})) {
+      if (!days.includes(day) || (filter && day !== filter) || !Array.isArray(notes)) continue;
+      notes.slice(0, times.length).forEach((value, index) => {
+        const note = String(value || '').trim();
+        const fields = [person.name, day, times[index], note];
+        if (!note || !fields.join(' ').toLowerCase().includes(query)) return;
+        rows.push(fields.map(esc));
+      });
+    }
+  }
+  return '<h3>Catatan FIT Challenge · ' + rows.length + '</h3>' +
+    '<small>Diambil dari aktivitas peserta. Hanya untuk dibaca.</small>' +
+    '<div class="meal-records">' + table(['Peserta', 'Hari', 'Waktu', 'Makanan dilaporkan'], rows) +
+    '</div><h3>Pemetaan bahan manual</h3>';
+}
+function rows60() {
+  const k = tab || keys[page],
+    fields = Object.keys(schema[k]),
+    data = visible(k).filter(r => (!filter || [r.day, r.goal, r.status].includes(filter)) && fields.some(f => String(f === 'owner' ? owner(r[f]) : r[f]).toLowerCase().includes(search.toLowerCase())));
+  function cell(r, f) {
+    const v = r[f];
+    if (f === 'owner') return esc(owner(v));
+    if (['food', 'ingredient', 'second'].includes(f)) return esc([...db.foods, ...db.recipes, ...db.products].find(x => x.id === v)?.name || 'Belum dipetakan');
+    if (f === 'amount') return fmt(v);
+    if (['ingredient', 'second'].includes(f)) return b.foods.map(x => [x.id, x.name]);
+    if (k === 'logs' && f === 'status') return [...notif61, 'Aktivitas'];
+    if (f === 'status') return pill(v, ['Aktif', 'AKTIF', 'Selesai', 'Bergabung', 'Lunas'].includes(v) ? '' : 'wait');
+    return esc(v || ' ');
+  }
+  $('rows').innerHTML = (k === 'meals' ? participantMeals() : '') + '<p>' + data.length + ' data</p>' + (k === 'recipes' ? '<small>Contoh resep dua bahan. Estimasi per porsi memakai berat bahan sebelum dimasak.</small>' : k === 'products' ? '<small>Isi nilai per sajian sesuai label produk. Kosongkan jika belum terverifikasi.</small>' : k === 'plans' ? '<small>Hari 10 sampai 16 adalah tujuh contoh hari lanjutan. Pilih Edit untuk mengubah menu.</small>' : '') + table([...Object.values(schema[k]), ...(k === 'recipes' ? ['Per porsi'] : k === 'meals' ? ['Estimasi'] : []), 'Aksi'], data.map(r => [...fields.map(f => cell(r, f)), ...(['recipes', 'meals'].includes(k) ? [nutrition(r)] : []), (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '') + (k === 'people' ? btn('Dapatkan Diskon', call('discount63', r.id)) : '') + (k === 'people' && can(3) ? btn('Pantau', call('go', 3, r.id)) : '') + (k === 'media' ? btn('Lihat', call('preview', r.id)) : '') + (k === 'orders' && admin() && r.status !== 'Lunas' ? btn('Verifikasi', call('edit', r.id)) : '') + (admin() && (master64.includes(k) || k === 'users' && r.id !== uid) ? btn('Edit', call('edit', r.id)) : k !== 'logs' ? btn('Detail', call('readRow', r.id)) : '')]));
+}
+function followWE(id) {
+  const r = db.we.find(x => x.id === id);
+  if (!r || !admin()) return;
+  if (!db.follow.some(x => x.owner === r.owner && x.name === r.name && x.status === 'Terjadwal')) {
+    db.follow.unshift({
+      id: crypto.randomUUID(),
+      name: r.name,
+      owner: r.owner,
+      status: 'Terjadwal',
+      note: 'Tinjau hasil WETools · ' + r.note
     });
-
-    const completionOverview = {
-        started: items.filter((item) => (item.completedModules || 0) >= 1).length,
-        reachedHalfway: items.filter((item) => (item.completedModules || 0) >= 5).length,
-        finished: items.filter((item) => (item.completedModules || 0) >= 10).length,
-        active: items.filter((item) => item.isActive).length
+    return save('Tindak lanjut dijadwalkan', 'follow');
+  }
+  go(7, 'follow');
+}
+function readRow(id) {
+  const k = tab || keys[page],
+    r = visible(k).find(x => x.id === id);
+  if (r) box('Rincian', Object.entries(schema[k]).map(([f, t]) => '<small>' + t + '</small><p>' + esc(f === 'owner' ? owner(r[f]) : r[f]) + '</p>').join(''));
+}
+function edit(id) {
+  const k = tab || keys[page],
+    r = id ? visible(k).find(x => x.id === id) : {
+      id: crypto.randomUUID()
     };
-
-    const topPerformers = items
-        .slice()
-        .sort((a, b) => (b.performanceScore || b.progress || 0) - (a.performanceScore || a.progress || 0))
-        .slice(0, 5);
-
-    const programMap = {};
-    items.forEach((item) => {
-        const program = String(item.program || '').trim() || 'Belum Ditentukan';
-        programMap[program] = (programMap[program] || 0) + 1;
-    });
-
-    const programDistribution = Object.keys(programMap).map((programName) => ({
-        name: programName,
-        participants: programMap[programName]
-    }));
-
+  if (!r || !admin() && !(['crm', 'follow'].includes(k) && id)) return;
+  const form = Object.entries(schema[k]).map(([f, label]) => {
+    const items = choices(k, f),
+      v = r[f] ?? '',
+      numeric = ['last', 'bmi', 'score', 'e', 'p', 'grams', 'weight', 'servings', 'amount'].includes(f),
+      optional = ['orders', 'crm', 'we'].includes(k) && !['name', 'owner', 'goal', 'amount', 'status'].includes(f) || k === 'products' && ['e', 'p'].includes(f) || ['alt', 'food', 'grams', 'note'].includes(f),
+      attrs = ' id="f_' + f + '" ' + (optional ? '' : 'required ') + (k === 'users' && ['role', 'name'].includes(f) || (!admin() || r.refAlias) && f === 'owner' || id && k === 'plans' && ['day', 'time'].includes(f) || r.person && k === 'orders' && f !== 'status' ? 'disabled ' : '');
+    return '<label>' + label + (items ? '<select ' + attrs + '>' + options(items, v) + '</select>' : f === 'note' ? '<textarea ' + attrs + '>' + esc(v) + '</textarea>' : '<input ' + attrs + ' maxlength=350 ' + (numeric ? 'type=number min=0 step=any' : '') + ' value="' + esc(v) + '">') + '</label>';
+  }).join('');
+  box((id ? 'Edit' : 'Tambah') + ' · ' + (tabs[page]?.[k] || titles[page]), '<form id=editor>' + form + (k === 'users' ? '<div id=permissions><b>Akses Member</b><div class=pair>' + rights.map(i => '<label><input type=checkbox id="r' + i + '" ' + ((r.rights || [0, 2, 3]).includes(i) ? 'checked' : '') + '>' + titles[i] + '</label>').join('') + '</div></div>' : '') + (k === 'media' ? '<label>Unggah PDF atau video MP4 (maks. 20 MB)<input id=upload type=file accept=".pdf,.mp4"></label><small>' + esc(r.filename || 'Berkas disimpan di Drive privat') + '</small>' : '') + (k === 'orders' ? '<div class=tip>Memilih Lunas pada pesanan baru akan menambahkan satu peserta. </div>' : '') + '<div class=actions>' + (id && admin() && k !== 'users' && uid !== id ? btn('Hapus', call('removeRow', id), 'danger') : '') + btn('Batal', 'closeBox()') + '<button class=hot>Simpan</button></div></form>');
+  if (k === 'meals') {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Konversi porsi');
+    $('f_grams').after(select);
+    const change = () => {
+      const choices = db.units.filter(u => u.ingredient === $('f_food').value);
+      select.hidden = !choices.length;
+      select.innerHTML = options([['', 'Isikan berat dari satuan'], ...choices.map(u => [u.grams, u.name + ' (' + u.grams + ' g)'])], '');
+    };
+    $('f_food').onchange = change;
+    select.onchange = () => {
+      if (select.value) $('f_grams').value = select.value;
+    };
+    change();
+  }
+  if (k === 'users') {
+    $('r2').onchange = () => $('r3').checked = $('r2').checked;
+    $('r3').onchange = () => $('r2').checked = $('r3').checked;
+    const change = () => $('permissions').hidden = $('f_role').value === 'Admin';
+    $('f_role').onchange = change;
+    change();
+  }
+  $('editor').onsubmit = async ev => {
+    ev.preventDefault();
+    const x = {
+      ...r
+    };
+    for (const f of Object.keys(schema[k])) x[f] = $('f_' + f).value.trim();
+    try {
+      if (x.name !== undefined && !x.name) throw Error('Nama atau judul wajib diisi.');
+      if (['refs', 'foods', 'quiz'].includes(k) && db[k].some(a => a.id !== id && a.name.toLowerCase() === x.name.toLowerCase())) throw Error('Data yang sama sudah tersedia.');
+      if (k === 'recipes' && !(+x.grams > 0 && +x.weight > 0 && +x.servings > 0)) throw Error('Masukkan berat dan porsi lebih dari nol.');
+      if (k === 'units' && !(+x.grams > 0)) throw Error('Masukkan berat satuan.');
+      if (k === 'users') {
+        x.rights = rights.filter(i => $('r' + i).checked);
+        if (r.role === 'Member' && x.role === 'Admin' && Object.values(db).some(a => Array.isArray(a) && a.some(z => z.owner === x.id))) throw Error('Alihkan binaan sebelum mengganti level sponsor.');
+      }
+      if (k === 'media') {
+        const file = $('upload').files[0];
+        if (file) {
+          if (file.size > 20971520 || file.type !== (x.type === 'PDF' ? 'application/pdf' : 'video/mp4')) throw Error('Periksa jenis dan ukuran file.');
+          x.filename = file.name;
+          x.file = await new Promise((yes, no) => {
+            const fr = new FileReader();
+            fr.onload = () => yes(fr.result);
+            fr.onerror = () => no(Error('File gagal dibaca'));
+            fr.readAsDataURL(file);
+          });
+        } else if (x.type !== r.type) {
+          delete x.asset;
+          x.filename = '';
+        }
+      }
+      if (id) Object.assign(r, x);else db[k].unshift(x);
+      await save(titles[page] + ' disimpan', k, k === 'users' ? x : db[k]);
+    } catch (e) {
+      $('error').textContent = e.message;
+    }
+  };
+}
+function removeRow(id) {
+  if (!admin() || id === uid) return;
+  const k = tab || keys[page];
+  if (Object.values(db).some(a => Array.isArray(a) && a.some(x => [x.owner, x.person, x.food, x.ingredient, x.second].includes(id)))) return $('error').textContent = 'Data masih digunakan. Periksa hubungan data terlebih dahulu.';
+  box('Hapus data?', '<p>Data akan dihapus dari master dashboard.</p><div class=actions>' + btn('Batal', 'closeBox()') + '<button id=deleteNow class=danger>Hapus</button></div>');
+  $('deleteNow').onclick = () => {
+    db[k] = db[k].filter(x => x.id !== id);
+    save('Data dihapus');
+  };
+}
+function monitor() {
+  const a = visible('people'),
+    p = a.find(z => z.id === tab) || a[0];
+  if (!p) {
+    $('view').innerHTML = '<p>Belum ada peserta.</p>';
+    return;
+  }
+  const points = p.done.flat().reduce((n, t) => n + ({
+    Workout: 15,
+    'Meal Plan': 15,
+    Water: 5,
+    Istirahat: 15
+  }[t] || 0), 0);
+  $('view').innerHTML = '<section><div class=spread><select aria-label="Peserta" onchange="go(3,this.value)">' + options(a.map(x => [x.id, x.name]), p.id) + '</select><b>' + points + ' / 500 poin</b></div><p>' + p.goal + ' · ' + count(p) + ' dari 10 hari selesai</p>' + track(count(p) * 10) + table(['Modul', 'Progres', 'Materi', 'Tracking', 'Meal Plan', 'Workout', 'Water', 'Istirahat', 'Tanya', 'Selesai', 'Aksi'], days.map((d, i) => ['Hari ' + d, p.done[i].length + '/' + activity(d).length, ...[0, 5, 1, 2, 3, 4, 6, 7].map(j => !activity(d).includes(tasks[j]) ? '' : p.done[i].includes(tasks[j]) ? pill('Ya') : pill('Belum', 'wait')), btn('Detail', call('daily', p.id, i))])) + '</section>';
+}
+function daily(id, i) {
+  const p = visible('people').find(x => x.id === id),
+    a = activity(i + 1);
+  box('Hari ' + (i + 1) + ' · ' + p.name, a.map(t => '<label><input type=checkbox disabled ' + (p.done[i].includes(t) ? 'checked' : '') + '>' + t + '</label>').join('') + (p.notes?.[i + 1] || []).map((v, j) => '<p><b>' + times[j] + '</b><br>' + esc(v) + '</p>').join(''));
+}
+// Gunakan jalur unduhan yang sama dengan ekspor Fit Tracker.
+function downloadQuizTemplate() {
+  const bytes = Uint8Array.from(atob(template.split(',')[1]), c => c.charCodeAt(0));
+  download('Template-Kuis.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function download(name, data, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {
+    type
+  }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function insights62(a) {
+  const n = a.length,
+    active = p => p.last !== '' && +p.last <= 7;
+  const modules = days.map((d, i) => a.filter(p => p.done[i].includes('Selesai')).length);
+  const gaps = modules.map((v, i) => i ? modules[i - 1] - v : 0),
+    gap = Math.max(...gaps),
+    i = gaps.indexOf(gap);
+  const groups = goals.map(g => {
+    const rows = a.filter(p => p.goal === g);
     return {
-        moduleCompletions: moduleCompletions,
-        monthlyTrend: [],
-        completionOverview: completionOverview,
-        avgPoints: total ? Math.round(pointsSum / total) : 0,
-        topPerformers: topPerformers,
-        programDistribution: programDistribution
+      name: g,
+      n: rows.length,
+      avg: rows.reduce((s, p) => s + count(p) * 10, 0) / (rows.length || 1),
+      active: rows.filter(active).length
     };
+  }).filter(g => g.n).sort((a, b) => b.avg - a.avg || b.active - a.active);
+  const best = groups[0],
+    empty = 'Belum ada data',
+    waiting = a.filter(p => !active(p));
+  function card(title, value, desc, extra = '') {
+    return '<div class=metric62><small>' + title + '</small><strong>' + (n ? value : empty) + '</strong><small>' + (n ? desc : 'Coba pilih target lain.') + '</small>' + (n ? extra : '') + '</div>';
+  }
+  function moduleCard(title, amount) {
+    const matches = days.filter((_, j) => modules[j] === amount);
+    return card(title, matches.length === 10 ? 'Semua modul' : 'Modul ' + matches.join(', '), amount + ' peserta (' + pct(amount, n) + '%) menuntaskan ' + (matches.length > 1 ? 'masing-masing modul.' : 'modul ini.'));
+  }
+  return '<div class="charts insights62"><article><h2>Insight &amp; Rekomendasi</h2><div class=pair>' + card('Retensi Tengah Program', modules[4] + ' peserta', pct(modules[4], n) + '% peserta telah menyelesaikan Modul 5.') + card('Peserta Perlu Follow Up', waiting.length + ' peserta', 'Tidak aktif dalam 7 hari terakhir.', waiting.length && can(2) ? btn('Lihat peserta', 'followList62()') : '') + card('Program dengan Performa Terbaik', best?.name || empty, best ? 'Rata-rata progres ' + fmt(best.avg) + '% dengan ' + best.active + ' peserta aktif.' + (groups.length === 1 ? ' Hanya satu target berisi data.' : '') : '') + card('Titik Drop-Off Terbesar', gap ? 'Modul ' + days.filter((_, j) => gaps[j] === gap).join(', ') : 'Tidak ada penurunan', gap ? 'Turun ' + gap + ' peserta dibandingkan modul sebelumnya. Cek materi dan tindak lanjut.' : 'Jumlah penyelesaian tidak turun antarmodul.') + '</div></article><article><h2>Sorotan Modul</h2><div class=high62>' + moduleCard('Modul Paling Banyak Diselesaikan', Math.max(...modules)) + moduleCard('Modul Paling Berat', Math.min(...modules)) + '</div></article></div>';
+}
+function followList62() {
+  if (!can(2) || !can(15)) return;
+  box('Peserta Perlu Follow Up', table(['Nama', 'Aktivitas terakhir', 'Aksi'], visible('people').filter(p => (!filter || p.goal === filter) && (p.last === '' || +p.last > 7)).map(p => [esc(p.name), p.last === '' ? 'Belum tercatat' : esc(p.last) + ' hari lalu', can(3) ? btn('Pantau', call('go', 3, p.id)) : ''])));
+}
+// Susun arsip XLSX lokal tanpa layanan eksternal.
+function zip62(files) {
+  const chunks = [],
+    central = [],
+    encoder = new TextEncoder();
+  const pack = (...a) => new Uint8Array(a.flatMap(([size, v]) => Array.from({
+    length: size
+  }, (_, i) => v >>> 8 * i & 255)));
+  let offset = 0,
+    length = 0;
+  for (const [path, xml] of Object.entries(files)) {
+    const name = encoder.encode(path),
+      data = encoder.encode(xml);
+    let crc = -1;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let j = 0; j < 8; j++) crc = crc >>> 1 ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    const common = pack([2, 20], [2, 0], [2, 0], [2, 0], [2, 33], [4, ~crc], [4, data.length], [4, data.length], [2, name.length], [2, 0]);
+    chunks.push(pack([4, 0x04034b50]), common, name, data);
+    central.push(pack([4, 0x02014b50], [2, 20]), common, pack([2, 0], [2, 0], [2, 0], [4, 0], [4, offset]), name);
+    offset += 30 + name.length + data.length;
+    length += 46 + name.length;
+  }
+  const n = Object.keys(files).length;
+  return new Blob([...chunks, ...central, pack([4, 0x06054b50], [4, 0], [2, n], [2, n], [4, length], [4, offset], [2, 0])]);
+}
+function export62() {
+  if (page !== 0 || !can(0) || !can(2)) return;
+  const participants = visible('people').filter(p => !filter || p.goal === filter);
+  if (!participants.length) return toast('Tidak ada peserta untuk diunduh.');
+  const files = {
+      "docProps/app.xml": "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>Microsoft Excel Compatible / Openpyxl 3.1.5</Application><AppVersion>3.1</AppVersion></Properties>",
+      "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-12-22T03:49:07Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-12-22T03:49:07Z</dcterms:modified></cp:coreProperties>",
+      "xl/theme/theme1.xml": "<?xml version=\"1.0\"?>\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\">\n  <a:themeElements>\n    <a:clrScheme name=\"Office\">\n      <a:dk1>\n        <a:sysClr val=\"windowText\" lastClr=\"000000\"/>\n      </a:dk1>\n      <a:lt1>\n        <a:sysClr val=\"window\" lastClr=\"FFFFFF\"/>\n      </a:lt1>\n      <a:dk2>\n        <a:srgbClr val=\"1F497D\"/>\n      </a:dk2>\n      <a:lt2>\n        <a:srgbClr val=\"EEECE1\"/>\n      </a:lt2>\n      <a:accent1>\n        <a:srgbClr val=\"4F81BD\"/>\n      </a:accent1>\n      <a:accent2>\n        <a:srgbClr val=\"C0504D\"/>\n      </a:accent2>\n      <a:accent3>\n        <a:srgbClr val=\"9BBB59\"/>\n      </a:accent3>\n      <a:accent4>\n        <a:srgbClr val=\"8064A2\"/>\n      </a:accent4>\n      <a:accent5>\n        <a:srgbClr val=\"4BACC6\"/>\n      </a:accent5>\n      <a:accent6>\n        <a:srgbClr val=\"F79646\"/>\n      </a:accent6>\n      <a:hlink>\n        <a:srgbClr val=\"0000FF\"/>\n      </a:hlink>\n      <a:folHlink>\n        <a:srgbClr val=\"800080\"/>\n      </a:folHlink>\n    </a:clrScheme>\n    <a:fontScheme name=\"Office\">\n      <a:majorFont>\n        <a:latin typeface=\"Cambria\"/>\n        <a:ea typeface=\"\"/>\n        <a:cs typeface=\"\"/>\n        <a:font script=\"Jpan\" typeface=\"&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;\"/>\n        <a:font script=\"Hang\" typeface=\"&#xB9D1;&#xC740; &#xACE0;&#xB515;\"/>\n        <a:font script=\"Hans\" typeface=\"&#x5B8B;&#x4F53;\"/>\n        <a:font script=\"Hant\" typeface=\"&#x65B0;&#x7D30;&#x660E;&#x9AD4;\"/>\n        <a:font script=\"Arab\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Hebr\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Thai\" typeface=\"Tahoma\"/>\n        <a:font script=\"Ethi\" typeface=\"Nyala\"/>\n        <a:font script=\"Beng\" typeface=\"Vrinda\"/>\n        <a:font script=\"Gujr\" typeface=\"Shruti\"/>\n        <a:font script=\"Khmr\" typeface=\"MoolBoran\"/>\n        <a:font script=\"Knda\" typeface=\"Tunga\"/>\n        <a:font script=\"Guru\" typeface=\"Raavi\"/>\n        <a:font script=\"Cans\" typeface=\"Euphemia\"/>\n        <a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        <a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        <a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        <a:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        <a:font script=\"Deva\" typeface=\"Mangal\"/>\n        <a:font script=\"Telu\" typeface=\"Gautami\"/>\n        <a:font script=\"Taml\" typeface=\"Latha\"/>\n        <a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        <a:font script=\"Orya\" typeface=\"Kalinga\"/>\n        <a:font script=\"Mlym\" typeface=\"Kartika\"/>\n        <a:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        <a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        <a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        <a:font script=\"Viet\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n      </a:majorFont>\n      <a:minorFont>\n        <a:latin typeface=\"Calibri\"/>\n        <a:ea typeface=\"\"/>\n        <a:cs typeface=\"\"/>\n        <a:font script=\"Jpan\" typeface=\"&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;\"/>\n        <a:font script=\"Hang\" typeface=\"&#xB9D1;&#xC740; &#xACE0;&#xB515;\"/>\n        <a:font script=\"Hans\" typeface=\"&#x5B8B;&#x4F53;\"/>\n        <a:font script=\"Hant\" typeface=\"&#x65B0;&#x7D30;&#x660E;&#x9AD4;\"/>\n        <a:font script=\"Arab\" typeface=\"Arial\"/>\n        <a:font script=\"Hebr\" typeface=\"Arial\"/>\n        <a:font script=\"Thai\" typeface=\"Tahoma\"/>\n        <a:font script=\"Ethi\" typeface=\"Nyala\"/>\n        <a:font script=\"Beng\" typeface=\"Vrinda\"/>\n        <a:font script=\"Gujr\" typeface=\"Shruti\"/>\n        <a:font script=\"Khmr\" typeface=\"DaunPenh\"/>\n        <a:font script=\"Knda\" typeface=\"Tunga\"/>\n        <a:font script=\"Guru\" typeface=\"Raavi\"/>\n        <a:font script=\"Cans\" typeface=\"Euphemia\"/>\n        <a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        <a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        <a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        <a:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        <a:font script=\"Deva\" typeface=\"Mangal\"/>\n        <a:font script=\"Telu\" typeface=\"Gautami\"/>\n        <a:font script=\"Taml\" typeface=\"Latha\"/>\n        <a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        <a:font script=\"Orya\" typeface=\"Kalinga\"/>\n        <a:font script=\"Mlym\" typeface=\"Kartika\"/>\n        <a:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        <a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        <a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        <a:font script=\"Viet\" typeface=\"Arial\"/>\n        <a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n      </a:minorFont>\n    </a:fontScheme>\n    <a:fmtScheme name=\"Office\">\n      <a:fillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val=\"phClr\"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"50000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"35000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"37000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"15000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang=\"16200000\" scaled=\"1\"/>\n        </a:gradFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"51000\"/>\n                <a:satMod val=\"130000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"80000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"93000\"/>\n                <a:satMod val=\"130000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"94000\"/>\n                <a:satMod val=\"135000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang=\"16200000\" scaled=\"0\"/>\n        </a:gradFill>\n      </a:fillStyleLst>\n      <a:lnStyleLst>\n        <a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\">\n              <a:shade val=\"95000\"/>\n              <a:satMod val=\"105000\"/>\n            </a:schemeClr>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n        <a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\"/>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n        <a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\"/>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n      </a:lnStyleLst>\n      <a:effectStyleLst>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"38000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"35000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"35000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n          <a:scene3d>\n            <a:camera prst=\"orthographicFront\">\n              <a:rot lat=\"0\" lon=\"0\" rev=\"0\"/>\n            </a:camera>\n            <a:lightRig rig=\"threePt\" dir=\"t\">\n              <a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/>\n            </a:lightRig>\n          </a:scene3d>\n          <a:sp3d>\n            <a:bevelT w=\"63500\" h=\"25400\"/>\n          </a:sp3d>\n        </a:effectStyle>\n      </a:effectStyleLst>\n      <a:bgFillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val=\"phClr\"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"40000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"40000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"45000\"/>\n                <a:shade val=\"99000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"20000\"/>\n                <a:satMod val=\"255000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path=\"circle\">\n            <a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/>\n          </a:path>\n        </a:gradFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"80000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"30000\"/>\n                <a:satMod val=\"200000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path=\"circle\">\n            <a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/>\n          </a:path>\n        </a:gradFill>\n      </a:bgFillStyleLst>\n    </a:fmtScheme>\n  </a:themeElements>\n  <a:objectDefaults/>\n  <a:extraClrSchemeLst/>\n</a:theme>\n",
+      "xl/worksheets/sheet1.xml": "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetPr><outlinePr summaryBelow=\"1\" summaryRight=\"1\"/><pageSetUpPr/></sheetPr><dimension ref=\"A1:IEND62\"/><sheetViews><sheetView workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"1\" topLeftCell=\"B2\" activePane=\"bottomRight\" state=\"frozen\"/><selection pane=\"topRight\"/><selection pane=\"bottomLeft\"/><selection pane=\"bottomRight\" activeCell=\"A1\" sqref=\"A1\"/></sheetView></sheetViews><sheetFormatPr baseColWidth=\"8\" defaultRowHeight=\"15\"/><cols><col width=\"8\" customWidth=\"1\" min=\"1\" max=\"1\"/><col width=\"30\" customWidth=\"1\" min=\"2\" max=\"2\"/><col width=\"28\" customWidth=\"1\" min=\"3\" max=\"3\"/><col width=\"22\" customWidth=\"1\" min=\"4\" max=\"4\"/><col width=\"18\" customWidth=\"1\" min=\"5\" max=\"5\"/><col width=\"15\" customWidth=\"1\" min=\"6\" max=\"6\"/><col width=\"12\" customWidth=\"1\" min=\"7\" max=\"7\"/><col width=\"24\" customWidth=\"1\" min=\"8\" max=\"8\"/><col width=\"20\" customWidth=\"1\" min=\"9\" max=\"9\"/></cols><sheetData><row r=\"1\" ht=\"29\" customHeight=\"1\"><c r=\"A1\" s=\"1\" t=\"inlineStr\"><is><t>No</t></is></c><c r=\"B1\" s=\"1\" t=\"inlineStr\"><is><t>Nama peserta</t></is></c><c r=\"C1\" s=\"1\" t=\"inlineStr\"><is><t>Target program</t></is></c><c r=\"D1\" s=\"1\" t=\"inlineStr\"><is><t>Sponsor</t></is></c><c r=\"E1\" s=\"1\" t=\"inlineStr\"><is><t>Hari selesai</t></is></c><c r=\"F1\" s=\"1\" t=\"inlineStr\"><is><t>Progres</t></is></c><c r=\"G1\" s=\"1\" t=\"inlineStr\"><is><t>Poin</t></is></c><c r=\"H1\" s=\"1\" t=\"inlineStr\"><is><t>Hari sejak aktivitas</t></is></c><c r=\"I1\" s=\"1\" t=\"inlineStr\"><is><t>Status aktivitas</t></is></c></row>ROW62</sheetData><autoFilter ref=\"A1:IEND62\"/><pageMargins left=\"0.75\" right=\"0.75\" top=\"1\" bottom=\"1\" header=\"0.5\" footer=\"0.5\"/></worksheet>",
+      "xl/styles.xml": "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"0\"/><fonts count=\"2\"><font><name val=\"Calibri\"/><family val=\"2\"/><color theme=\"1\"/><sz val=\"11\"/><scheme val=\"minor\"/></font><font><b val=\"1\"/><color rgb=\"00FFFFFF\"/></font></fonts><fills count=\"3\"><fill><patternFill/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"0014365B\"/></patternFill></fill></fills><borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs><cellXfs count=\"4\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"9\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"><alignment vertical=\"center\"/></xf></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" hidden=\"0\"/></cellStyles><tableStyles count=\"0\" defaultTableStyle=\"TableStyleMedium9\" defaultPivotStyle=\"PivotStyleLight16\"/><colors><indexedColors><rgbColor rgb=\"00000000\"/><rgbColor rgb=\"00FFFFFF\"/><rgbColor rgb=\"00FF0000\"/><rgbColor rgb=\"0000FF00\"/><rgbColor rgb=\"000000FF\"/><rgbColor rgb=\"00FFFF00\"/><rgbColor rgb=\"00FF00FF\"/><rgbColor rgb=\"0000FFFF\"/><rgbColor rgb=\"00000000\"/><rgbColor rgb=\"00FFFFFF\"/><rgbColor rgb=\"00FF0000\"/><rgbColor rgb=\"0000FF00\"/><rgbColor rgb=\"000000FF\"/><rgbColor rgb=\"00FFFF00\"/><rgbColor rgb=\"00FF00FF\"/><rgbColor rgb=\"0000FFFF\"/><rgbColor rgb=\"00800000\"/><rgbColor rgb=\"00008000\"/><rgbColor rgb=\"00000080\"/><rgbColor rgb=\"00808000\"/><rgbColor rgb=\"00800080\"/><rgbColor rgb=\"00008080\"/><rgbColor rgb=\"00C0C0C0\"/><rgbColor rgb=\"00808080\"/><rgbColor rgb=\"009999FF\"/><rgbColor rgb=\"00993366\"/><rgbColor rgb=\"00FFFFCC\"/><rgbColor rgb=\"00CCFFFF\"/><rgbColor rgb=\"00660066\"/><rgbColor rgb=\"00FF8080\"/><rgbColor rgb=\"000066CC\"/><rgbColor rgb=\"00CCCCFF\"/><rgbColor rgb=\"00000080\"/><rgbColor rgb=\"00FF00FF\"/><rgbColor rgb=\"00FFFF00\"/><rgbColor rgb=\"0000FFFF\"/><rgbColor rgb=\"00800080\"/><rgbColor rgb=\"00800000\"/><rgbColor rgb=\"00008080\"/><rgbColor rgb=\"000000FF\"/><rgbColor rgb=\"0000CCFF\"/><rgbColor rgb=\"00CCFFFF\"/><rgbColor rgb=\"00CCFFCC\"/><rgbColor rgb=\"00FFFF99\"/><rgbColor rgb=\"0099CCFF\"/><rgbColor rgb=\"00FF99CC\"/><rgbColor rgb=\"00CC99FF\"/><rgbColor rgb=\"00FFCC99\"/><rgbColor rgb=\"003366FF\"/><rgbColor rgb=\"0033CCCC\"/><rgbColor rgb=\"0099CC00\"/><rgbColor rgb=\"00FFCC00\"/><rgbColor rgb=\"00FF9900\"/><rgbColor rgb=\"00FF6600\"/><rgbColor rgb=\"00666699\"/><rgbColor rgb=\"00969696\"/><rgbColor rgb=\"00003366\"/><rgbColor rgb=\"00339966\"/><rgbColor rgb=\"00003300\"/><rgbColor rgb=\"00333300\"/><rgbColor rgb=\"00993300\"/><rgbColor rgb=\"00993366\"/><rgbColor rgb=\"00333399\"/><rgbColor rgb=\"00333333\"/></indexedColors></colors></styleSheet>",
+      "_rels/.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\" Id=\"rId1\"/><Relationship Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\" Id=\"rId2\"/><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\" Id=\"rId3\"/></Relationships>",
+      "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Progres Peserta\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames><definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"0\" hidden=\"1\">'Progres Peserta'!$A$1:$I$2</definedName></definedNames><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>",
+      "xl/_rels/workbook.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"/xl/worksheets/sheet1.xml\" Id=\"rId1\"/><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\" Id=\"rId2\"/><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"theme/theme1.xml\" Id=\"rId3\"/></Relationships>",
+      "[Content_Types].xml": "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/><Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/></Types>"
+    },
+    rows = participants.map((p, i) => [i + 1, p.name, p.goal, owner(p.owner), count(p), count(p) / 10, score61(p), p.last === '' ? 'Belum tercatat' : +p.last, +p.last <= 7 && p.last !== '' ? 'Aktif' : 'Tidak aktif']);
+  const xml = rows.map((row, i) => '<row r="' + (i + 2) + '" ht="22" customHeight="1">' + row.map((v, j) => {
+    const col = String.fromCharCode(65 + j),
+      ref = col + (i + 2),
+      attrs = ' r="' + ref + '" s="' + (j === 5 ? 3 : 2) + '"';
+    return typeof v === 'number' && Number.isFinite(v) ? '<c' + attrs + ' t="n"><v>' + v + '</v></c>' : '<c' + attrs + ' t="inlineStr"><is><t>' + esc(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '') + '</t></is></c>';
+  }).join('') + '</row>').join('');
+  const key = 'xl/worksheets/sheet1.xml';
+  files[key] = files[key].replace('ROW62', () => xml).replaceAll('END62', String(rows.length + 1));
+  download('FitTracker-' + (filter || 'Semua-target').replaceAll(' ', '-') + '.xlsx', zip62(files), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 
-function filterDashboardPayloadByRole(payload) {
-    const level = getActiveUserLevel();
-    if (level !== 'member') return payload;
-    if (!payload || !Array.isArray(payload.participants)) return payload;
-
-    const memberName = String(localStorage.getItem('userName') || '').trim().toLowerCase();
-    const memberPhone = normalizePhoneForCompare(localStorage.getItem('userHP'));
-
-    const filteredParticipants = payload.participants.filter((item) => {
-        const sponsorPhone = normalizePhoneForCompare(item && item.sponsorPhone);
-        if (memberPhone && sponsorPhone && sponsorPhone === memberPhone) return true;
-        const sponsorName = String(item && item.sponsorName || '').trim().toLowerCase();
-        if (memberName && sponsorName && sponsorName === memberName) return true;
-        return false;
-    });
-
+// Baca sheet1 dari template XLSX. Tidak mengeksekusi formula.
+async function excel(file) {
+  if (!file || file.size > 3000000) throw Error('Gunakan template XLSX maksimal 3 MB.');
+  const bytes = new Uint8Array(await file.arrayBuffer()),
+    v = new DataView(bytes.buffer),
+    u = i => v.getUint16(i, true),
+    n = i => v.getUint32(i, true),
+    decode = b => new TextDecoder().decode(b);
+  let pos = bytes.length - 22;
+  while (pos >= 0 && n(pos) !== 0x06054b50) pos--;
+  if (pos < 0) throw Error('Format XLSX tidak dikenali.');
+  const files = {},
+    num = u(pos + 10);
+  pos = n(pos + 16);
+  for (let i = 0; i < num; i++) {
+    if (n(pos) !== 0x02014b50) throw Error('Arsip rusak');
+    const name = decode(bytes.slice(pos + 46, pos + 46 + u(pos + 28))),
+      offset = n(pos + 42),
+      start = offset + 30 + u(offset + 26) + u(offset + 28);
+    if (['xl/worksheets/sheet1.xml', 'xl/sharedStrings.xml'].includes(name)) {
+      if (n(pos + 24) > 5000000) throw Error('Sheet terlalu besar.');
+      let b = bytes.slice(start, start + n(pos + 20));
+      if (u(pos + 10) === 8) {
+        const stream = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')),
+          reader = stream.getReader(),
+          chunks = [];
+        let size = 0;
+        for (;;) {
+          const {
+            value,
+            done
+          } = await reader.read();
+          if (done) break;
+          size += value.length;
+          if (size > 5000000) {
+            reader.cancel();
+            throw Error('Sheet terlalu besar.');
+          }
+          chunks.push(value);
+        }
+        b = new Uint8Array(await new Blob(chunks).arrayBuffer());
+      }
+      files[name] = decode(b);
+    }
+    pos += 46 + u(pos + 28) + u(pos + 30) + u(pos + 32);
+  }
+  return parseQuiz(files);
+}
+function parseQuiz(files) {
+  const xml = k => new DOMParser().parseFromString(files[k] || '<empty/>', 'application/xml'),
+    get = (el, t) => Array.from(el.getElementsByTagNameNS('*', t)),
+    txt = el => get(el, 't').map(x => x.textContent).join('');
+  const dict = get(xml('xl/sharedStrings.xml'), 'si').map(txt),
+    lines = get(xml('xl/worksheets/sheet1.xml'), 'row').map(row => {
+      let a = Array(6).fill('');
+      for (const c of get(row, 'c')) {
+        if (get(c, 'f').length) throw Error('Gunakan teks tanpa rumus.');
+        const col = (c.getAttribute('r') || '').replace(/[0-9]/g, ''),
+          j = ['A', 'B', 'C', 'D', 'E', 'F'].indexOf(col),
+          t = c.getAttribute('t'),
+          val = get(c, 'v')[0]?.textContent ?? '';
+        if (j >= 0) a[j] = String(t === 's' ? dict[+val] ?? '' : t === 'inlineStr' ? txt(c) : val).trim();
+      }
+      return a;
+    }).filter(r => r.some(Boolean));
+  if (lines.shift()?.join('|') !== 'Pertanyaan|A|B|C|D|Kunci' || !lines.length || lines.length > 500) throw Error('Gunakan template dengan 1 sampai 500 soal.');
+  const names = new Set(db.quiz.map(q => q.name.toLowerCase()));
+  return lines.map(([name, a, b, c, d, key], i) => {
+    const answer = key.toUpperCase();
+    if (![name, a, b, c, d].every(Boolean) || !/^[ABCD]$/.test(answer) || names.has(name.toLowerCase())) throw Error('Soal ' + (i + 1) + ' kosong, duplikat atau kuncinya tidak valid.');
+    names.add(name.toLowerCase());
     return {
-        ...payload,
-        participants: filteredParticipants,
-        programs: [],
-        analytics: buildAnalyticsFromParticipants(filteredParticipants)
+      id: crypto.randomUUID(),
+      name,
+      a,
+      b,
+      c,
+      d,
+      answer
     };
+  });
 }
-
-// Initialize Application
-document.addEventListener('DOMContentLoaded', async function() {
-    await initializeApp();
+function pickExcel() {
+  box('Impor soal Excel', '<p>Gunakan file .xlsx dari Template Excel. Kolom terakhir berisi A, B, C atau D. Soal lama dipertahankan.</p><input type=file accept=".xlsx" id=xls><div id=sample></div>');
+  $('xls').onchange = async e => {
+    const el = $('sample');
+    el.innerHTML = '';
+    $('error').textContent = '';
+    try {
+      const rows = await excel(e.target.files[0]);
+      el.innerHTML = table(['Soal', 'Kunci'], rows.map(q => [esc(q.name), q.answer])) + '<button class=hot id=importNow>Impor ' + rows.length + ' soal</button>';
+      el.querySelector('button').onclick = () => {
+        db.quiz.push(...rows);
+        save('Soal berhasil diimpor');
+      };
+    } catch (err) {
+      $('error').textContent = err.message;
+    }
+  };
+}
+function playQuiz() {
+  if (!db.quiz.length) return toast('Belum ada soal');
+  box('Pratinjau kuis', '<form id=trial>' + db.quiz.map((q, i) => '<p><b>' + (i + 1) + '. ' + esc(q.name) + '</b></p>' + ['A', 'B', 'C', 'D'].map(t => '<label><input type=radio required name=q' + i + ' value=' + t + '>' + t + '. ' + esc(q[t.toLowerCase()]) + '</label>').join('')).join('') + '<button class=hot>Periksa jawaban</button></form>');
+  $('trial').onsubmit = e => {
+    e.preventDefault();
+    const a = new FormData(e.target);
+    box('Hasil simulasi', '<h2>' + db.quiz.filter((q, i) => a.get('q' + i) === q.answer).length + ' / ' + db.quiz.length + ' benar</h2>');
+  };
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') drawer(false);
 });
-
-/********************************
-/* Urutan inisilalisasi aplikasi
-*********************************/
-async function initializeApp() {
-    const accessSynced = await syncUserAccessFromServer();
-    if (!accessSynced) {
-        return;
-    }
-    if (!enforceDashboardAccess()) {
-        return;
-    }
-    updateActiveUserLabel();
-    // Ini harus dipanggil setelah akses tersimpan
-    applyMenuAccessControl();
-    // Set up event listeners
-    setupEventListeners();
-    // Initialize charts
-    initializeCharts();
-    // Show default page
-    showPage(getDefaultAccessiblePage());
-    // Load initial data after UI is ready
-    await loadAllData();
+const actionIcons = {
+  Hubungkan: 6,
+  'Dapatkan Diskon': 5,
+  Pantau: 3,
+  Edit: 14,
+  Detail: 15,
+  Lihat: 15,
+  Verifikasi: 11,
+  Hapus: 16,
+  'Tindak lanjut': 12
+};
+paths.push('M4 16L16 4l4 4L8 20H4zM13 7l4 4', 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7');
+function actionify(html) {
+  return html.replace(/<button ([^>]+)>(Hubungkan|Dapatkan Diskon|Pantau|Edit|Detail|Lihat|Verifikasi|Hapus|Tindak lanjut)<\/button>/g, (_, attr, t) => '<button ' + attr + ' data-tip="' + t + '" aria-label="' + t + '">' + icon(actionIcons[t]) + '</button>');
 }
-
-function normalizeAccessValue(value) {
-    return String(value || 'N').trim().toUpperCase() === 'Y' ? 'Y' : 'N';
+function tip(e) {
+  const b = e.target.closest('[data-tip]'),
+    t = $('hint61');
+  if (!b) {
+    t.hidden = true;
+    return;
+  }
+  const root = b.closest('dialog') || document.body;
+  if (t.parentNode !== root) root.append(t);
+  const r = b.getBoundingClientRect();
+  t.textContent = b.dataset.tip;
+  t.hidden = false;
+  t.style.left = Math.max(5, Math.min(innerWidth - t.offsetWidth - 6, r.left + (r.width - t.offsetWidth) / 2)) + 'px';
+  t.style.top = (r.top < 45 ? r.bottom + 5 : r.top - 35) + 'px';
 }
-
-function buildNormalizedAccess(source = {}) {
-    const fitTrackerValue = source.aksesFitTracker ?? source.aksesfittracker;
-
-    return {
-        aksesLogin: normalizeAccessValue(source.aksesLogin ?? source.akseslogin ?? source.login),
-        aksesFitChallange: normalizeAccessValue(source.aksesFitChallange ?? source.aksesfitchallange ?? source.fitchallange),
-        aksesFitTracker: normalizeAccessValue(fitTrackerValue),
-        aksesProgram: normalizeAccessValue(source.aksesProgram ?? source.aksesprogram ?? fitTrackerValue),
-        aksesAnalisa: normalizeAccessValue(source.aksesAnalisa ?? source.aksesanalisa ?? source.analisa),
-        aksesDataPeserta: normalizeAccessValue(source.aksesDataPeserta ?? source.aksesdatapeserta ?? source.datapeserta),
-        aksesFollowWe: normalizeAccessValue(source.aksesFollowWe ?? source.aksesfollowwe ?? source.followwe),
-        aksesFollowCrm: normalizeAccessValue(source.aksesFollowCrm ?? source.aksesfollowcrm ?? source.followcrm),
-        aksesReferral: normalizeAccessValue(source.aksesReferral ?? source.aksesreferral ?? source.aksesReferall ?? source.aksesreferall ?? source.referral),
-        aksesPendaftaran: normalizeAccessValue(source.aksesPendaftaran ?? source.aksespendaftaran ?? source.pendaftaran),
-        aksesSetup: normalizeAccessValue(source.aksesSetup ?? source.aksessetup ?? source.setup),
-        aksesLogNotif: normalizeAccessValue(source.aksesLogNotif ?? source.akseslognotif ?? source.lognotif),
-        aksesCoach: normalizeAccessValue(source.aksesCoach ?? source.aksescoach ?? source.coach)
-    };
+document.addEventListener('mouseout', e => {
+  if (e.target.closest('[data-tip]') && !e.target.closest('[data-tip]').contains(e.relatedTarget)) $('hint61').hidden = true;
+});
+for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, tip);
+for (const ev of ['scroll', 'click', 'focusout']) document.addEventListener(ev, () => $('hint61').hidden = true, true);
+const score61 = p => p.done.flat().reduce((n, t) => n + ({
+    Workout: 15,
+    'Meal Plan': 15,
+    Water: 5,
+    Istirahat: 15
+  }[t] || 0), 0),
+  pct = (a, n) => Math.round(a * 100 / (n || 1));
+// Statistik mengikuti cakupan peserta akun yang sedang masuk.
+function programs61() {
+  const people = visible('people');
+  const descriptions = [
+    'Pengaturan pola makan dan aktivitas untuk menurunkan berat badan.',
+    'Peningkatan massa tubuh dengan pola makan dan aktivitas terarah.',
+    'Pemeliharaan stamina dan kebugaran harian.'
+  ];
+  const symbols = ['M3 6l7 7 4-4 7 9m-7 0h7v-7','M3 18l7-7 4 4 7-9m-7 0h7v7','M2 12h5l3-8 4 16 3-8h5'];
+  $('view').innerHTML = '<div class="programs15">' + goals.map((goal, i) => {
+    const group = people.filter(p => p.goal === goal);
+    const total = group.length;
+    const finished = group.filter(p => count(p) === 10).length;
+    const active = group.filter(p => p.last !== '' && +p.last <= 7).length;
+    const average = pct(group.reduce((sum,p) => sum + count(p),0),10 * total);
+    const rate = total ? pct(finished,total) + '%' : '—';
+    const bars = days.map((day,j) => {
+      const completed = group.filter(p => p.done[j].includes('Selesai')).length;
+      const percent = pct(completed,total);
+      return `<div class="module15">
+        <span>Modul ${day}</span>
+        <span class="rail15" aria-hidden="true"><i style="width:${percent}%"></i></span>
+        <span aria-label="${completed} dari ${total} peserta">${completed}/${total}</span>
+        <b>${percent}%</b></div>`;
+    }).join('');
+    return `<section class="goal15" style="--tone:${colors[i]}" aria-labelledby="goal15-${i}">
+      <div class="title15"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbols[i]}"/></svg>
+        <h2 id="goal15-${i}">${goal}</h2></div>
+      <p>${descriptions[i]}</p>
+      <div class="summary15"><div><small>Tingkat penyelesaian</small><strong>${rate}</strong></div>
+        <span>${finished} dari ${total} peserta selesai</span></div>
+      <div class="stats15"><div><small>Rata-rata progres</small><b>${total ? average + '%' : '—'}</b></div>
+        <div><small>Peserta aktif</small><b>${active}</b></div></div>
+      <h3>Penyelesaian modul</h3>
+      ${total ? '<small>Selesai / total peserta</small>' + bars : '<p>Belum ada peserta untuk program ini.</p>'}
+      ${can(2) ? btn('Lihat peserta',call('go',2,'',goal),'view15') : ''}
+    </section>`;
+  }).join('') + '</div>';
 }
-
-function persistUserAccess(access) {
-    const normalizedAccess = buildNormalizedAccess(access);
-    localStorage.setItem('rawUserAccess', JSON.stringify(access || {}));
-    localStorage.setItem('userAccess', JSON.stringify(normalizedAccess));
-
-    Object.entries(normalizedAccess).forEach(([key, value]) => {
-        localStorage.setItem(key, value);
-    });
-
-    return normalizedAccess;
+function analytics61() {
+  const a = visible('people').filter(p => !filter || p.goal === filter),
+    n = a.length,
+    active = a.filter(p => p.last !== '' && +p.last <= 7).length,
+    levels = [1, 5, 10].map(d => a.filter(p => count(p) >= d).length);
+  const trend = Array.from({
+    length: 6
+  }, (_, i) => new Date(new Date().getFullYear(), new Date().getMonth() - 5 + i, 1).toLocaleString('id-ID', {
+    month: 'short'
+  })).map((m, i) => {
+    const group = a.filter(p => +(p.month || 5) === i);
+    return [m, pct(group.reduce((s, p) => s + count(p), 0), group.length * 10)];
+  });
+  const pts = trend.map(([, v], i) => [30 + i * 88, 155 - v * 1.25]);
+  $('view').innerHTML = '<div class=gap><select aria-label="Target analisis" onchange="filter=this.value;analytics61()">' + options([['', 'Semua target'], ...goals], filter) + '</select></div><div class=stats>' + ['Mulai Modul', 'Tembus Modul 5', 'Lulus Modul 10', 'Rata-rata poin'].map((t, i) => '<article><small>' + t + '</small><strong>' + (levels[i] ?? fmt(a.reduce((s, p) => s + score61(p), 0) / (n || 1))) + '</strong></article>').join('') + '</div><div class=charts><article><h2>Tren progres bulanan</h2><small>Rata-rata progres menurut bulan aktivitas terakhir</small><svg style="width:100%;height:auto;stroke:none;fill:#335472;font-size:13px" viewBox="0 0 500 195"><polygon fill="#e1efff" points="30,155 ' + pts.join(' ') + ' 470,155"/><polyline fill="none" stroke="#216abc" stroke-width="3" points="' + pts.join(' ') + '"/>' + pts.map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="4" fill="#216abc"/><text text-anchor="middle" x="' + x + '" y="' + (y - 12) + '">' + trend[i][1] + '%</text><text text-anchor="middle" x="' + x + '" y="181">' + trend[i][0] + '</text>').join('') + '</svg></article><article><h2>Top Performers</h2>' + a.sort((p, q) => score61(q) - score61(p)).slice(0, 5).map((p, i) => '<div class="spread gap"><span>' + (i + 1) + '. ' + esc(p.name) + '<small>' + count(p) + '/10 modul · ' + score61(p) + ' poin</small></span>' + pill(count(p) * 10 + '%') + '</div>').join('') + '</article><article><h2>Funnel penyelesaian eCourse</h2>' + [n, ...levels].map((v, i) => '<div class="spread gap"><span>' + ['Total peserta', 'Modul 1', 'Modul 5', 'Modul 10'][i] + '</span><b>' + v + '</b></div>' + track(pct(v, n))).join('') + '</article><article><h2>Status aktivitas peserta</h2><div class=ring style="background:conic-gradient(#148973 ' + pct(active, n) + '%,#df6273 0)"><b>' + n + '<small>peserta</small></b></div><div class=spread>' + pill(active + ' aktif') + pill(n - active + ' tidak aktif', 'wait') + '</div></article></div>' + insights62(a);
 }
-
-function clearUserSession() {
-    clearStoredUserAccess();
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userHP');
-    localStorage.removeItem('userToken');
-    localStorage.removeItem('userLevel');
-    localStorage.removeItem('progressData');
+const address61 = {
+    address: 'Alamat',
+    phone: 'Telp',
+    mail: 'Email',
+    village: 'Kelurahan',
+    sub: 'Kecamatan',
+    city: 'Kota',
+    province: 'Provinsi'
+  },
+  base61 = {
+    date: 'Tanggal',
+    number: 'No Pesanan',
+    goal: 'Program',
+    amount: 'Harga',
+    name: 'Nama',
+    ...address61
+  };
+schema.orders = {
+  ...base61,
+  date: 'Tgl Daftar',
+  bank: 'Pembayaran',
+  receiver: 'Nama Penerima',
+  account: 'AC Penerima',
+  transfer: 'Nominal Transfer',
+  wa: 'Status WA',
+  emailStatus: 'Status Email',
+  paid: 'Tgl Bayar',
+  status: 'Status Bayar',
+  received: 'Tgl Terima',
+  receivedState: 'Status Terima',
+  owner: 'Sponsor'
+};
+schema.crm = {
+  ...base61,
+  user: 'User ID',
+  gender: 'Jenis kelamin',
+  birth: 'Tgl lahir',
+  story: 'Testimoni',
+  feedback: 'Feedback',
+  cert: 'Sertifikat',
+  course: 'Status eCourse',
+  owner: 'Sponsor',
+  sphone: 'HP Sponsor',
+  level: 'Level Sponsor',
+  smail: 'Email Sponsor',
+  coach: 'Nama Coach',
+  coachPhone: 'WA Coach',
+  note: 'Catatan',
+  status: 'Status'
+};
+schema.we = {
+  date: 'Tanggal',
+  name: 'Nama',
+  phone: 'Nomor HP',
+  mail: 'Email',
+  owner: 'Sponsor',
+  sphone: 'HP Sponsor',
+  bmi: 'IMT',
+  score: 'Skor',
+  note: 'Evaluasi',
+  status: 'Tindak lanjut'
+};
+const notif61 = ['Aktifasi', 'Tereset', 'Terkunci'];
+schema.logs = {
+  name: 'Waktu',
+  userid: 'User ID',
+  by: 'Nama',
+  mail: 'Email',
+  phone: 'No HP',
+  status: 'Status',
+  note: 'Keterangan'
+};
+let selection61 = new Set(),
+  data61 = [];
+function directory61() {
+  const k = keys[page],
+    logs = k === 'logs',
+    title = {
+      orders: 'List Pendaftaran',
+      we: 'Daftar Prospek WE',
+      crm: 'Daftar Konsumen',
+      logs: 'Log Notifikasi'
+    }[k];
+  $('view').innerHTML = (k === 'we' ? '<div class="row tabs gap">' + btn('Prospek & hasil WE', 'go(7)', 'sel') + btn('Jadwal tindak lanjut', "go(7,'follow')") + '</div>' : '') + '<section><div class=row><input type=search id=keyword placeholder="Filter berdasarkan nama" value="' + esc(search) + '" oninput="search=this.value;selection61.clear();directoryRows()">' + btn('Filter', 'directoryRows()') + (logs ? '<select aria-label="Filter status" onchange="filter=this.value;selection61.clear();directoryRows()">' + options([['', 'Semua'], ...notif61, 'Aktivitas'], filter) + '</select>' : btn({
+    orders: 'Follow Pendaftar',
+    we: 'Follow WE',
+    crm: 'Follow CRM'
+  }[k], 'compose61()', 'hot')) + btn('Ekspor', 'export61()') + (admin() && !logs ? btn('+ Tambah', 'edit()') : '') + '</div></section><section><h2>' + title + '</h2><div id=dirRows></div></section>';
+  directoryRows();
 }
-
-function syncUserAccessFromServer() {
-    const userId = String(localStorage.getItem('userId') || '').trim();
-    const token = String(localStorage.getItem('userToken') || '').trim();
-
-    if (!userId || !token) {
-        clearUserSession();
-        window.location.href = 'loginBeratideal.html';
-        return Promise.resolve(false);
-    }
-
-    return new Promise((resolve) => {
-        const callbackName = 'cb_access_' + Date.now();
-        const script = document.createElement('script');
-        let finished = false;
-
-        const cleanup = () => {
-            if (finished) return;
-            finished = true;
-            delete window[callbackName];
-            if (document.body.contains(script)) {
-                document.body.removeChild(script);
-            }
-        };
-
-        window[callbackName] = function(response) {
-            if (!response || response.status !== 'success' || !response.access) {
-                cleanup();
-                clearUserSession();
-                window.location.href = 'loginBeratideal.html';
-                resolve(false);
-                return;
-            }
-
-            persistUserAccess(response.access);
-            cleanup();
-            resolve(true);
-        };
-
-        script.onerror = function() {
-            cleanup();
-            clearUserSession();
-            window.location.href = 'loginBeratideal.html';
-            resolve(false);
-        };
-
-        script.src = `${URL_dbUser}?action=getUserAccess&userId=${encodeURIComponent(userId)}&token=${encodeURIComponent(token)}&callback=${callbackName}`;
-        document.body.appendChild(script);
-    });
+function directoryRows() {
+  const k = keys[page],
+    fields = Object.keys(schema[k]),
+    logs = k === 'logs';
+  data61 = visible(k).filter(r => (logs ? r.by : r.name).toLowerCase().includes(search.trim().toLowerCase()) && (!filter || r.status === filter));
+  $('dirRows').innerHTML = '<small id=selCount>' + data61.length + ' data · ' + selection61.size + ' dipilih</small>' + table(['Pilih', ...Object.values(schema[k]), 'Aksi'], data61.map((r, i) => ['<input aria-label="Pilih baris ' + (i + 1) + '" type=checkbox class=pick61 ' + (selection61.has(r.id) ? 'checked' : '') + ' onchange="select61(' + i + ',this.checked)">', ...fields.map(f => esc(f === 'owner' ? owner(r[f]) : r[f] || '') || '·'), btn('Detail', call('readRow', r.id)) + (admin() && k === 'crm' && r.number && (!r.bound || !r.user || r.user === '-') ? btn('Hubungkan', call('bindAccount64', i)) : '') + (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '')]));
+  const th = $('dirRows').querySelector('th');
+  th.innerHTML = '<input type=checkbox id=all61 aria-label="Pilih semua hasil" onchange="selection61=this.checked?new Set(data61.map(x=>x.id)):new Set();directoryRows()" ' + (data61.length && selection61.size === data61.length ? 'checked' : '') + '>';
 }
-
-function getStoredAccess() {
-    const storedAccess = { ...DEFAULT_USER_ACCESS };
-    let parsedAccess = {};
-    let rawAccess = {};
-
-    try {
-        parsedAccess = JSON.parse(localStorage.getItem('userAccess') || '{}');
-    } catch (error) {
-        parsedAccess = {};
-    }
-
-    try {
-        rawAccess = JSON.parse(localStorage.getItem('rawUserAccess') || '{}');
-    } catch (error) {
-        rawAccess = {};
-    }
-
-    const hasExplicitLoginFlag =
-        Object.prototype.hasOwnProperty.call(parsedAccess, 'aksesLogin') ||
-        Object.prototype.hasOwnProperty.call(rawAccess, 'aksesLogin') ||
-        Object.prototype.hasOwnProperty.call(rawAccess, 'akseslogindash');
-
-    if (!hasExplicitLoginFlag) {
-        return storedAccess;
-    }
-
-    return buildNormalizedAccess({
-        ...rawAccess,
-        ...parsedAccess,
-        aksesLogin: parsedAccess.aksesLogin || rawAccess.aksesLogin || localStorage.getItem('aksesLogin'),
-        aksesFitChallange: parsedAccess.aksesFitChallange || rawAccess.aksesFitChallange || localStorage.getItem('aksesFitChallange'),
-        aksesFitTracker: parsedAccess.aksesFitTracker || rawAccess.aksesFitTracker || localStorage.getItem('aksesFitTracker'),
-        aksesProgram: parsedAccess.aksesProgram || rawAccess.aksesProgram || localStorage.getItem('aksesProgram'),
-        aksesAnalisa: parsedAccess.aksesAnalisa || rawAccess.aksesAnalisa || localStorage.getItem('aksesAnalisa'),
-        aksesDataPeserta: parsedAccess.aksesDataPeserta || rawAccess.aksesDataPeserta || localStorage.getItem('aksesDataPeserta'),
-        aksesFollowWe: parsedAccess.aksesFollowWe || rawAccess.aksesFollowWe || localStorage.getItem('aksesFollowWe'),
-        aksesFollowCrm: parsedAccess.aksesFollowCrm || rawAccess.aksesFollowCrm || localStorage.getItem('aksesFollowCrm'),
-        aksesReferral: parsedAccess.aksesReferral || rawAccess.aksesReferral || rawAccess.aksesReferall || localStorage.getItem('aksesReferral'),
-        aksesPendaftaran: parsedAccess.aksesPendaftaran || rawAccess.aksesPendaftaran || localStorage.getItem('aksesPendaftaran'),
-        aksesSetup: parsedAccess.aksesSetup || rawAccess.aksesSetup || localStorage.getItem('aksesSetup'),
-        aksesLogNotif: parsedAccess.aksesLogNotif || rawAccess.aksesLogNotif || localStorage.getItem('aksesLogNotif'),
-        aksesCoach: parsedAccess.aksesCoach || rawAccess.aksesCoach || localStorage.getItem('aksesCoach')
-    });
+function select61(i, state) {
+  selection61[state ? 'add' : 'delete'](data61[i].id);
+  $('all61').checked = selection61.size === data61.length;
+  $('selCount').textContent = data61.length + ' data · ' + selection61.size + ' dipilih';
 }
-
-function clearStoredUserAccess() {
-    Object.keys(DEFAULT_USER_ACCESS).forEach((key) => localStorage.removeItem(key));
-    localStorage.removeItem('userAccess');
-    localStorage.removeItem('rawUserAccess');
+const chosen61 = () => data61.filter(r => selection61.has(r.id));
+function export61() {
+  const k = keys[page],
+    rows = selection61.size ? chosen61() : data61;
+  const csv = [Object.values(schema[k]), ...rows.map(r => Object.keys(schema[k]).map(f => f === 'owner' ? owner(r[f]) : r[f]))].map(a => a.map(v => '"' + String(v ?? '').replace(/^\s*[=+@-]/, "'$&").replaceAll('"', '""') + '"').join(';')).join('\r\n');
+  download(k + '.csv', '\ufeff' + csv, 'text/csv');
 }
-
-function hasPageAccess(pageName) {
-    const menu = MENU_ACCESS_MAP.find((item) => item.page === pageName);
-    if (!menu) return false;
-
-    const access = getStoredAccess();
-    return access[menu.accessKey] === 'Y';
-}
-
-/*****************************************
- * Fungsi default akses menu "fittracker"
- *****************************************/
-function getDefaultAccessiblePage() {
-    const firstAccessibleMenu = MENU_ACCESS_MAP.find((item) => hasPageAccess(item.page));
-    return firstAccessibleMenu ? firstAccessibleMenu.page : 'fittracker';
-}
-
-/***************************************
- * Fungsi untuk mengatur hak akses menu
- ***************************************/
-function applyMenuAccessControl() {
-    // DEBUG: Log semua akses yang tersimpan
-    const access = getStoredAccess();
-    console.log('Apply Menu Access Control - Access:', access);
-    
-    MENU_ACCESS_MAP.forEach(({ navId, page, accessKey }) => {
-        const isAllowed = access[accessKey] === 'Y';
-        
-        // 1. Menu Desktop (tanpa akhiran)
-        const desktopLink = document.getElementById(navId);
-        if (desktopLink && desktopLink.parentElement) {
-            desktopLink.parentElement.style.display = isAllowed ? '' : 'none';
-            console.log(`Desktop ${navId}: ${isAllowed ? 'SHOW' : 'HIDE'}`);
-        }
-        
-        // 2. Menu Mobile (dengan akhiran -mobile)
-        const mobileLink = document.getElementById(navId + '-mobile');
-        if (mobileLink && mobileLink.parentElement) {
-            mobileLink.parentElement.style.display = isAllowed ? '' : 'none';
-            console.log(`Mobile ${navId}-mobile: ${isAllowed ? 'SHOW' : 'HIDE'}`);
-        }
-        
-        // 3. Sembunyikan halaman jika tidak punya akses
-        const pageElement = document.getElementById(page + '-page');
-        if (!isAllowed && pageElement) {
-            pageElement.style.display = 'none';
-        }
-    });
-}
-
-function enforceDashboardAccess() {
-    const access = getStoredAccess();
-    const hasDashboardAccess = MENU_ACCESS_MAP.some(({ accessKey }) => access[accessKey] === 'Y');
-
-    if (hasDashboardAccess) {
-        return true;
-    }
-
-    if (access.aksesFitChallange === 'Y') {
-        window.location.href = 'prog10hari.html';
-        return false;
-    }
-
-    clearUserSession();
-    window.location.href = 'loginBeratideal.html';
-    return false;
-}
-
-function updateActiveUserLabel() {
-    const el = document.getElementById('activeUserId');
-    if (!el) return;
-
-    const userId = localStorage.getItem('userId');
-    el.textContent = userId ? userId : '-';
-}
-
-function setupEventListeners() {
-    // Search functionality
-    const searchPeserta = document.getElementById('searchPeserta');
-    const filterProgram = document.getElementById('filterProgram');
-    if (searchPeserta) searchPeserta.addEventListener('input', filterPeserta);
-    if (filterProgram) filterProgram.addEventListener('change', filterPeserta);
-    
-    // Add peserta form (only if exists)
-    const addPesertaForm = document.getElementById('addPesertaForm');
-    if (addPesertaForm) addPesertaForm.addEventListener('submit', handleAddPeserta);
-    
-    // Navigation active state
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', function() {
-            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-            this.classList.add('active');
-        });
-    });
-}
-
-/*******************
-*  Page Navigation
-********************/
-function showPage(pageName) {
-    if (!hasPageAccess(pageName)) {
-        showToast('Anda tidak memiliki hak akses ke menu ini.', 'warning');
-        const fallbackPage = getDefaultAccessiblePage();
-        if (fallbackPage !== pageName) {
-            pageName = fallbackPage;
-        } else {
-            return;
-        }
-    }
-    // Hide all pages
-    document.querySelectorAll('.page-content').forEach(page => {
-        page.style.display = 'none';
-    });
-    // Show selected page
-    document.getElementById(pageName + '-page').style.display = 'block';
-    // Update navigation - HAPUS semua class active dari semua menu
-    document.querySelectorAll('.menu-link, .menu-link-mobile').forEach(link => {
-        link.classList.remove('active');
-    });
-    // Tambahkan class active ke semua menu yang sesuai (desktop + mobile)
-    document.querySelectorAll('.menu-link[id*="' + pageName + '"], .menu-link-mobile[id*="' + pageName + '"]').forEach(link => {
-        link.classList.add('active');
-    });
-    
-    currentPage = pageName;
-    // Load page-specific data
-    switch(pageName) {
-        case 'fittracker':
-            renderFittracker();
-            break;
-        case 'peserta':
-            renderPeserta();
-            break;
-        case 'programs':
-            renderPrograms();
-            break;
-        case 'analytics':
-            renderAnalytics();
-            break;
-        case 'followupwe':
-            loadWeTableData();
-            break;
-        case 'followupcrm':
-            loadCrmTableData();
-            break;
-        case 'referral':
-            window.ReferralModule?.loadPage();
-            break;
-        case 'pendaftaran':
-            loadPendaftaranTableData(); 
-            break;         
-        case 'setupuser':
-            loadUserTable();
-            break;
-        case 'lognotif':
-            loadLogNotifTable();
-            break;      
-    }
-}
-
-function ensureFollowUpWEFallback() {
-    if (followUpWEFallbackBound) return;
-
-    const filterButton = document.getElementById('filterButton');
-    const filterInput  = document.getElementById('filterNama') || document.getElementById('filterSponsor');
-    const startButton  = document.getElementById('startFollowUpButton');
-    const cancelButton = document.getElementById('cancelFollowUpButton');
-    const checkAll     = document.getElementById('checkAll');
-
-    if (filterButton) {
-        filterButton.addEventListener('click', loadFollowUpWETableFallback);
-    }
-
-    if (filterInput) {
-        filterInput.addEventListener('keydown', function(event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                loadFollowUpWETableFallback();
-            }
-        });
-    }
-
-    if (startButton) {
-        startButton.addEventListener('click', function() {
-            const normalToolbar = document.getElementById('normalToolbar');
-            const followUpToolbar = document.getElementById('followUpToolbar');
-            const followUpMessageBox = document.getElementById('followUpMessageBox');
-
-            if (filterInput) filterInput.disabled = true;
-            if (filterButton) filterButton.disabled = true;
-            if (normalToolbar) normalToolbar.classList.add('sembunyikan');
-            if (followUpToolbar) followUpToolbar.classList.remove('sembunyikan');
-            if (followUpMessageBox) followUpMessageBox.style.display = 'block';
-
-            document.querySelectorAll('#weTableBody .rowCheckbox, #dataTableBody .rowCheckbox').forEach(cb => cb.classList.remove('d-none'));
-            document.querySelectorAll('#weTableBody .action-icon, #dataTableBody .action-icon').forEach(icon => icon.classList.add('disabled-action'));
-        });
-    }
-
-    if (cancelButton) {
-        cancelButton.addEventListener('click', function() {
-            const normalToolbar = document.getElementById('normalToolbar');
-            const followUpToolbar = document.getElementById('followUpToolbar');
-            const followUpMessageBox = document.getElementById('followUpMessageBox');
-            const waMessage = document.getElementById('waMessage');
-
-            if (filterInput) filterInput.disabled = false;
-            if (filterButton) filterButton.disabled = false;
-            if (normalToolbar) normalToolbar.classList.remove('sembunyikan');
-            if (followUpToolbar) followUpToolbar.classList.add('sembunyikan');
-            if (followUpMessageBox) followUpMessageBox.style.display = 'none';
-            if (waMessage) waMessage.value = '';
-            if (checkAll) checkAll.checked = false;
-
-            document.querySelectorAll('#weTableBody .rowCheckbox, #dataTableBody .rowCheckbox').forEach(cb => {
-                cb.classList.add('d-none');
-                cb.checked = false;
-            });
-            document.querySelectorAll('#weTableBody .action-icon, #dataTableBody .action-icon').forEach(icon => icon.classList.remove('disabled-action'));
-        });
-    }
-
-    if (checkAll) {
-        checkAll.addEventListener('change', function() {
-            document.querySelectorAll('#weTableBody .rowCheckbox, #dataTableBody .rowCheckbox').forEach(cb => cb.checked = this.checked);
-        });
-    }
-
-    window.loadTableData = loadFollowUpWETableFallback;
-    followUpWEFallbackBound = true;
-
-    if (typeof showPesan === 'function') {
-        showPesan('warning', 'PERHATIAN : data belum termuat di hosting.', 5000);
-    }
-}
-
-function setFollowUpWELoading(show) {
-    const overlay = document.getElementById('loadingOverlay');
-    if (!overlay) return;
-    overlay.style.display = show ? 'flex' : 'none';
-}
-
-function formatFollowUpWETanggal(value) {
-    if (!value) return '';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return String(value);
-    return date.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric'
-    });
-}
-
-function normalizeFollowUpWEKeyword(value) {
-    return String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
-}
-
-function filterFollowUpWERecordsByName(rows, keyword) {
-    const normalizedKeyword = normalizeFollowUpWEKeyword(keyword);
-    if (!Array.isArray(rows)) return [];
-    if (!normalizedKeyword) return rows;
-
-    return rows.filter((row) => {
-        const nama = normalizeFollowUpWEKeyword(row[2]);
-        return nama.includes(normalizedKeyword);
-    });
-}
-
-function loadFollowUpWETableFallback() {
-    const tableBody = document.getElementById('weTableBody') || document.getElementById('dataTableBody');
-    const filterInput = document.getElementById('filterNama') || document.getElementById('filterSponsor');
-
-    if (!tableBody) return;
-
-    setFollowUpWELoading(true);
-
-    const filterValue = filterInput ? filterInput.value.trim() : '';
-    const callbackName = 'we_cb_' + Date.now();
-    const script = document.createElement('script');
-    // script.src = `${URL_dbWETools_Fallback}?action=getDataWE&filter=${encodeURIComponent(filterValue)}&callback=${callbackName}`;
-    script.src = `${URL_dbWETools}?action=getDataWE&filter=${encodeURIComponent(filterValue)}&callback=${callbackName}`;
-
-    window[callbackName] = function(response) {
-        tableBody.innerHTML = '';
-
-        if (!response || response.status !== 'success' || !Array.isArray(response.data)) {
-            tableBody.innerHTML = '<tr><td colspan="8">Gagal memuat data prospek WE.</td></tr>';
-            if (typeof showPesan === 'function') {
-                showPesan('error', `ERROR : ${(response && response.message) ? response.message : 'Data tidak valid dari server.'}`, 5000);
-            }
-            cleanupFollowUpWEJsonp(script, callbackName);
-            setFollowUpWELoading(false);
-            return;
-        }
-
-        const filteredRows = filterFollowUpWERecordsByName(response.data, filterValue);
-
-        if (response.data.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="8">Tidak ada data prospek WE.</td></tr>';
-            cleanupFollowUpWEJsonp(script, callbackName);
-            setFollowUpWELoading(false);
-            return;
-        }
-
-        if (filteredRows.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="8">Data dengan nama tersebut tidak ditemukan.</td></tr>';
-            if (typeof showPesan === 'function') {
-                showPesan('warning', 'PERHATIAN : Data dengan nama tersebut tidak ditemukan.', 4000);
-            }
-            cleanupFollowUpWEJsonp(script, callbackName);
-            setFollowUpWELoading(false);
-            return;
-        }
-
-        filteredRows.forEach(row => {
-            const tr = document.createElement('tr');
-            const rowIndex = row[0];
-            const tanggal = formatFollowUpWETanggal(row[1]);
-            const nama = row[2] || '';
-            const hp = row[3] || '';
-            const email = row[4] || '';
-            const sponsor = row[29] || '';
-            const hpSponsor = row[30] || '';
-            const actionsHtml = typeof viewRecord === 'function'
-                ? `
-                    <a href="#" class="action-icon ${userLevel === 'User' ? 'disabled-action' : ''}" onclick="${userLevel !== 'User' ? `viewRecord(${rowIndex})` : 'return false;'}" title="Lihat"><i class="fas fa-eye"></i></a>
-                    <a href="#" class="action-icon ${userLevel === 'User' ? 'disabled-action' : ''}" onclick="${userLevel !== 'User' ? `openEditModal(${rowIndex}, '${String(nama).replace(/'/g, "\\'")}', '${String(hp).replace(/'/g, "\\'")}', '${String(email).replace(/'/g, "\\'")}', '${String(sponsor).replace(/'/g, "\\'")}', '${String(hpSponsor).replace(/'/g, "\\'")}')` : 'return false;'}" title="Edit"><i class="fas fa-edit"></i></a>
-                    <a href="#" class="action-icon ${userLevel === 'User' ? 'disabled-action' : ''}" onclick="${userLevel !== 'User' ? `deleteRow(${rowIndex})` : 'return false;'}" title="Hapus"><i class="fas fa-trash"></i></a>
-                `
-                : '<span class="text-muted small">Aksi belum aktif</span>';
-
-            tr.innerHTML = `
-                <td><input type="checkbox" class="rowCheckbox d-none"></td>
-                <td>${tanggal}</td>
-                <td>${nama}</td>
-                <td>${hp}</td>
-                <td>${email}</td>
-                <td>${sponsor}</td>
-                <td>${hpSponsor}</td>
-                <td class="actions-col">${actionsHtml}</td>
-            `;
-            tableBody.appendChild(tr);
-        });
-
-        cleanupFollowUpWEJsonp(script, callbackName);
-        setFollowUpWELoading(false);
-    };
-
-    script.onerror = function() {
-        tableBody.innerHTML = '<tr><td colspan="8">Gagal menghubungi server data prospek WE.</td></tr>';
-        if (typeof showPesan === 'function') {
-            showPesan('error', 'ERROR : Tidak dapat mengambil data prospek WE.', 5000);
-        }
-        cleanupFollowUpWEJsonp(script, callbackName);
-        setFollowUpWELoading(false);
-    };
-    document.body.appendChild(script);
-}
-
-function cleanupFollowUpWEJsonp(script, callbackName) {
-    delete window[callbackName];
-    if (script && document.body.contains(script)) {
-        document.body.removeChild(script);
-    }
-}
-
-// Load All Data
-async function loadAllData() {
-    showLoading(true);
-    try {
-        dashboardAdminPayload = filterDashboardPayloadByRole(await fetchAdminDashboardData());
-        pesertaData = Array.isArray(dashboardAdminPayload.participants) ? dashboardAdminPayload.participants : [];
-        programsData = Array.isArray(dashboardAdminPayload.programs) ? dashboardAdminPayload.programs : [];
-        analytics = dashboardAdminPayload.analytics || getEmptyAnalyticsData();
-        populateProgramFilterOptions();
-        renderCurrentPage();
-    } catch (error) {
-        console.error('Error loading data:', error);
-        showToast('Gagal memuat data dashboard dari dbProgram: ' + error.message, 'error');
-        dashboardAdminPayload = null;
-        pesertaData = [];
-        programsData = [];
-        analytics = getEmptyAnalyticsData();
-        populateProgramFilterOptions();
-        renderCurrentPage();
-    } finally {
-        showLoading(false);
-    }
-}
-
-async function fetchAdminDashboardData() {
-    const response = await fetch(`${URL_dbProgram}?action=getAdminDashboardData`);
-    if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const data = await response.json();
-    if (!data.success && data.status !== 'success') {
-        throw new Error(data.message || 'Respons dashboard admin tidak valid.');
-    }
-    return data;
-}
-
-function renderCurrentPage() {
-    switch(currentPage) {
-        case 'fittracker':
-            renderFittracker();
-            break;
-        case 'peserta':
-            renderPeserta();
-            break;
-        case 'programs':
-            renderPrograms();
-            break;
-        case 'analytics':
-            renderAnalytics();
-            break;
-    }
-}
-
-// Fittracker Rendering
-function renderFittracker() {
-    // Update stats
-    const totalPeserta      = pesertaData.length;
-    const activePeserta     = pesertaData.filter(s => isActive(s)).length;
-    const avgProgress       = Math.round(pesertaData.reduce((sum, s) => sum + s.progress, 0) / totalPeserta) || 0;
-    const completedPrograms = pesertaData.filter(s => s.progress >= 100).length;
-    document.getElementById('total-peserta').textContent = totalPeserta;
-    document.getElementById('active-peserta').textContent = activePeserta;
-    document.getElementById('active-percentage').textContent = totalPeserta
-        ? `${Math.round((activePeserta / totalPeserta) * 100)}% dari total`
-        : '0% dari total';
-    document.getElementById('avg-progress').textContent = avgProgress + '%';
-    document.getElementById('completed-programs').textContent = completedPrograms;
-    // Render programs
-    renderProgramsOverview();
-    // Update charts
-    updateCharts();
-}
-
-function renderProgramsOverview() {
-    const container = document.getElementById('programs-container');
-    const programStats = getProgramStats();
-    container.innerHTML = '';
-    programStats.forEach(program => {
-        const programHtml = `
-            <div class="col-lg-4 col-md-6 mb-4">
-                <div class="card program-card ${program.class} h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <h5 class="card-title">${program.name}</h5>
-                            <span class="badge ${program.badgeClass}">
-                                <i class="${program.icon}"></i>
-                            </span>
-                        </div>
-                        <p class="card-text text-muted small">${program.description}</p>
-                        <div class="row text-center mb-3">
-                            <div class="col-6">
-                                <h6 class="mb-1">${program.participants}</h6>
-                                <small class="text-muted">Peserta</small>
-                            </div>
-                            <div class="col-6">
-                                <h6 class="mb-1">${program.completionRate}%</h6>
-                                <small class="text-muted">Completion</small>
-                            </div>
-                        </div>
-                        <div class="progress mb-2" style="height: 8px;">
-                            <div class="progress-bar" role="progressbar" 
-                                 style="width: ${program.completionRate}%"></div>
-                        </div>
-                        <button class="btn btn-outline-primary btn-sm w-100" 
-                                onclick="showProgramDetail('${program.name}')">
-                            <i class="bi bi-eye me-1"></i>Lihat Detail
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-        container.innerHTML += programHtml;
-    });
-}
-
-// Peserta Rendering
-function renderPeserta() {
-    renderPesertaTopPerformers();
-    filterPeserta();
-}
-
-function filterPeserta() {
-    const searchElement = document.getElementById('searchPeserta');
-    const filterElement = document.getElementById('filterProgram');
-    const searchTerm = String(searchElement ? searchElement.value : '').toLowerCase();
-    const programFilter = filterElement ? filterElement.value : '';
-    let filtered = pesertaData.filter(peserta => {
-        const matchesSearch = String(peserta.name || '').toLowerCase().includes(searchTerm) || 
-                             String(peserta.email || '').toLowerCase().includes(searchTerm) ||
-                             String(peserta.userId || '').toLowerCase().includes(searchTerm);
-        const matchesProgram = !programFilter || peserta.program === programFilter;
-        return matchesSearch && matchesProgram;
-    });
-    renderPesertaCards(filtered);
-}
-
-function renderPesertaCards(peserta) {
-    const container = document.getElementById('peserta-container');
-    if (peserta.length === 0) {
-        container.innerHTML = `
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body text-center py-5">
-                        <i class="bi bi-search fs-1 text-muted mb-3"></i>
-                        <h5>Tidak ada peserta ditemukan</h5>
-                        <p class="text-muted">Coba ubah kriteria pencarian Anda</p>
-                    </div>
-                </div>
-            </div>
-        `;
-        return;
-    }
-    container.innerHTML = '';
-    peserta.forEach(peserta => {
-        const programClass = getProgramClass(peserta.program);
-        const avatarBg = getAvatarColor(peserta.name);
-        const pesertaId = String(peserta.id || '').replace(/'/g, "\\'");
-        const pesertaHtml = `
-            <div class="col-lg-4 col-md-6 mb-4">
-                <div class="card peserta-card h-100" role="button" tabindex="0" onclick="showPesertaDetail('${pesertaId}')" onkeydown="handlePesertaCardKeydown(event, '${pesertaId}')">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="peserta-avatar me-3" style="background-color: ${avatarBg}">
-                                ${peserta.name.charAt(0).toUpperCase()}
-                            </div>
-                            <div class="flex-grow-1">
-                                <h6 class="card-title mb-1">${peserta.name}</h6>
-                                <small class="text-muted">${peserta.email}</small>
-                            </div>
-                            <span class="program-badge ${programClass}">
-                                ${getProgramIcon(peserta.program)}
-                            </span>
-                        </div>
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <small class="text-muted">Progress</small>
-                                <small class="fw-bold">${peserta.progress}%</small>
-                            </div>
-                            <div class="progress" style="height: 6px;">
-                                <div class="progress-bar bg-primary" role="progressbar" 
-                                     style="width: ${peserta.progress}%"></div>
-                            </div>
-                        </div>
-                        <div class="row text-center small">
-                            <div class="col-4">
-                                <div class="text-muted">Awal</div>
-                                <div class="fw-bold">${peserta.initialWeight ?? '-'}kg</div>
-                            </div>
-                            <div class="col-4">
-                                <div class="text-muted">Saat Ini</div>
-                                <div class="fw-bold">${peserta.currentWeight ?? '-'}kg</div>
-                            </div>
-                            <div class="col-4">
-                                <div class="text-muted">Target</div>
-                                <div class="fw-bold">${peserta.targetWeight ?? '-'}kg</div>
-                            </div>
-                        </div>
-                        <hr>
-                        <div class="d-flex justify-content-between align-items-center small text-muted">
-                            <span>Bergabung: ${formatDate(peserta.joinDate)}</span>
-                            <span class="${isActive(peserta) ? 'text-success' : 'text-warning'}">
-                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>
-                                ${isActive(peserta) ? 'Aktif' : 'Tidak Aktif'}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        container.innerHTML += pesertaHtml;
-    });
-}
-
-function handlePesertaCardKeydown(event, pesertaId) {
-    if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        showPesertaDetail(pesertaId);
-    }
-}
-
-function fetchDashboardJsonp(action, params = {}) {
-    return new Promise((resolve) => {
-        const callbackName = `dashboard_cb_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-        const script = document.createElement('script');
-        const searchParams = new URLSearchParams({
-            action,
-            ...params,
-            callback: callbackName
-        });
-        const cleanup = () => {
-            delete window[callbackName];
-            if (script.parentNode) {
-                script.parentNode.removeChild(script);
-            }
-        };
-        window[callbackName] = function(response) {
-            cleanup();
-            resolve(response || { status: 'error', message: 'Respons server tidak valid.' });
-        };
-        script.onerror = function() {
-            cleanup();
-            resolve({ status: 'error', message: 'Gagal menghubungi server.' });
-        };
-        script.src = `${URL_dbProgram}?${searchParams.toString()}`;
-        document.body.appendChild(script);
-    });
-}
-
 function normalizePesertaWhatsAppNumber(phoneNumber) {
     const digitsOnly = String(phoneNumber || '').replace(/\D/g, '');
 
@@ -932,1067 +984,300 @@ function normalizePesertaWhatsAppNumber(phoneNumber) {
     return digitsOnly;
 }
 
-function buildPesertaFollowUpMessage(template, peserta) {
-    const mainMessage = String(template || '')
-        .replace(/\{nama\}/gi, peserta?.name || 'Peserta')
-        .replace(/\{program\}/gi, peserta?.program || '-')
-        .replace(/\{phone\}/gi, peserta?.phone || '-');
-
-    const sponsorName = peserta?.sponsorName || 'sponsor';
-    const sponsorPhone = peserta?.sponsorPhone || '-';
-    const hasFooter = /balas pesan ini ke/i.test(mainMessage);
-
-    if (hasFooter || (!peserta?.sponsorName && !peserta?.sponsorPhone)) {
-        return mainMessage;
-    }
-    // Untuk memberikan pesan catatan di bawah pesan utama
-    return `${mainMessage}\n\n---------------------------------------------------------`+
-    `\nNB: Balas pesan ke`+
-    `\nCoach ${sponsorName} \n`+
-    `*WA : ${sponsorPhone}*`;
+function compose61() {
+  const a = chosen61();
+  if (!a.length) return toast('Pilih penerima terlebih dahulu');
+  box('FollowUp · ' + a.length + ' penerima', '<small>Periksa pesan lalu buka WhatsApp untuk setiap penerima.</small><label>Pesan<textarea rows=4 id=message>Halo {nama}, saya ingin menindaklanjuti ' + (page === 5 ? 'pendaftaran Anda.' : page === 7 ? 'hasil evaluasi WE Anda.' : 'perkembangan program Anda.') + '</textarea></label><small>Gunakan {nama} dan {sponsor} untuk personalisasi.</small><div id=msgPreview class=tip></div><div class=actions>' + btn('Batal', 'closeBox()') + '<button class=hot id=send61>Siapkan WhatsApp</button></div>');
+  const preview = () => {
+    $('msgPreview').innerHTML = a.map(r => '<b>' + esc(r.name) + '</b><p>' + esc($('message').value.replaceAll('{nama}', r.name).replaceAll('{sponsor}', owner(r.owner))) + '</p>').join('');
+  };
+  $('message').oninput = preview;
+  preview();
+  $('send61').onclick = () => {
+    if (!$('message').value.trim()) return $('error').textContent = 'Tulis pesan terlebih dahulu.';
+    box('Pilih penerima', a.map(r => {
+      const hp = normalizePesertaWhatsAppNumber(r.phone).replace(/^8/, '628');
+      const msg = $('message').value.replaceAll('{nama}', r.name).replaceAll('{sponsor}', owner(r.owner));
+      return '<p>' + esc(r.name) + ' · ' + (/^62[0-9]{8,13}$/.test(hp) ? '<a target="_blank" rel="noopener noreferrer" href="https://wa.me/' + hp + '?text=' + encodeURIComponent(msg) + '">Buka WhatsApp</a>' : 'Periksa nomor HP') + '</p>';
+    }).join(''));
+  };
+}
+const profileFields = {
+  user: 'User ID',
+  name: 'Nama lengkap',
+  gender: 'Jenis kelamin',
+  birth: 'Tanggal lahir',
+  ...address61,
+  holder: 'Atas nama rekening 1',
+  bank: 'Nama bank 1',
+  number: 'Nomor rekening 1',
+  holder2: 'Atas nama rekening 2',
+  bank2: 'Nama bank 2',
+  number2: 'Nomor rekening 2',
+  alias: 'Kode referral',
+  herbalife: 'Link Member Herbalife'
+};
+// Profil milik pemilik sesi aktif.
+function referral61(mode = '') {
+  const saved = db.profiles.find(x => x.id === uid),
+    r = mode === 'new' ? {} : saved || {},
+    locked = !!saved && !mode;
+  $('view').innerHTML = '<div class="row gap">' + btn('Daftar kode & sponsor', "go(6,'refs')") + '</div><section><div class=spread><h2>Setup Data Referral</h2><div class=row>' + btn('+ Input', "referral61('new')") + btn('Edit', "referral61('edit')") + btn('Panduan Referral', call('box', 'Panduan Referral', '<p>Isi profil dan rekening. Gunakan kode unik dengan huruf, angka, garis bawah atau tanda hubung. Tempel Link Member Herbalife milik Anda, buat tautan lalu simpan. Pastikan nama sponsor sesuai di halaman Herbalife.</p>')) + '</div></div><div class=tip>Pratinjau link referral <b id=refLink></b></div><small>Isi Link Member Herbalife Anda sendiri. Kode referral dan link Herbalife wajib diisi. Satu profil per akun. Input baru mengganti profil akun ini saat disimpan.</small><form id=refForm>' + [0, 11, 17].map((n, i) => '<h3 class=gap>' + ['Data profil', 'Data perbankan', 'Link referral'][i] + '</h3><div class=pair>' + Object.entries(profileFields).slice(n, [11, 17, 19][i]).map(([k, t]) => '<label>' + t + (k === 'gender' ? '<select id=pgender ' + (locked ? 'disabled' : '') + '>' + options(['', 'Pria', 'Wanita'], r.gender) + '</select>' : '<input id="p' + k + '" type="' + (k === 'birth' ? 'date' : k === 'mail' ? 'email' : k === 'herbalife' ? 'url' : 'text') + '" ' + (locked || k === 'user' ? 'readonly ' : '') + (['name', 'alias', 'herbalife'].includes(k) ? 'required ' : '') + ' value="' + esc(r[k] ?? (k === 'user' ? uid : k === 'name' ? me().name : '')) + '">') + '</label>').join('') + '</div>').join('') + '<p id=feedback61></p><div class=actions>' + btn('Buat link referral', 'make61()') + btn('Salin link', 'copy61()') + (locked ? '' : '<button class=hot>Simpan</button>') + '</div></form></section>';
+  $('pherbalife').placeholder = 'https://accounts.myherbalife.com/Account/Create?...';
+  $('pherbalife').oninput = () => $('refLink').textContent = '';
+  if (r.alias) make61();
+  $('palias').oninput = () => $('refLink').textContent = '';
+  $('refForm').onsubmit = e => {
+    e.preventDefault();
+    if (locked || !make61()) return;
+    const x = {
+      id: uid
+    };
+    Object.keys(profileFields).forEach(k => x[k] = $('p' + k).value.trim());
+    db.profiles = db.profiles.filter(z => z.id !== uid);
+    db.profiles.push(x);
+    save('Profil referral disimpan');
+  };
+}
+function make61() {
+  const a = $('palias').value.trim();
+  if (!/^[a-z0-9_-]{2,40}$/i.test(a) || db.profiles.some(r => r.id !== uid && r.alias.toLowerCase() === a.toLowerCase())) {
+    $('feedback61').textContent = 'Gunakan kode unik 2 sampai 40 karakter tanpa spasi.';
+    return false;
+  }
+  if (!valid63($('pherbalife').value.trim())) {
+    $('feedback61').textContent = 'Masukkan URL pendaftaran accounts.myherbalife.com dengan satu SponsorId. Gunakan link milik Anda.';
+    return false;
+  }
+  $('feedback61').textContent = '';
+  $('refLink').textContent = 'https://www.beratidealku.com/?ref=' + a;
+  return true;
+}
+async function copy61() {
+  if (!make61()) return;
+  try {
+    await navigator.clipboard.writeText($('refLink').textContent);
+    toast('Tautan disalin');
+  } catch {
+    box('Salin secara manual', '<input readonly value="' + esc($('refLink').textContent) + '" onfocus="this.select()">');
+  }
+}
+function valid63(link) {
+  try {
+    if (typeof link !== 'string' || /[\s\\]/.test(link)) return false;
+    const u = new URL(link),
+      ids = [...u.searchParams.keys()].filter(k => k.toLowerCase() === 'sponsorid');
+    return u.origin === 'https://accounts.myherbalife.com' && !u.username && !u.password && u.pathname === '/Account/Create' && !u.hash && ids.length === 1 && !!u.searchParams.get('SponsorId')?.trim();
+  } catch {
+    return false;
+  }
+}
+function discount63(id, joined = false) {
+  const p = visible('people').find(x => x.id === id);
+  if (!p || !(can(2) || joined && can(6))) return;
+  const profile = valid63(p.product64) ? {
+    herbalife: p.product64
+  } : null;
+  box('Dapatkan Diskon', '<small>FIT Challenge · Tampilan peserta</small><h2>' + esc(p.name) + '</h2><div class=hero><b>Sponsor FIT Challenge · ' + esc(owner(p.owner)) + '</b><small>' + esc(p.refAlias ? 'Kode referral saat daftar · ' + p.refAlias : 'Berdasarkan data peserta') + '</small></div><div class=gap><h3>Pendaftaran Member Herbalife</h3><p>Periksa nama sponsor di halaman Herbalife sebelum menyelesaikan pendaftaran.</p></div>' + (profile ? '<details><summary>Lihat tujuan Beli Produk</summary><p>' + esc(profile.herbalife) + '</p></details><a class=buy63 href="' + esc(profile.herbalife) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Beli Produk ↗</a><small>Tombol membuka situs Herbalife yang sebenarnya di tab baru.</small>' : '<div class=tip>Link Member Herbalife sponsor belum tersedia atau tidak valid. Hubungi sponsor Anda.</div><button disabled>Beli Produk</button>'));
 }
 
-function showPesertaFollowUpStatus(type, message, duration = 4000) {
-    const box = document.getElementById('pesertaFollowUpStatusBox');
-    const icon = document.getElementById('pesertaFollowUpStatusIcon');
-    const text = document.getElementById('pesertaFollowUpStatusText');
-    if (!box || !icon || !text) return;
-    box.classList.remove('notification-success', 'notification-warning', 'notification-error');
-    icon.className = 'pesan-notif-icon me-2';
-    if (type === 'success') {
-        box.classList.add('notification-success');
-        icon.classList.add('fas', 'fa-check-circle');
-    } else if (type === 'error') {
-        box.classList.add('notification-error');
-        icon.classList.add('fas', 'fa-times-circle');
-    } else {
-        box.classList.add('notification-warning');
-        icon.classList.add('fas', 'fa-exclamation-triangle');
+// Komunikasi dengan deployment yang sama seperti halaman login.
+const master64 = ['foods', 'units', 'products', 'recipes', 'plans', 'meals', 'quiz', 'media', 'follow'];
+let revision64 = '',
+  busy64 = false,
+  baseline64;
+async function api64(data = {}, op = 'manage64') {
+  const token = sessionStorage.getItem('dash64');
+  if (!token) {
+    location.replace('./loginBeratideal.html');
+    throw Error('Silakan login kembali.');
+  }
+  if (!isBeratidealkuScriptUrl(URL_loginBeratideal)) throw Error('Periksa konfigurasi URL login.');
+  const response = await fetch(URL_loginBeratideal, {
+    method: 'POST',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(90000),
+    headers: {
+      'Content-Type': 'text/plain;charset=UTF-8'
+    },
+    body: JSON.stringify({
+      client: 'web36',
+      op,
+      token,
+      ...data
+    })
+  });
+  const out = await response.json();
+  if (!out.ok) {
+    if (/Sesi berakhir/i.test(out.message)) {
+      sessionStorage.removeItem('dash64');
+      location.replace('./loginBeratideal.html');
     }
-    text.textContent = message;
-    box.style.display = 'inline-flex';
-    if (showPesertaFollowUpStatus.timeoutId) {
-        clearTimeout(showPesertaFollowUpStatus.timeoutId);
-    }
-    showPesertaFollowUpStatus.timeoutId = window.setTimeout(() => {
-        box.style.display = 'none';
-    }, duration);
+    throw Error(out.message || 'Permintaan ditolak.');
+  }
+  return out;
 }
-
-async function handlePesertaFollowUp(pesertaId) {
-    const peserta = pesertaData.find((item) => item.id == pesertaId);
-    if (!peserta) {
-        showPesertaFollowUpStatus('warning', 'Data peserta tidak ditemukan.');
-        return;
-    }
-    const waMessageInput = document.getElementById('pesertaWaMessage');
-    const followUpButton = document.getElementById('pesertaFollowUpButton');
-    const messageTemplate = waMessageInput ? waMessageInput.value.trim() : '';
-    const waNumber = normalizePesertaWhatsAppNumber(peserta.phone);
-    if (!messageTemplate) {
-        showPesertaFollowUpStatus('warning', 'Silakan isi pesan terlebih dahulu.');
-        waMessageInput?.focus();
-        return;
-    }
-    if (!waNumber || waNumber.length < 10 || waNumber.length > 15) {
-        showPesertaFollowUpStatus('warning', 'Nomor WhatsApp peserta tidak valid.');
-        return;
-    }
-    const finalMessage = buildPesertaFollowUpMessage(messageTemplate, peserta);
-    if (followUpButton) {
-        followUpButton.disabled = true;
-        followUpButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Mengirim...';
-    }
+async function logout() {
+  try {
+    await api64({}, 'logout');
+  } finally {
+    sessionStorage.removeItem('dash64');
+    location.replace('./loginBeratideal.html');
+  }
+}
+async function load64(quick = false) {
+  const start = performance.now();
+  const result = await api64(quick ? {fitOnly:true} : {});
+  const received = performance.now();
+  fitOnly = result.fitOnly === true;
+  uid = result.uid;
+  live6716 = result.live;
+  db = result.db;
+  // REFERRAL berisi profil pemilik kode. Nama pemilik tetap dipakai saat mengaitkan sponsor.
+  for (const row of db.refs) row.sponsorId = row.owner;
+  if (!fitOnly && !result.rev && admin()) {
+    db.foods = food.map(([id, name, e, p]) => ({
+      id,
+      name,
+      e: String(e),
+      p: String(p)
+    }));
+    db.plans = menus.flatMap((m, d) => m.map((c, i) => ({
+      id: 'm' + d + '-' + i,
+      day: String(d + 1),
+      time: times[i],
+      normal: c[0],
+      combo: c[1],
+      alt: c[2] || ''
+    })));
+  }
+  baseline64 = structuredClone(db);
+  revision64 = result.rev;
+  if (!can(page)) {
+    page = titles.findIndex((_, i) => can(i));
+    tab = '';
+  }
+  selection61.clear();
+  draw();
+  console.info('Dashboard', fitOnly ? 'Fit Tracker' : 'Lengkap',
+    {permintaanMs:Math.round(received-start), tampilanMs:Math.round(performance.now()-received)});
+}
+async function reload64() {
+  if (busy64) return;
+  busy64 = true;
+  $('app').textContent = 'Memuat dashboard…';
+  try {
+    await load64(page === 0);
+  } catch (e) {
+    $('app').innerHTML = '<section><h2>Dashboard belum dapat dimuat</h2><p>' + esc(e.message) + '</p>' + btn('Coba lagi', 'reload64()') + '</section>';
+    $('exit').textContent = 'Keluar';
+  } finally {
+    busy64 = false;
+  }
+}
+async function save(note, key = tab || keys[page], value) {
+  if (busy64) return;
+  busy64 = true;
+  const change = key === 'refs' ? 'profiles' : key;
+  if (!value) value = change === 'profiles' ? db.profiles.find(x => x.id === uid) : db[change];
+  document.body.inert = true;
+  const button = document.querySelector('#editor button.hot,#new64 button.hot,#pair64 button.hot,#refForm button.hot,#importNow,#deleteNow');
+  if (button) button.innerHTML = '<span class=spin64></span>';
+  let committed = false;
+  try {
+    await api64(!revision64 && master64.includes(change) ? {
+      change: 'restore',
+      value: Object.fromEntries(master64.map(k => [k, db[k]])),
+      rev: ''
+    } : {
+      change,
+      value,
+      rev: revision64
+    });
+    committed = true;
+    await load64();
+    closeBox();
+    toast(note);
+  } catch (e) {
+    db = structuredClone(baseline64);
+    closeBox();
+    draw();
+    box('Periksa penyimpanan', '<p>' + esc(committed ? 'Perubahan disimpan. Muat ulang untuk melihat data terbaru.' : e.message) + '</p>' + btn('Muat ulang', 'closeBox();reload64()'));
+  } finally {
+    document.body.inert = false;
+    busy64 = false;
+  }
+}
+async function preview(id) {
+  const r = db.media.find(x => x.id === id);
+  box(r.name, '<p>' + esc(r.note) + '</p><div id=player64>Memuat berkas…</div>');
+  const node = $('player64');
+  if (!r.asset) {
+    node.textContent = 'Belum ada berkas.';
+    return;
+  }
+  try {
+    const out = await api64({
+      asset: r.asset
+    });
+    node.innerHTML = out.file.startsWith('data:application/pdf;') ? '<iframe title="Materi PDF"></iframe>' : '<video controls></video>';
+    node.firstChild.src = out.file;
+  } catch (e) {
+    node.textContent = e.message;
+  }
+}
+function backup() {
+  $('view').innerHTML = '<section><h2>Master dashboard</h2><p>Mencakup nutrisi, materi, soal dan jadwal. Berkas media tetap di Drive. Data transaksi dan akun tidak ikut disalin.</p>' + btn('Download JSON', 'download64()', 'hot') + '<label>Pulihkan dari file JSON<input id=restore type=file accept=".json"></label></section>';
+  $('restore').onchange = async e => {
     try {
-        const response = await fetchDashboardJsonp('sendFollowUpWACRM', {
-            target: waNumber,
-            message: finalMessage
-        });
-        if (!response || response.status !== 'success') {
-            showPesertaFollowUpStatus('warning', (response && response.message) || 'Pesan gagal dikirim.');
-            return;
-        }
-        showPesertaFollowUpStatus('success', 'Pesan sudah terkirim.');
-    } finally {
-        if (followUpButton) {
-            followUpButton.disabled = false;
-            followUpButton.innerHTML = '<i class="fab fa-whatsapp me-1"></i>Follow Up';
-        }
+      const x = JSON.parse(await e.target.files[0].text());
+      if (x.version !== 64 || !master64.every(k => Array.isArray(x.data[k]))) throw Error();
+      box('Ganti master dashboard?', '<p>Seluruh data master saat ini akan diganti dengan isi cadangan.</p>' + btn('Batal', 'closeBox()') + '<button id=restore64 class=danger>Pulihkan</button>');
+      $('restore64').onclick = () => save('Master dipulihkan', 'restore', x.data);
+    } catch {
+      toast('File cadangan tidak sesuai R64.');
     }
+  };
 }
-
-// Programs Rendering
-function renderPrograms() {
-    const container = document.getElementById('program-details-container');
-    const programStats = getProgramStats();
-    container.innerHTML = '';
-    programStats.forEach(program => {
-        const programHtml = `
-            <div class="card mb-4">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center">
-                            <span class="badge ${program.badgeClass} me-3">
-                                <i class="${program.icon}"></i>
-                            </span>
-                            <div>
-                                <h5 class="mb-1">${program.name}</h5>
-                                <p class="text-muted mb-0">${program.description}</p>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <h4 class="mb-0">${program.participants}</h4>
-                            <small class="text-muted">Peserta</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-8">
-                            <h6>Tingkat Penyelesaian Modul</h6>
-                            <div id="modules-${program.id}" class="mb-3">
-                                <!-- Modules will be loaded here -->
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <h6>Status Program</h6>
-                            <div class="d-flex justify-content-between mb-2">
-                                <span>Tingkat Penyelesaian:</span>
-                                <strong>${program.completionRate}%</strong>
-                            </div>
-                            <div class="d-flex justify-content-between mb-2">
-                                <span>Rata-rata Progres:</span>
-                                <strong>${program.avgProgress}%</strong>
-                            </div>
-                            <div class="d-flex justify-content-between mb-2">
-                                <span>Peserta Aktif:</span>
-                                <strong>${program.activePeserta}</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        container.innerHTML += programHtml;
+function download64() {
+  const data = Object.fromEntries(master64.map(k => [k, db[k]]));
+  download('Master-R64.json', JSON.stringify({
+    version: 64,
+    data
+  }), 'application/json');
+}
+function tests() {
+  $('view').innerHTML = '<section><h2>Pemeriksaan data sesi</h2>' + table(['Sumber', 'Hasil'], [['Sesi', esc(uid)], ['PROGRAM', db.people.length + ' peserta'], ['DATAKONSUMEN', db.crm.length + ' baris'], ['DAFTAR', db.orders.length + ' pesanan'], ['DataWE', db.we.length + ' prospek'], ['Referral', db.refs.length + ' profil'], ['Peserta tanpa link sponsor', db.people.filter(p => !p.product64).length + ' peserta']]) + '<p>Gunakan Muat ulang untuk membaca ulang server.</p></section>';
+}
+window.addEventListener('pageshow', e => {
+  if (e.persisted) location.reload();
+});
+reload64();
+function bindAccount64(i) {
+  const r = data61[i];
+  if (!admin() || page !== 12 || !r) return;
+  const candidates = db.candidates.filter(([id]) => !r.user || r.user === '-' || id === r.user.toLowerCase());
+  const owners = db.refs.filter(x => x.status.toUpperCase() === 'AKTIF' && (!r.bound || x.owner === r.bound)).map(x => [x.owner, x.prospect + ' · ' + x.owner]);
+  box('Hubungkan akun peserta', '<p>' + esc(r.name) + ' · ' + esc(r.number) + '</p><p>Pastikan pengguna dan sponsor sudah benar. Sponsor yang terikat tidak dapat diganti di sini.</p><form id=pair64><label>Peserta<select required id=participant64>' + options([['', 'Pilih akun'], ...candidates], '') + '</select></label><label>Sponsor<select required id=owner64>' + options([['', 'Pilih sponsor'], ...owners], r.bound) + '</select></label><div class=actions><button class=hot>Simpan</button></div></form>');
+  $('pair64').onsubmit = e => {
+    e.preventDefault();
+    save('Akun dihubungkan', 'bind', {
+      number: r.number,
+      user: $('participant64').value,
+      owner: $('owner64').value
     });
-
-    programStats.forEach(program => {
-        renderProgramModules(program);
-    });
+  };
+}
+function newAccount64(role) {
+  if (!admin()) return;
+  const participant = role === 'peserta';
+  box(participant ? 'Tambah akun peserta' : 'Tambah user', '<form id=new64><label>User ID<input name=login required pattern="[a-z][a-z0-9._\\-]{5,29}" placeholder="6 sampai 30 karakter, mulai dengan huruf kecil"></label><label>Nama lengkap<input name=name required maxlength=100></label><label>Email<input type=email name=mail required></label><label>WhatsApp<input type=tel name=phone required pattern="[0-9]{9,15}"></label><label>Kata sandi<input name=pass type=password required minlength=12 maxlength=72 autocomplete=new-password placeholder="Minimal 12 karakter"></label><label>Level<select name=role>' + (participant ? '<option value=peserta>Peserta</option>' : '<option value=member>Member</option><option value=admin>Admin</option>') + '</select></label><p>' + (participant ? 'Setelah menyimpan, hubungkan pesanan di FollowUp CRM.' : 'Member baru mendapat akses Fit Tracker, Peserta, Aktivitas dan Referral. Admin memiliki akses penuh.') + '</p><div class=actions><button class=hot>Simpan</button></div></form>');
+  $('new64').onsubmit = e => {
+    e.preventDefault();
+    const x = Object.fromEntries(new FormData(e.currentTarget));
+    save('Akun dibuat', 'newUser', x);
+  };
 }
 
-// Analytics Rendering
-function renderAnalytics() {
-    renderAnalyticsSummaryCards();
-    renderAnalyticsInsights();
-    renderModuleSpotlight();
-    const topPerformers = getTopPerformersData();
-    
-    const topPerformersContainer = document.getElementById('top-performers');
-    topPerformersContainer.innerHTML = '';
-
-    if (topPerformers.length === 0) {
-        topPerformersContainer.innerHTML = '<p class="text-muted mb-0">Belum ada data peserta.</p>';
-        updateMonthlyTrendChart();
-        updateCompletionFunnelChart();
-        updateActivityStatusChart();
-        return;
-    }
-    topPerformers.forEach((peserta, index) => {
-        const medalClass = index === 0 ? 'bg-warning text-dark' : index === 1 ? 'bg-secondary' : index === 2 ? 'bg-danger' : 'bg-primary';
-        const performerHtml = `
-            <div class="d-flex align-items-center mb-3">
-                <div class="me-3">
-                    <span class="badge ${medalClass}">#${index + 1}</span>
-                </div>
-                <div class="flex-grow-1">
-                    <h6 class="mb-1">${peserta.name}</h6>
-                    <small class="text-muted">${peserta.program} | ${buildTopPerformerMetricText(peserta)}</small>
-                </div>
-                <div class="text-end">
-                    <strong>${peserta.performanceScore ?? peserta.progress}%</strong>
-                </div>
-            </div>
-        `;
-        topPerformersContainer.innerHTML += performerHtml;
-    });
-    
-    // Update monthly trend chart
-    updateMonthlyTrendChart();
-    updateCompletionFunnelChart();
-    updateActivityStatusChart();
-}
-
-// Chart Functions
-function initializeCharts() {
-    // Weekly Activity Chart
-    const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
-    charts.weekly = new Chart(weeklyCtx, {
-        type: 'bar',
-        data: {
-            labels: Array.from({ length: 10 }, (_, index) => `Modul ${index + 1}`),
-            datasets: [{
-                label: 'Peserta Menyelesaikan Modul',
-                data: Array(10).fill(0),
-                backgroundColor: 'rgba(13, 110, 253, 0.8)',
-                borderColor: 'rgba(13, 110, 253, 1)',
-                borderWidth: 1,
-                borderRadius: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-    // Program Distribution Chart
-    const programCtx = document.getElementById('programChart').getContext('2d');
-    charts.program = new Chart(programCtx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Belum ada data'],
-            datasets: [{
-                data: [1],
-                backgroundColor: [
-                    'rgba(220, 53, 69, 0.8)',
-                    'rgba(25, 135, 84, 0.8)',
-                    'rgba(13, 110, 253, 0.8)',
-                    'rgba(255, 193, 7, 0.8)'
-                ],
-                borderColor: [
-                    'rgba(220, 53, 69, 1)',
-                    'rgba(25, 135, 84, 1)',
-                    'rgba(13, 110, 253, 1)',
-                    'rgba(255, 193, 7, 1)'
-                ],
-                borderWidth: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }
-    });
-    const completionFunnelCtx = document.getElementById('completionFunnelChart');
-    if (completionFunnelCtx) {
-        charts.completionFunnel = new Chart(completionFunnelCtx.getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: ['Mulai Modul 1', 'Capai Modul 5', 'Selesai Modul 10'],
-                datasets: [{
-                    label: 'Jumlah Peserta',
-                    data: [0, 0, 0],
-                    backgroundColor: [
-                        'rgba(13, 110, 253, 0.85)',
-                        'rgba(25, 135, 84, 0.85)',
-                        'rgba(255, 193, 7, 0.85)'
-                    ],
-                    borderRadius: 10,
-                    borderSkipped: false
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    }
-    const activityStatusCtx = document.getElementById('activityStatusChart');
-    if (activityStatusCtx) {
-        charts.activityStatus = new Chart(activityStatusCtx.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Aktif 7 Hari', 'Perlu Follow Up'],
-                datasets: [{
-                    data: [0, 0],
-                    backgroundColor: [
-                        'rgba(25, 135, 84, 0.85)',
-                        'rgba(220, 53, 69, 0.85)'
-                    ],
-                    borderColor: [
-                        'rgba(25, 135, 84, 1)',
-                        'rgba(220, 53, 69, 1)'
-                    ],
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-    }
-}
-
-function updateCharts() {
-    // Update weekly chart with real data
-    if (charts.weekly) {
-        const moduleStats = Array.isArray(analytics.moduleCompletions) ? analytics.moduleCompletions : [];
-        charts.weekly.data.labels = moduleStats.length
-            ? moduleStats.map(item => item.label)
-            : Array.from({ length: 10 }, (_, index) => `Modul ${index + 1}`);
-        charts.weekly.data.datasets[0].data = calculateWeeklyActivity();
-        charts.weekly.update();
-    }
-    // Update program chart with real data
-    if (charts.program) {
-        const programStats = getProgramStats();
-        charts.program.data.labels = programStats.length
-            ? programStats.map(p => p.name)
-            : ['Belum ada data'];
-        charts.program.data.datasets[0].data = programStats.length
-            ? programStats.map(p => p.participants)
-            : [1];
-        charts.program.update();
-    }
-}
-
-function updateMonthlyTrendChart() {
-    const monthlyCtx = document.getElementById('monthlyTrendChart');
-    if (!monthlyCtx) return;
-    if (charts.monthly) {
-        charts.monthly.destroy();
-    }
-    charts.monthly = new Chart(monthlyCtx.getContext('2d'), {
-        type: 'line',
-        data: {
-            labels: (analytics.monthlyTrend || []).map(item => item.label),
-            datasets: [{
-                label: 'Rata-rata Progress',
-                data: (analytics.monthlyTrend || []).map(item => item.avgProgress),
-                borderColor: 'rgba(13, 110, 253, 1)',
-                backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 100
-                }
-            }
-        }
-    });
-}
-
-function updateCompletionFunnelChart() {
-    if (!charts.completionFunnel) return;
-    const overview = analytics.completionOverview || {};
-    charts.completionFunnel.data.datasets[0].data = [
-        overview.started || 0,
-        overview.reachedHalfway || 0,
-        overview.finished || 0
-    ];
-    charts.completionFunnel.update();
-}
-
-function updateActivityStatusChart() {
-    if (!charts.activityStatus) return;
-    const activeCount = pesertaData.filter(item => item.isActive).length;
-    const inactiveCount = Math.max(pesertaData.length - activeCount, 0);
-    charts.activityStatus.data.datasets[0].data = [activeCount, inactiveCount];
-    charts.activityStatus.update();
-}
-
-// Form Handlers
-async function handleAddPeserta(event) {
-    event.preventDefault();
-    const formData = {
-        name: document.getElementById('pesertaName').value,
-        email: document.getElementById('pesertaEmail').value,
-        program: document.getElementById('pesertaProgram').value,
-        initialWeight: parseFloat(document.getElementById('initialWeight').value),
-        targetWeight: parseFloat(document.getElementById('targetWeight').value),
-        currentWeight: parseFloat(document.getElementById('initialWeight').value),
-        progress: 0,
-        joinDate: new Date().toISOString().split('T')[0],
-        lastActivity: new Date().toISOString().split('T')[0]
-    };
-    try {
-        // Add to Google Sheets
-        await addPesertaToSheets(formData);
-        // Add to local data
-        formData.id = Date.now();
-        pesertaData.push(formData);
-        // Close modal and refresh
-        const modal = bootstrap.Modal.getInstance(document.getElementById('addPesertaModal'));
-        modal.hide();
-        // Reset form
-        document.getElementById('addPesertaForm').reset();
-        // Refresh current page
-        renderCurrentPage();
-        showToast('Peserta berhasil ditambahkan!', 'success');
-    } catch (error) {
-        console.error('Error adding peserta:', error);
-        showToast('Error menambahkan peserta: ' + error.message, 'error');
-    }
-}
-
-// Peserta Detail Modal
-function showPesertaDetail(pesertaId) {
-    const peserta = pesertaData.find(s => s.id == pesertaId);
-    if (!peserta) return;
-    
-    const modalElement = document.getElementById('pesertaDetailModal');
-    const modal = new bootstrap.Modal(modalElement);
-    document.getElementById('pesertaDetailTitle').textContent = peserta.name;
-    
-    const detailHtml = `
-        <div class="peserta-detail-layout">
-            <div class="peserta-detail-section">
-                <h6 class="mb-3">Progress Overview</h6>
-                <div class="mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Progress Keseluruhan</span>
-                        <strong>${peserta.progress}%</strong>
-                    </div>
-                    <div class="progress mb-3" style="height: 10px;">
-                        <div class="progress-bar" style="width: ${peserta.progress}%"></div>
-                    </div>
-                </div>
-                
-                <div class="peserta-detail-chart-wrap">
-                    <h6 class="mb-3">Weight Progress</h6>
-                    <div class="peserta-detail-chart-canvas">
-                        <canvas id="pesertaWeightChart"></canvas>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="peserta-detail-section">
-                <h6 class="mb-3">Informasi Peserta</h6>
-                <div class="table-responsive">
-                    <table class="table table-sm peserta-detail-table align-middle mb-0">
-                    <tr>
-                        <td>Email</td>
-                        <td>${peserta.email}</td>
-                    </tr>
-                    <tr>
-                        <td>Program</td>
-                        <td><span class="program-badge ${getProgramClass(peserta.program)}">${peserta.program}</span></td>
-                    </tr>
-                    <tr>
-                        <td>Berat Awal</td>
-                        <td>${peserta.initialWeight ?? '-'} kg</td>
-                    </tr>
-                    <tr>
-                        <td>Berat Saat Ini</td>
-                        <td>${peserta.currentWeight ?? '-'} kg</td>
-                    </tr>
-                    <tr>
-                        <td>Target Berat</td>
-                        <td>${peserta.targetWeight ?? '-'} kg</td>
-                    </tr>
-                    <tr>
-                        <td>Bergabung</td>
-                        <td>${formatDate(peserta.joinDate)}</td>
-                    </tr>
-                    <tr>
-                        <td>Aktivitas Terakhir</td>
-                        <td>${formatDate(peserta.lastActivity)}</td>
-                    </tr>
-                    <tr>
-                        <td>Skor Performa</td>
-                        <td>${peserta.performanceScore ?? '-'} / 100</td>
-                    </tr>
-                    </table>
-                </div>
-                
-                <div class="mt-3">
-                    <label for="pesertaWaMessage" class="form-label mb-2">
-                        <strong>Pesan Follow Up WhatsApp</strong>
-                    </label>
-                    <div class="followupcrm-message-input">
-                        <textarea
-                            class="form-control"
-                            id="pesertaWaMessage"
-                            rows="4"
-                            placeholder="Contoh: Halo {nama}, bagaimana progres Anda di program {program} hari ini?"
-                        ></textarea>
-                        <div class="peserta-followup-actions mt-2">
-                            <div class="followupwe-message-footer peserta-followup-buttons">
-                                <button type="button" class="btn btn-success btn-sm" id="pesertaFollowUpButton" onclick="handlePesertaFollowUp('${peserta.id}')">
-                                    <i class="fab fa-whatsapp me-1"></i>Follow Up
-                                </button>
-                                <button
-                                    class="btn btn-outline-primary btn-sm followupcrm-emoji-button"
-                                    type="button"
-                                    data-emoji-target="pesertaWaMessage"
-                                    data-emoji-title="Pilih Emoji Follow Up Peserta"
-                                >
-                                    😊 <span class="ms-2">Insert Emoji</span>
-                                </button>
-                            </div>
-                            <div id="pesertaFollowUpStatusBox" class="notification-message peserta-followup-status">
-                                <i id="pesertaFollowUpStatusIcon" class="pesan-notif-icon me-2"></i>
-                                <span id="pesertaFollowUpStatusText"></span>
-                            </div>
-                        </div>
-                        <div class="form-text mb-0">
-                            Gunakan <code>{nama}</code> untuk nama peserta dan <code>{program}</code> untuk nama program. Footer sponsor akan ditambahkan otomatis.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    document.getElementById('pesertaDetailBody').innerHTML = detailHtml;
-    modalElement.addEventListener('shown.bs.modal', function handleShown() {
-        createPesertaWeightChart(peserta);
-    }, { once: true });
-    modalElement.addEventListener('hidden.bs.modal', function handleHidden() {
-        if (charts.pesertaWeight) {
-            charts.pesertaWeight.destroy();
-            charts.pesertaWeight = null;
-        }
-    }, { once: true });
-    modal.show();
-}
-
-function createPesertaWeightChart(peserta) {
-    const ctx = document.getElementById('pesertaWeightChart');
-    if (!ctx) return;
-    if (charts.pesertaWeight) {
-        charts.pesertaWeight.destroy();
-    }
-    // Build grafik progres berat dari histori peserta yang tersedia
-    const weeklyProgress = generateWeeklyProgress(peserta);
-    charts.pesertaWeight = new Chart(ctx.getContext('2d'), {
-        type: 'line',
-        data: {
-            labels: weeklyProgress.labels,
-            datasets: [{
-                label: 'Berat Badan (kg)',
-                data: weeklyProgress.data,
-                borderColor: 'rgba(13, 110, 253, 1)',
-                backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: false
-                }
-            }
-        }
-    });
-}
-
-// Utility Functions
-function getProgramStats() {
-    if (Array.isArray(programsData) && programsData.length > 0) {
-        return programsData.map((program, index) => ({
-            ...program,
-            id: program.id || index + 1,
-            description: program.description || getProgramDescription(program.name),
-            class: getProgramClass(program.name),
-            badgeClass: getProgramBadgeClass(program.name),
-            icon: getProgramIconClass(program.name)
-        }));
-    }
-
-    const programs = [...new Set(
-        pesertaData
-            .map((peserta) => String(peserta.program || '').trim())
-            .filter(Boolean)
-    )];
-    
-    return programs.map((programName, index) => {
-        const programPeserta = pesertaData.filter(s => s.program === programName);
-        const avgProgress = programPeserta.length > 0 
-            ? Math.round(programPeserta.reduce((sum, s) => sum + s.progress, 0) / programPeserta.length)
-            : 0;
-        const activePeserta = programPeserta.filter(s => isActive(s)).length;
-        return {
-            id: index + 1,
-            name: programName,
-            description: getProgramDescription(programName),
-            participants: programPeserta.length,
-            completionRate: avgProgress,
-            avgProgress: avgProgress,
-            activePeserta,
-            class: getProgramClass(programName),
-            badgeClass: getProgramBadgeClass(programName),
-            icon: getProgramIconClass(programName),
-            modules: Array.from({ length: 10 }, (_, moduleIndex) => ({
-                module: moduleIndex + 1,
-                label: `Modul ${moduleIndex + 1}`,
-                completedCount: 0,
-                completionRate: 0
-            }))
-        };
-    });
-}
-
-function getProgramDescription(program) {
-    const descriptions = {
-        'Turun Berat Badan': 'Program penurunan berat badan yang sehat dan berkelanjutan',
-        'Naik Berat Badan': 'Program peningkatan massa tubuh yang sehat',
-        'Jaga Stamina': 'Program peningkatan dan pemeliharaan stamina tubuh'
-    };
-    return descriptions[program] || '';
-}
-
-function getProgramClass(program) {
-    const classes = {
-        'Turun Berat Badan': 'turun-bb',
-        'Naik Berat Badan': 'naik-bb',
-        'Jaga Stamina': 'stamina'
-    };
-    return classes[program] || '';
-}
-
-function getProgramBadgeClass(program) {
-    const classes = {
-        'Turun Berat Badan': 'bg-danger',
-        'Naik Berat Badan': 'bg-success',
-        'Jaga Stamina': 'bg-primary'
-    };
-    return classes[program] || 'bg-secondary';
-}
-
-function getProgramIconClass(program) {
-    const icons = {
-        'Turun Berat Badan': 'bi bi-arrow-down',
-        'Naik Berat Badan': 'bi bi-arrow-up',
-        'Jaga Stamina': 'bi bi-activity'
-    };
-    return icons[program] || 'bi bi-target';
-}
-
-function getProgramIcon(program) {
-    const icons = {
-        'Turun Berat Badan': '⬇️',
-        'Naik Berat Badan': '⬆️',
-        'Jaga Stamina': '💪'
-    };
-    return icons[program] || '🎯';
-}
-
-function getAvatarColor(name) {
-    const colors = [
-        '#007bff', '#28a745', '#dc3545', '#ffc107', 
-        '#17a2b8', '#6f42c1', '#e83e8c', '#fd7e14'
-    ];
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return colors[Math.abs(hash) % colors.length];
-}
-
-function isActive(peserta) {
-    const lastActivity = new Date(peserta.lastActivity);
-    if (Number.isNaN(lastActivity.getTime())) {
-        return false;
-    }
-    const now = new Date();
-    const diffDays = Math.ceil((now - lastActivity) / (1000 * 60 * 60 * 24));
-    return diffDays <= 7;
-}
-
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    if (Number.isNaN(date.getTime())) {
-        return '-';
-    }
-    return date.toLocaleDateString('id-ID');
-}
-
-function calculateWeeklyActivity() {
-    if (!Array.isArray(analytics.moduleCompletions) || analytics.moduleCompletions.length === 0) {
-        return Array(10).fill(0);
-    }
-    return analytics.moduleCompletions.map(item => item.completedCount || 0);
-}
-
-function generateWeeklyProgress(peserta) {
-    if (Array.isArray(peserta.weightHistory) && peserta.weightHistory.length > 0) {
-        return {
-            labels: peserta.weightHistory.map(item => item.label),
-            data: peserta.weightHistory.map(item => item.weight)
-        };
-    }
-    const labels = [];
-    const data = [];
-    const startWeight = peserta.initialWeight;
-    const currentWeight = peserta.currentWeight;
-    const weeks = 8;
-    for (let i = 0; i < weeks; i++) {
-        labels.push(`W${i + 1}`);
-        const progress = i / (weeks - 1);
-        const weight = startWeight + (currentWeight - startWeight) * progress;
-        data.push(Math.round(weight * 10) / 10);
-    }
-    return { labels, data };
-}
-
-function renderProgramModules(program) {
-    const container = document.getElementById(`modules-${program.id}`);
-    if (!container) return;
-    const modules = Array.isArray(program.modules) ? program.modules : [];
-    if (modules.length === 0) {
-        container.innerHTML = '<p class="text-muted mb-0">Belum ada data penyelesaian modul.</p>';
-        return;
-    }
-    container.innerHTML = modules.map(module => `
-        <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-                <small class="text-muted">${module.label}</small>
-                <small class="fw-bold">${module.completedCount} peserta (${module.completionRate}%)</small>
-            </div>
-            <div class="progress" style="height: 8px;">
-                <div class="progress-bar bg-primary" role="progressbar" style="width: ${module.completionRate}%"></div>
-            </div>
-        </div>
-    `).join('');
-}
-
-function getTopPerformersData() {
-    if (Array.isArray(analytics.topPerformers) && analytics.topPerformers.length > 0) {
-        return analytics.topPerformers;
-    }
-    return [...pesertaData]
-        .sort((a, b) => (b.performanceScore || b.progress || 0) - (a.performanceScore || a.progress || 0))
-        .slice(0, 5);
-}
-
-function renderPesertaTopPerformers() {
-    const container = document.getElementById('peserta-top-performers');
-    if (!container) return;
-    const topPerformers = getTopPerformersData();
-    if (topPerformers.length === 0) {
-        container.innerHTML = '<div class="col-12"><p class="text-muted mb-0">Belum ada data peserta untuk dinilai.</p></div>';
-        return;
-    }
-    container.innerHTML = topPerformers.map((peserta, index) => `
-        <div class="col-lg-4 col-md-6">
-            <div class="border rounded p-3 h-100">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
-                        <h6 class="mb-1">${peserta.name}</h6>
-                        <small class="text-muted">${peserta.program}</small>
-                    </div>
-                    <span class="badge ${getPerformanceBadgeClass(index)}">#${index + 1}</span>
-                </div>
-                <div class="mb-2">
-                    <div class="small text-muted">Skor Top Performer</div>
-                    <div class="fw-bold">${peserta.performanceScore ?? peserta.progress} / 100</div>
-                </div>
-                <div class="small text-muted">${buildTopPerformerMetricText(peserta)}</div>
-            </div>
-        </div>
-    `).join('');
-}
-
-function renderAnalyticsSummaryCards() {
-    const container = document.getElementById('analytics-summary-cards');
-    if (!container) return;
-    const overview = analytics.completionOverview || {};
-    const cards = [
-        { title: 'Mulai Modul', value: overview.started || 0, subtitle: 'Peserta yang sudah menyelesaikan minimal Modul 1', color: 'primary' },
-        { title: 'Tembus Modul 5', value: overview.reachedHalfway || 0, subtitle: 'Peserta yang sudah melewati fase tengah challenge', color: 'success' },
-        { title: 'Lulus Modul 10', value: overview.finished || 0, subtitle: 'Peserta yang sudah menyelesaikan seluruh eCourse', color: 'warning' },
-        { title: 'Rata-rata Poin', value: analytics.avgPoints || 0, subtitle: 'Rata-rata akumulasi poin peserta selama challenge', color: 'info' }
-    ];
-    container.innerHTML = cards.map(card => `
-        <div class="col-lg-3 col-md-6 mb-3">
-            <div class="card border-${card.color} h-100">
-                <div class="card-body">
-                    <div class="small text-muted mb-1">${card.title}</div>
-                    <h3 class="mb-2">${card.value}</h3>
-                    <small class="text-muted">${card.subtitle}</small>
-                </div>
-            </div>
-        </div>
-    `).join('');
-}
-
-function renderAnalyticsInsights() {
-    const container = document.getElementById('analytics-insights');
-    if (!container) return;
-    const insights = buildAnalyticsInsights();
-    if (insights.length === 0) {
-        container.innerHTML = '<div class="col-12"><p class="text-muted mb-0">Belum ada insight karena data peserta masih kosong.</p></div>';
-        return;
-    }
-    container.innerHTML = insights.map(insight => `
-        <div class="col-md-6">
-            <div class="border rounded p-3 h-100">
-                <div class="small text-muted mb-1">${insight.label}</div>
-                <div class="fw-bold mb-2">${insight.value}</div>
-                <div class="small text-muted">${insight.description}</div>
-            </div>
-        </div>
-    `).join('');
-}
-
-function renderModuleSpotlight() {
-    const container = document.getElementById('analytics-module-spotlight');
-    if (!container) return;
-    const moduleStats = Array.isArray(analytics.moduleCompletions) ? analytics.moduleCompletions : [];
-    if (moduleStats.length === 0) {
-        container.innerHTML = '<p class="text-muted mb-0">Belum ada data modul untuk dianalisis.</p>';
-        return;
-    }
-    const totalParticipants = Math.max(pesertaData.length, 1);
-    const richestModule = [...moduleStats].sort((a, b) => (b.completedCount || 0) - (a.completedCount || 0))[0];
-    const hardestModule = [...moduleStats].sort((a, b) => (a.completedCount || 0) - (b.completedCount || 0))[0];
-    const cards = [
-        {
-            title: 'Modul Paling Banyak Diselesaikan',
-            label: richestModule.label,
-            description: `${richestModule.completedCount} peserta atau ${Math.round((richestModule.completedCount / totalParticipants) * 100)}% dari total peserta.`
-        },
-        {
-            title: 'Modul Paling Berat',
-            label: hardestModule.label,
-            description: `${hardestModule.completedCount} peserta yang sudah sampai modul ini. Modul ini layak dipantau untuk follow up tambahan.`
-        }
-    ];
-
-    container.innerHTML = cards.map(card => `
-        <div class="border rounded p-3 mb-3">
-            <div class="small text-muted mb-1">${card.title}</div>
-            <div class="fw-bold mb-2">${card.label}</div>
-            <div class="small text-muted">${card.description}</div>
-        </div>
-    `).join('');
-}
-
-function buildAnalyticsInsights() {
-    if (!pesertaData.length) {
-        return [];
-    }
-    const overview      = analytics.completionOverview || {};
-    const activeCount   = overview.active || pesertaData.filter(item => item.isActive).length;
-    const inactiveCount = Math.max(pesertaData.length - activeCount, 0);
-    const bestProgram   = getBestPerformingProgram();
-    const moduleStats   = Array.isArray(analytics.moduleCompletions) ? analytics.moduleCompletions : [];
-    const weakestModule = moduleStats.length
-        ? [...moduleStats].sort((a, b) => (a.completedCount || 0) - (b.completedCount || 0))[0]
-        : null;
-
-    return [
-        {
-            label: 'Retensi Tengah Program',
-            value: `${overview.reachedHalfway || 0} peserta`,
-            description: 'Peserta yang sudah menembus Modul 5. Ini penting untuk melihat apakah challenge tetap menarik setelah fase awal.'
-        },
-        {
-            label: 'Peserta Perlu Follow Up',
-            value: `${inactiveCount} peserta`,
-            description: 'Peserta yang belum aktif dalam 7 hari terakhir. Daftar ini paling cocok jadi prioritas follow up'
-        },
-        {
-            label: 'Program Dengan Performa Terbaik',
-            value: bestProgram ? bestProgram.name : '-',
-            description: bestProgram
-                ? `Rata-rata progres ${bestProgram.avgProgress}% dengan ${bestProgram.activePeserta} peserta aktif.`
-                : 'Belum ada program yang bisa dibandingkan.'
-        },
-        {
-            label: 'Titik Drop-Off Terbesar',
-            value: weakestModule ? weakestModule.label : '-',
-            description: weakestModule
-                ? `Baru ${weakestModule.completedCount} peserta yang menyelesaikannya, jadi bagian ini layak ditinjau dari sisi materi, reminder, atau coaching.`
-                : 'Belum ada cukup data modul.'
-        }
-    ];
-}
-
-function getBestPerformingProgram() {
-    const programStats = getProgramStats().filter(program => program.participants > 0);
-    if (!programStats.length) {
-        return null;
-    }
-    return [...programStats].sort((a, b) => {
-        const scoreA = (a.avgProgress || 0) + ((a.activePeserta || 0) * 2);
-        const scoreB = (b.avgProgress || 0) + ((b.activePeserta || 0) * 2);
-        return scoreB - scoreA;
-    })[0];
-}
-
-function getPerformanceBadgeClass(index) {
-    if (index === 0) return 'bg-warning text-dark';
-    if (index === 1) return 'bg-secondary';
-    if (index === 2) return 'bg-danger';
-    return 'bg-primary';
-}
-
-function buildTopPerformerMetricText(peserta) {
-    const modules = `${peserta.completedModules || 0}/10 modul`;
-    const points = `${peserta.pointsTotal || 0} poin`;
-    const activity = peserta.isActive ? 'aktivitas terbaru aktif' : 'perlu follow up aktivitas';
-    return `${modules} | ${points} | ${activity}`;
-}
-
-function populateProgramFilterOptions() {
-    const filterProgram = document.getElementById('filterProgram');
-    if (!filterProgram) return;
-    const selectedValue = filterProgram.value;
-    const programNames = getProgramStats().map(program => program.name);
-    const uniqueProgramNames = [...new Set(programNames)].filter(Boolean);
-    filterProgram.innerHTML = '<option value="">Semua Program</option>' +
-        uniqueProgramNames.map(programName => `<option value="${programName}">${programName}</option>`).join('');
-    filterProgram.value = uniqueProgramNames.includes(selectedValue) ? selectedValue : '';
-}
-
-function getEmptyAnalyticsData() {
-    return {
-        moduleCompletions: [],
-        monthlyTrend: [],
-        completionOverview: {
-            started: 0,
-            reachedHalfway: 0,
-            finished: 0,
-            active: 0
-        },
-        avgPoints: 0,
-        topPerformers: []
-    };
-}
-
-function showProgramDetail(programName) {
-    showPage('programs');
-}
-
-function showLoading(show) {
-    const loading = document.getElementById('loading');
-    if (show) {
-        loading.style.display = 'block';
-    } else {
-        loading.style.display = 'none';
-    }
-}
-
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('liveToast');
-    const toastMessage = document.getElementById('toastMessage');
-    toastMessage.textContent = message;
-    // Change toast color based on type
-    toast.className = 'toast';
-    if (type === 'success') {
-        toast.classList.add('text-bg-success');
-    } else if (type === 'error') {
-        toast.classList.add('text-bg-danger');
-    } else {
-        toast.classList.add('text-bg-info');
-    }
-    const bsToast = new bootstrap.Toast(toast);
-    bsToast.show();
-}
-
-function logoutUser() {
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userHP');
-    localStorage.removeItem('userToken');
-    localStorage.removeItem('userLevel');
-    localStorage.removeItem('progressData');
-    clearStoredUserAccess();
-    // window.location.href = 'loginBeratideal.html';
-    window.location.href = 'index.html';
-}
-
-async function syncData() {
-    const startedAt = Date.now();
-    const syncBtn = document.getElementById('syncButton') || document.querySelector('button[onclick="syncData()"]');
-    const syncBtnText = document.getElementById('syncButtonText');
-    const syncBtnSpinner = document.getElementById('syncButtonSpinner');
-
-    if (syncBtn) syncBtn.disabled = true;
-    if (syncBtnText) syncBtnText.classList.add('d-none');
-    if (syncBtnSpinner) syncBtnSpinner.classList.remove('d-none');
-
-    await new Promise((resolve) => {
-        if (typeof requestAnimationFrame === 'function') {
-            requestAnimationFrame(() => resolve());
-        } else {
-            setTimeout(resolve, 0);
-        }
-    });
-
-    try {
-        showToast('Sinkronisasi data...', 'info');
-        await loadAllData();
-        if (typeof loadUserTable === 'function') loadUserTable();
-        if (typeof loadLogNotifTable === 'function') loadLogNotifTable();
-        if (typeof loadPendaftaranTableData === 'function') {
-            const result = loadPendaftaranTableData();
-            if (result && typeof result.then === 'function') await result;
-        }
-        if (typeof loadTableData === 'function') {
-            const result = loadTableData();
-            if (result && typeof result.then === 'function') await result;
-        }
-        if (typeof loadCrmTableData === 'function') {
-            const result = loadCrmTableData();
-            if (result && typeof result.then === 'function') await result;
-        }
-
-        showToast('Data berhasil disinkronisasi!', 'success');
-    } catch (error) {
-        console.error('Error syncData:', error);
-        showToast('Gagal sinkronisasi: ' + (error?.message || error), 'error');
-    } finally {
-        const elapsed = Date.now() - startedAt;
-        if (elapsed < 400) {
-            await new Promise((resolve) => setTimeout(resolve, 400 - elapsed));
-        }
-        if (syncBtn) syncBtn.disabled = false;
-        if (syncBtnText) syncBtnText.classList.remove('d-none');
-        if (syncBtnSpinner) syncBtnSpinner.classList.add('d-none');
-    }
-}
 
