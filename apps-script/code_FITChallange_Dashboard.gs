@@ -1,3 +1,4 @@
+// R67.42 | 24 Desember 2026 | Cek Link Sponsor dan tabel Referral sesuai akses.
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 // R67.20 | Seluruh fungsi privat. Satu pintu melalui fitApi R48.
 const source64_ = {
@@ -286,6 +287,50 @@ function manage64_(user, q) {
         delete p.product64;
       }
       return {ok:true, uid, db, rev:'', fitOnly:true};
+    }
+    if (!cepat && (can(6) || can(2))) {
+      const active = new Map();
+      for (const r of refs) {
+        const key = norm_(r[2]);
+        if (!key || norm_(r[23]) !== 'aktif') continue;
+        active.set(key, active.has(key) ? null : r);
+      }
+      if (can(6)) {
+        db.refDirectory = [];
+        db.refChildren = [];
+        const parents = new Map();
+        for (const r of crm) {
+          const child = id64_(r[12]), parent = norm_(r[26]);
+          if (!child || child === '-' || !parent || parent === '-') continue;
+          if (!parents.has(child)) parents.set(child,new Set());
+          parents.get(child).add(parent);
+        }
+        const direct = child => parents.has(child) && parents.get(child).size === 1 && parents.get(child).has(uid);
+        for (const r of refs) {
+          const id = norm_(r[2]);
+          if (!admin && (!direct(id) || id === uid)) continue;
+          db.refDirectory.push({user:id,name:r[3],alias:r[19],status:r[23],link:r[20],url:r[24]||'',usable:!!link64_(r[24])});
+        }
+        const seen = new Set();
+        for (const r of crm) {
+          const child=id64_(r[12]), parent=norm_(r[26]);
+          if (!child || child==='-' || !parent || parent==='-' || child===parent ||
+              (!admin && (!direct(child) || parent!==uid))) continue;
+          const key=JSON.stringify([child,parent]);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const a=active.get(parent);
+          db.refChildren.push({user:child,name:r[4],goal:r[2],parent,
+            sponsor:a && a[3] || parent,alias:a && a[19] || '',url:a && a[24] || '',
+            usable:!!(a && link64_(a[24]))});
+        }
+      }
+      if (can(2)) db.people.forEach(p=>{
+        const a=active.get(p.owner);
+        p.sponsorName=a && a[3] || '';
+        p.checkUrl=a && a[24] || '';
+        p.ambiguous=active.has(p.owner) && !a;
+      });
     }
     if (can(12)) db.crm = crm.filter(r => allowed(norm_(r[26]))).map((r, i) => ({
       id: 'c' + i,

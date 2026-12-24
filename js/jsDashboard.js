@@ -1,3 +1,4 @@
+// R67.42 | 24 Desember 2026 | Cek Link Sponsor dan tabel Referral sesuai akses.
 // R67.41 | 24 Desember 2026 | Dashboard admin dan member. Satu sesi, satu pemuatan awal, normalisasi WhatsApp dari dashboard lama.
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 const logo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMcAAAAmCAYAAABwHY/hAAAACXBIWXMAAAsTAAALEwEAmpwYAAALk2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNi4wLWMwMDIgNzkuMTY0NDYwLCAyMDIwLzA1LzEyLTE2OjA0OjE3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIiB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjEuMiAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDI0LTA1LTAzVDE2OjM1OjMwKzA4OjAwIiB4bXA6TW9kaWZ5RGF0ZT0iMjAyNC0wNS0yMVQxMzo0MDowNyswODowMCIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNC0wNS0yMVQxMzo0MDowNyswODowMCIgZGM6Zm9ybWF0PSJpbWFnZS9wbmciIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo4YzJiYTdlNy04MzVkLTQ4NGMtYWMzMC0zYWE2MGE4YjlhYWEiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDo1MWQ4ZTQ0Mi0zMzNjLWIxNDEtYjc4OS05OTY0N2NjMDNmZDQiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDpjODAxNjdiZS1kYTU4LWMxNDctOWM3MS0yNjk4ZjkyNjI4ZWMiIHRpZmY6T3JpZW50YXRpb249IjEiIHRpZmY6WFJlc29sdXRpb249IjcyMDAwMC8xMDAwMCIgdGlmZjpZUmVzb2x1dGlvbj0iNzIwMDAwLzEwMDAwIiB0aWZmOlJlc29sdXRpb25Vbml0PSIyIiBleGlmOkNvbG9yU3BhY2U9IjEiIGV4aWY6UGl4ZWxYRGltZW5zaW9uPSIxOTkiIGV4aWY6UGl4ZWxZRGltZW5zaW9uPSIzOCI+IDxwaG90b3Nob3A6VGV4dExheWVycz4gPHJkZjpCYWc+IDxyZGY6bGkgcGhvdG9zaG9wOkxheWVyTmFtZT0iQmVyYXRpZGVhbGt1IiBwaG90b3Nob3A6TGF5ZXJUZXh0PSJCZXJhdGlkZWFsa3UiLz4gPC9yZGY6QmFnPiA8L3Bob3Rvc2hvcDpUZXh0TGF5ZXJzPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmM4MDE2N2JlLWRhNTgtYzE0Ny05YzcxLTI2OThmOTI2MjhlYyIgc3RFdnQ6d2hlbj0iMjAyNC0wNS0wM1QxNjozNTozMCswODowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjIgKFdpbmRvd3MpIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjb252ZXJ0ZWQiIHN0RXZ0OnBhcmFtZXRlcnM9ImZyb20gaW1hZ2UvcG5nIHRvIGFwcGxpY2F0aW9uL3ZuZC5hZG9iZS5waG90b3Nob3AiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjFmZjA4OGY0LTliOWUtM2I0NC1iOTQ1LWRmNjg4ZjQ5NDE3NiIgc3RFdnQ6d2hlbj0iMjAyNC0wNS0wM1QxNjo0OToxOCswODowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjIgKFdpbmRvd3MpIiBzdEV2dDpjaGFuZ2VkPSIvIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDoxNTVlZmNkMC02MDNiLWQ2NDgtODdiMS0zMzM2YTZjMzY0NTUiIHN0RXZ0OndoZW49IjIwMjQtMDUtMjFUMTM6NDA6MDcrMDg6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyMS4yIChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY29udmVydGVkIiBzdEV2dDpwYXJhbWV0ZXJzPSJmcm9tIGFwcGxpY2F0aW9uL3ZuZC5hZG9iZS5waG90b3Nob3AgdG8gaW1hZ2UvcG5nIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJkZXJpdmVkIiBzdEV2dDpwYXJhbWV0ZXJzPSJjb252ZXJ0ZWQgZnJvbSBhcHBsaWNhdGlvbi92bmQuYWRvYmUucGhvdG9zaG9wIHRvIGltYWdlL3BuZyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6OGMyYmE3ZTctODM1ZC00ODRjLWFjMzAtM2FhNjBhOGI5YWFhIiBzdEV2dDp3aGVuPSIyMDI0LTA1LTIxVDEzOjQwOjA3KzA4OjAwIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjEuMiAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4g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',
@@ -7,6 +8,7 @@ const logo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMcAAAAmCAYAAABwHY/h
 const $ = id => document.getElementById(id),
   esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const paths = ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', 'M2 20v-2q0-5 7-5t7 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7M18 14q4 1 4 6', 'M4 4h16v16H4zM8 9h8M8 14h5', 'M2 12h5l3-9 4 18 3-9h5', 'M5 3v6q0 3 3 3t3-3V3M8 3v18M19 21V3q-5 2-4 10h4', 'M2 5h20v14H2zM2 10h20M6 15h4', 'M9 8l6-3M9 15l6 4M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0', 'M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12z', 'M3 3v18h18M7 16v-5M12 16V5M17 16V9', 'M4 4h16v16H4zM10 8l6 4-6 4z', 'M5 5a9 9 0 1 1-2 10M5 1v5h6M12 7v5l3 2', 'M4 12l5 5L20 5', 'M3 4h18v13H9l-6 4z', 'M10 3H3v18h7M7 12h14l-5-5M21 12l-5 5'];
+paths.push('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8');
 const icon = i => '<svg viewBox="0 0 24 24"><path d="' + paths[i] + '"/></svg>',
   btn = (t, f, c = '') => '<button type=button class="' + c + '" onclick="' + esc(f) + '">' + t + '</button>',
   pill = (t, c = '') => '<span class="pill ' + c + '">' + esc(t) + '</span>',
@@ -60,7 +62,7 @@ function box(title, html) {
   $('caption').textContent = title;
   $('content').innerHTML = html + '<p id=error role=alert></p>';
   if (!$('modal').open) $('modal').showModal();
-  $('modal').scrollTop = 0;
+  $('content').scrollTop = 0;
 }
 function options(list, v) {
   return list.map(x => {
@@ -427,7 +429,7 @@ function rows60() {
     if (f === 'status') return pill(v, ['Aktif', 'AKTIF', 'Selesai', 'Bergabung', 'Lunas'].includes(v) ? '' : 'wait');
     return esc(v || ' ');
   }
-  $('rows').innerHTML = (k === 'meals' ? participantMeals() : '') + '<p>' + data.length + ' data</p>' + (k === 'recipes' ? '<small>Contoh resep dua bahan. Estimasi per porsi memakai berat bahan sebelum dimasak.</small>' : k === 'products' ? '<small>Isi nilai per sajian sesuai label produk. Kosongkan jika belum terverifikasi.</small>' : k === 'plans' ? '<small>Hari 10 sampai 16 adalah tujuh contoh hari lanjutan. Pilih Edit untuk mengubah menu.</small>' : '') + table([...Object.values(schema[k]), ...(k === 'recipes' ? ['Per porsi'] : k === 'meals' ? ['Estimasi'] : []), 'Aksi'], data.map(r => [...fields.map(f => cell(r, f)), ...(['recipes', 'meals'].includes(k) ? [nutrition(r)] : []), (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '') + (k === 'people' ? btn('Dapatkan Diskon', call('discount63', r.id)) : '') + (k === 'people' && can(3) ? btn('Pantau', call('go', 3, r.id)) : '') + (k === 'media' ? btn('Lihat', call('preview', r.id)) : '') + (k === 'orders' && admin() && r.status !== 'Lunas' ? btn('Verifikasi', call('edit', r.id)) : '') + (admin() && (master64.includes(k) || k === 'users' && r.id !== uid) ? btn('Edit', call('edit', r.id)) : k !== 'logs' ? btn('Detail', call('readRow', r.id)) : '')]));
+  $('rows').innerHTML = (k === 'meals' ? participantMeals() : '') + '<p>' + data.length + ' data</p>' + (k === 'recipes' ? '<small>Contoh resep dua bahan. Estimasi per porsi memakai berat bahan sebelum dimasak.</small>' : k === 'products' ? '<small>Isi nilai per sajian sesuai label produk. Kosongkan jika belum terverifikasi.</small>' : k === 'plans' ? '<small>Hari 10 sampai 16 adalah tujuh contoh hari lanjutan. Pilih Edit untuk mengubah menu.</small>' : '') + table([...Object.values(schema[k]), ...(k === 'recipes' ? ['Per porsi'] : k === 'meals' ? ['Estimasi'] : []), 'Aksi'], data.map(r => [...fields.map(f => cell(r, f)), ...(['recipes', 'meals'].includes(k) ? [nutrition(r)] : []), (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '') + (k === 'people' ? btn('Cek Link Sponsor', call('discount63', r.id)) : '') + (k === 'people' && can(3) ? btn('Pantau', call('go', 3, r.id)) : '') + (k === 'media' ? btn('Lihat', call('preview', r.id)) : '') + (k === 'orders' && admin() && r.status !== 'Lunas' ? btn('Verifikasi', call('edit', r.id)) : '') + (admin() && (master64.includes(k) || k === 'users' && r.id !== uid) ? btn('Edit', call('edit', r.id)) : k !== 'logs' ? btn('Detail', call('readRow', r.id)) : '')]));
 }
 function followWE(id) {
   const r = db.we.find(x => x.id === id);
@@ -768,7 +770,7 @@ document.addEventListener('keydown', e => {
 });
 const actionIcons = {
   Hubungkan: 6,
-  'Dapatkan Diskon': 5,
+  'Cek Link Sponsor': paths.length - 1,
   Pantau: 3,
   Edit: 14,
   Detail: 15,
@@ -779,7 +781,7 @@ const actionIcons = {
 };
 paths.push('M4 16L16 4l4 4L8 20H4zM13 7l4 4', 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0', 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7');
 function actionify(html) {
-  return html.replace(/<button ([^>]+)>(Hubungkan|Dapatkan Diskon|Pantau|Edit|Detail|Lihat|Verifikasi|Hapus|Tindak lanjut)<\/button>/g, (_, attr, t) => '<button ' + attr + ' data-tip="' + t + '" aria-label="' + t + '">' + icon(actionIcons[t]) + '</button>');
+  return html.replace(/<button ([^>]+)>(Hubungkan|Cek Link Sponsor|Pantau|Edit|Detail|Lihat|Verifikasi|Hapus|Tindak lanjut)<\/button>/g, (original, attr, t) => attr.includes('refDetail') ? original : '<button ' + attr + ' data-tip="' + t + '" aria-label="' + t + '">' + icon(actionIcons[t]) + '</button>');
 }
 function tip(e) {
   const b = e.target.closest('[data-tip]'),
@@ -1019,10 +1021,34 @@ const profileFields = {
 };
 // Profil milik pemilik sesi aktif.
 function referral61(mode = '') {
+  if (!can(6)) return;
+  if (!mode || mode==='children' || mode==='directory') {
+    const children=mode==='children'||(!mode&&!admin());
+    const items=(children?db.refChildren:db.refDirectory);
+    $('view').innerHTML='<section class="row gap"><input type=search id=refFind aria-label="Cari referral" placeholder="Cari nama, ID, atau kode">'+
+      btn(children?'Daftar sponsor':'Peserta binaan',children?"referral61('directory')":"referral61('children')")+
+      btn(db.profiles.length?'Profil saya':'+ Input profil saya',"referral61('profile')",'hot')+
+      '</section><section><h2>'+(children?'Peserta binaan':admin()?'Semua referral':'Sponsor binaan langsung')+'</h2><div id=refRows></div></section>';
+    if (!items) { $('refRows').textContent='Perbarui deployment Dashboard.gs untuk memuat tabel referral.';return; }
+    $('refFind').oninput=()=>{
+      const q=$('refFind').value.trim().toLowerCase();
+      const rows=[];
+      items.forEach((r,i)=>{
+        if (![r.user,r.name,r.sponsor,r.alias,r.parent].some(x=>String(x||'').toLowerCase().includes(q))) return;
+        rows.push([esc(r.user),esc(r.name),esc(children?r.sponsor:r.status),esc(r.alias||'-'),linkStatus(r.url,r.usable),
+          btn('Detail',call('refDetail',children,i),'refDetail')]);
+      });
+      $('refRows').innerHTML='<p>'+rows.length+' data</p>'+table(['User ID',children?'Nama peserta':'Nama sponsor',children?'Sponsor':'Status profil','Kode referral','Link Herbalife','Aksi'],rows);
+    };
+    $('refFind').oninput();
+    return;
+  }
+  if(mode==='profile') mode='';
+
   const saved = db.profiles.find(x => x.id === uid),
     r = mode === 'new' ? {} : saved || {},
     locked = !!saved && !mode;
-  $('view').innerHTML = '<div class="row gap">' + btn('Daftar kode & sponsor', "go(6,'refs')") + '</div><section><div class=spread><h2>Setup Data Referral</h2><div class=row>' + btn('+ Input', "referral61('new')") + btn('Edit', "referral61('edit')") + btn('Panduan Referral', call('box', 'Panduan Referral', '<p>Isi profil dan rekening. Gunakan kode unik dengan huruf, angka, garis bawah atau tanda hubung. Tempel Link Member Herbalife milik Anda, buat tautan lalu simpan. Pastikan nama sponsor sesuai di halaman Herbalife.</p>')) + '</div></div><div class=tip>Pratinjau link referral <b id=refLink></b></div><small>Isi Link Member Herbalife Anda sendiri. Kode referral dan link Herbalife wajib diisi. Satu profil per akun. Input baru mengganti profil akun ini saat disimpan.</small><form id=refForm>' + [0, 11, 17].map((n, i) => '<h3 class=gap>' + ['Data profil', 'Data perbankan', 'Link referral'][i] + '</h3><div class=pair>' + Object.entries(profileFields).slice(n, [11, 17, 19][i]).map(([k, t]) => '<label>' + t + (k === 'gender' ? '<select id=pgender ' + (locked ? 'disabled' : '') + '>' + options(['', 'Pria', 'Wanita'], r.gender) + '</select>' : '<input id="p' + k + '" type="' + (k === 'birth' ? 'date' : k === 'mail' ? 'email' : k === 'herbalife' ? 'url' : 'text') + '" ' + (locked || k === 'user' ? 'readonly ' : '') + (['name', 'alias', 'herbalife'].includes(k) ? 'required ' : '') + ' value="' + esc(r[k] ?? (k === 'user' ? uid : k === 'name' ? me().name : '')) + '">') + '</label>').join('') + '</div>').join('') + '<p id=feedback61></p><div class=actions>' + btn('Buat link referral', 'make61()') + btn('Salin link', 'copy61()') + (locked ? '' : '<button class=hot>Simpan</button>') + '</div></form></section>';
+  $('view').innerHTML = '<div class="row gap">' + btn('Kembali ke daftar', 'referral61()') + '</div><section><div class=spread><h2>Setup Data Referral</h2><div class=row>' + btn('+ Input', "referral61('new')") + btn('Edit', "referral61('edit')") + btn('Panduan Referral', call('box', 'Panduan Referral', '<p>Isi profil dan rekening. Gunakan kode unik dengan huruf, angka, garis bawah atau tanda hubung. Tempel Link Member Herbalife milik Anda, buat tautan lalu simpan. Pastikan nama sponsor sesuai di halaman Herbalife.</p>')) + '</div></div><div class=tip>Pratinjau link referral <b id=refLink></b></div><small>Isi Link Member Herbalife Anda sendiri. Kode referral dan link Herbalife wajib diisi. Satu profil per akun. Input baru mengganti profil akun ini saat disimpan.</small><form id=refForm>' + [0, 11, 17].map((n, i) => '<h3 class=gap>' + ['Data profil', 'Data perbankan', 'Link referral'][i] + '</h3><div class=pair>' + Object.entries(profileFields).slice(n, [11, 17, 19][i]).map(([k, t]) => '<label>' + t + (k === 'gender' ? '<select id=pgender ' + (locked ? 'disabled' : '') + '>' + options(['', 'Pria', 'Wanita'], r.gender) + '</select>' : '<input id="p' + k + '" type="' + (k === 'birth' ? 'date' : k === 'mail' ? 'email' : k === 'herbalife' ? 'url' : 'text') + '" ' + (locked || k === 'user' ? 'readonly ' : '') + (['name', 'alias', 'herbalife'].includes(k) ? 'required ' : '') + ' value="' + esc(r[k] ?? (k === 'user' ? uid : k === 'name' ? me().name : '')) + '">') + '</label>').join('') + '</div>').join('') + '<p id=feedback61></p><div class=actions>' + btn('Buat link referral', 'make61()') + btn('Salin link', 'copy61()') + (locked ? '' : '<button class=hot>Simpan</button>') + '</div></form></section>';
   $('pherbalife').placeholder = 'https://accounts.myherbalife.com/Account/Create?...';
   $('pherbalife').oninput = () => $('refLink').textContent = '';
   if (r.alias) make61();
@@ -1038,6 +1064,13 @@ function referral61(mode = '') {
     db.profiles.push(x);
     save('Profil referral disimpan');
   };
+}
+function refDetail(children,i) {
+  if (!can(6)) return;
+  const r=(children?db.refChildren:db.refDirectory)[i];
+  if (!r) return;
+  const fields=[['User ID',r.user],[children?'Nama peserta':'Nama sponsor',r.name],...(children?[['Program',r.goal],['Sponsor',r.sponsor],['ID sponsor',r.parent]]:[['Status profil',r.status],['Link referral',r.link]]),['Kode referral',r.alias]];
+  box('Detail Referral','<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'-')+'</dd>').join('')+sponsorInfo(r.url,r.usable));
 }
 function make61() {
   const a = $('palias').value.trim();
@@ -1072,13 +1105,20 @@ function valid63(link) {
     return false;
   }
 }
-function discount63(id, joined = false) {
-  const p = visible('people').find(x => x.id === id);
-  if (!p || !(can(2) || joined && can(6))) return;
-  const profile = valid63(p.product64) ? {
-    herbalife: p.product64
-  } : null;
-  box('Dapatkan Diskon', '<small>FIT Challenge · Tampilan peserta</small><h2>' + esc(p.name) + '</h2><div class=hero><b>Sponsor FIT Challenge · ' + esc(owner(p.owner)) + '</b><small>' + esc(p.refAlias ? 'Kode referral saat daftar · ' + p.refAlias : 'Berdasarkan data peserta') + '</small></div><div class=gap><h3>Pendaftaran Member Herbalife</h3><p>Periksa nama sponsor di halaman Herbalife sebelum menyelesaikan pendaftaran.</p></div>' + (profile ? '<details><summary>Lihat tujuan Beli Produk</summary><p>' + esc(profile.herbalife) + '</p></details><a class=buy63 href="' + esc(profile.herbalife) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Beli Produk ↗</a><small>Tombol membuka situs Herbalife yang sebenarnya di tab baru.</small>' : '<div class=tip>Link Member Herbalife sponsor belum tersedia atau tidak valid. Hubungi sponsor Anda.</div><button disabled>Beli Produk</button>'));
+function linkStatus(raw, usable=true) {
+  if (!String(raw || '').trim()) return 'Belum tersedia';
+  return usable && valid63(raw) ? 'Format valid' : 'Format tidak valid';
+}
+function sponsorInfo(raw,usable=true) {
+  const status=linkStatus(raw,usable);
+  return '<dt>URL Herbalife</dt><dd>'+esc(raw||'Belum tersedia')+'</dd><dt>Status link</dt><dd>'+status+'</dd></dl>'+
+    (status==='Format valid' ? '<a class=buy63 href="'+esc(raw)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Uji Link Herbalife ↗</a><small>Periksa nama sponsor di halaman Herbalife. Pemeriksaan ini hanya memvalidasi format URL.</small>' : '<button disabled>Uji Link Herbalife</button>');
+}
+function discount63(id) {
+  const p=visible('people').find(x=>x.id===id);
+  if (!p || !can(2)) return;
+  box('Cek Link Sponsor','<dl><dt>Nama peserta</dt><dd>'+esc(p.name)+'</dd><dt>Sponsor</dt><dd>'+esc(p.sponsorName||owner(p.owner))+'</dd>'+
+    (p.ambiguous?'<dd>Lebih dari satu profil aktif. Periksa data Referral.</dd>':'')+sponsorInfo(p.checkUrl||p.product64,!!p.product64));
 }
 
 // Komunikasi dengan deployment yang sama seperti halaman login.
