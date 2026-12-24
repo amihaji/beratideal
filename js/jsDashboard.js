@@ -1,3 +1,5 @@
+// R67.45 | 24 Desember 2026 | Audit CRUD. Tambah satu baris relasi, validasi sponsor dan kolom.
+// Pemasangan: timpa js/jsDashboard.js bersama formDashboard.html sesudah pembaruan Apps Script.
 // R67.44 | 24 Desember 2026 | Tambah memakai plus dalam lingkaran. Hubungkan Akun memakai dua pengguna.
 // R67.43 | 24 Desember 2026 | Ikon berdasarkan fungsi dan rincian sejajar.
 // R67.42 | 24 Desember 2026 | Cek Link Sponsor dan tabel Referral sesuai akses.
@@ -465,15 +467,19 @@ function edit(id) {
       id: crypto.randomUUID()
     };
   if (!r || !admin() && !(['crm', 'follow'].includes(k) && id)) return;
-  const form = Object.entries(schema[k]).map(([f, label]) => {
-    const items = choices(k, f),
+  const manual=['orders','crm','we'].includes(k);
+  if (manual && (id || !admin())) return;
+  const fields=Object.keys(schema[k]).filter(f=>!manual || !(k==='crm'?['user','sphone','smail','level','status','note']:k==='we'?['status','sphone']:[]).includes(f));
+  const form = fields.map(f => {
+    const label=schema[k][f];
+    const items = manual && f==='owner' ? [['','Pilih sponsor aktif'],...db.users.filter(u=>u.status==='Aktif').map(u=>[u.id,u.name+' · '+u.id])] : choices(k, f),
       v = r[f] ?? '',
       numeric = ['last', 'bmi', 'score', 'e', 'p', 'grams', 'weight', 'servings', 'amount'].includes(f),
-      optional = ['orders', 'crm', 'we'].includes(k) && !['name', 'owner', 'goal', 'amount', 'status'].includes(f) || k === 'products' && ['e', 'p'].includes(f) || ['alt', 'food', 'grams', 'note'].includes(f),
+      optional = manual && !['date','number','phone','name', 'owner', 'goal', 'amount', 'status'].includes(f) || k === 'products' && ['e', 'p'].includes(f) || ['alt', 'food', 'grams', 'note'].includes(f),
       attrs = ' id="f_' + f + '" ' + (optional ? '' : 'required ') + (k === 'users' && ['role', 'name'].includes(f) || (!admin() || r.refAlias) && f === 'owner' || id && k === 'plans' && ['day', 'time'].includes(f) || r.person && k === 'orders' && f !== 'status' ? 'disabled ' : '');
     return '<label>' + label + (items ? '<select ' + attrs + '>' + options(items, v) + '</select>' : f === 'note' ? '<textarea ' + attrs + '>' + esc(v) + '</textarea>' : '<input ' + attrs + ' maxlength=350 ' + (numeric ? 'type=number min=0 step=any' : '') + ' value="' + esc(v) + '">') + '</label>';
   }).join('');
-  box((id ? 'Edit' : 'Tambah') + ' · ' + (tabs[page]?.[k] || titles[page]), '<form id=editor>' + form + (k === 'users' ? '<div id=permissions><b>Akses Member</b><div class=pair>' + rights.map(i => '<label><input type=checkbox id="r' + i + '" ' + ((r.rights || [0, 2, 3]).includes(i) ? 'checked' : '') + '>' + titles[i] + '</label>').join('') + '</div></div>' : '') + (k === 'media' ? '<label>Unggah PDF atau video MP4 (maks. 20 MB)<input id=upload type=file accept=".pdf,.mp4"></label><small>' + esc(r.filename || 'Berkas disimpan di Drive privat') + '</small>' : '') + (k === 'orders' ? '<div class=tip>Memilih Lunas pada pesanan baru akan menambahkan satu peserta. </div>' : '') + '<div class=actions>' + (id && admin() && k !== 'users' && uid !== id ? btn('Hapus', call('removeRow', id), 'danger') : '') + btn('Batal', 'closeBox()') + '<button class=hot>Simpan</button></div></form>');
+  box((id ? 'Edit' : 'Tambah') + ' · ' + (tabs[page]?.[k] || titles[page]), '<form id=editor>' + form + (k === 'users' ? '<div id=permissions><b>Akses Member</b><div class=pair>' + rights.map(i => '<label><input type=checkbox id="r' + i + '" ' + ((r.rights || [0, 2, 3]).includes(i) ? 'checked' : '') + '>' + titles[i] + '</label>').join('') + '</div></div>' : '') + (k === 'media' ? '<label>Unggah PDF atau video MP4 (maks. 20 MB)<input id=upload type=file accept=".pdf,.mp4"></label><small>' + esc(r.filename || 'Berkas disimpan di Drive privat') + '</small>' : '') + (k === 'crm' ? '<div class=tip>Gunakan nomor, nama, program dan sponsor yang sama dengan Pendaftaran. Hubungkan akun setelah menyimpan.</div>' : k === 'orders' ? '<div class=tip>Status bayar hanya dicatat. Hubungkan akun melalui FollowUp CRM.</div>' : '') + '<div class=actions>' + (id && admin() && master64.includes(k) && uid !== id ? btn('Hapus', call('removeRow', id), 'danger') : '') + btn('Batal', 'closeBox()') + '<button class=hot>Simpan</button></div></form>');
   if (k === 'meals') {
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Konversi porsi');
@@ -501,7 +507,7 @@ function edit(id) {
     const x = {
       ...r
     };
-    for (const f of Object.keys(schema[k])) x[f] = $('f_' + f).value.trim();
+    for (const f of fields) x[f] = $('f_' + f).value.trim();
     try {
       if (x.name !== undefined && !x.name) throw Error('Nama atau judul wajib diisi.');
       if (['refs', 'foods', 'quiz'].includes(k) && db[k].some(a => a.id !== id && a.name.toLowerCase() === x.name.toLowerCase())) throw Error('Data yang sama sudah tersedia.');
@@ -527,6 +533,7 @@ function edit(id) {
           x.filename = '';
         }
       }
+      if (manual) return await save(titles[page]+' disimpan','addRecord',{kind:k,record:x});
       if (id) Object.assign(r, x);else db[k].unshift(x);
       await save(titles[page] + ' disimpan', k, k === 'users' ? x : db[k]);
     } catch (e) {
@@ -537,6 +544,7 @@ function edit(id) {
 function removeRow(id) {
   if (!admin() || id === uid) return;
   const k = tab || keys[page];
+  if (!master64.includes(k)) return;
   if (Object.values(db).some(a => Array.isArray(a) && a.some(x => [x.owner, x.person, x.food, x.ingredient, x.second].includes(id)))) return $('error').textContent = 'Data masih digunakan. Periksa hubungan data terlebih dahulu.';
   box('Hapus data?', '<p>Data akan dihapus dari master dashboard.</p><div class=actions>' + btn('Batal', 'closeBox()') + '<button id=deleteNow class=danger>Hapus</button></div>');
   $('deleteNow').onclick = () => {
@@ -1073,7 +1081,7 @@ function referral61(mode = '') {
     Object.keys(profileFields).forEach(k => x[k] = $('p' + k).value.trim());
     db.profiles = db.profiles.filter(z => z.id !== uid);
     db.profiles.push(x);
-    save('Profil referral disimpan');
+    save('Profil referral disimpan','profiles',x);
   };
 }
 function refDetail(children,i) {

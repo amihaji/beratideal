@@ -1,3 +1,5 @@
+// R67.45 | 24 Desember 2026 | Audit CRUD. Tambah satu baris relasi, validasi sponsor dan kolom.
+// Pemasangan: timpa Dashboard.gs lalu perbarui deployment yang sama sebelum mengunggah frontend.
 // R67.42 | 24 Desember 2026 | Cek Link Sponsor dan tabel Referral sesuai akses.
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 // R67.20 | Seluruh fungsi privat. Satu pintu melalui fitApi R48.
@@ -97,6 +99,7 @@ function rights64_(r) {
   return rights;
 }
 function userSave64_(uid, x, rows) {
+  require_(x && Array.isArray(x.rights) && ['Aktif','Nonaktif'].includes(x.status),'Periksa izin dan status.');
   const hits = rows.filter(r => norm_(r[0]) === x.id);
   require_(hits.length === 1 && x.id !== uid && ['member', 'admin'].includes(norm_(hits[0][5])), 'Akun tidak dapat diubah.');
   const r = hits[0],
@@ -200,11 +203,11 @@ function manage64_(user, q) {
     const props = PropertiesService.getScriptProperties();
     tahap = "MASTER64 di Drive";
     let rev = cepat ? '' : props.getProperty('MASTER64') || '',
-      cfg = cepat ? {} : admin || can(7) ? config64_(rev) : {};
+      cfg = cepat || q.change==='addRecord' ? {} : admin || can(7) ? config64_(rev) : {};
     tahap = "REFERRAL";
-    const refs = cepat ? [] : rows64_('REFERRAL');
+    const refs = cepat || q.change==='addRecord' ? [] : rows64_('REFERRAL');
     tahap = "Quiz.gs dan QUIZ";
-    if (!cepat && admin && !rev) cfg.quiz = bank_().map(([name, choices, answer], i) => ({
+    if (!cepat && q.change!=='addRecord' && admin && !rev) cfg.quiz = bank_().map(([name, choices, answer], i) => ({
       id: 'quiz' + i,
       name,
       a: choices[0],
@@ -215,7 +218,9 @@ function manage64_(user, q) {
     }));
     if (q.change) {
       const k = q.change;
-      if (k === 'newUser' && admin) createUser64_(q.value, all);else if (k === 'bind' && admin) bind64_(q.value, all, refs);else if (k === 'profiles' && can(6)) profileSave64_(uid, q.value, refs);else if (k === 'users' && admin) userSave64_(uid, q.value, all);else {
+      if (k === 'addRecord' && admin) {
+        tambahRelasi_(q.value,all);
+      } else if (k === 'newUser' && admin) createUser64_(q.value, all);else if (k === 'bind' && admin) bind64_(q.value, all, refs);else if (k === 'profiles' && can(6)) profileSave64_(uid, q.value, refs);else if (k === 'users' && admin) userSave64_(uid, q.value, all);else {
         require_(admin && (master64_.includes(k) || k === 'restore'), 'Akses ditolak.');
         require_(q.rev === rev, 'Master berubah. Muat ulang dahulu.');
         if (k === 'restore') cfg = Object.fromEntries(master64_.map(n => [n, q.value[n]]));else cfg[k] = q.value;
@@ -442,4 +447,58 @@ function createUser64_(x, all) {
     i = s.getLastRow() + 1;
   s.getRange(i, 1, 1, 6).setNumberFormat('@');
   s.getRange(i, 1, 1, 20).setValues([row]);
+}
+
+// Hanya dipanggil dari cabang admin manage64_ di dalam ScriptLock.
+// Tanda _ adalah kolom yang tidak diisi dari formulir manual.
+function tambahRelasi_(request, users) {
+  const {kind,record:x}=request||{};
+  require_(['orders','crm','we'].includes(kind) && x && typeof x==='object' && !Array.isArray(x),'Form tidak valid.');
+  const base='date number goal amount name address phone mail village sub city province ';
+  const mapping={
+    orders:['DAFTAR',base+'bank receiver account transfer wa emailStatus paid _ status received _ receivedState sponsor sphone owner'],
+    crm:['DATAKONSUMEN',base+'_ gender birth story feedback cert course sponsor sphone level smail coach coachPhone _ owner'],
+    we:['DataWE','date name phone mail '+'_ '.repeat(24)+'sponsor sphone _ bmi _ _ _ _ _ _ score _ note _ owner']
+  };
+  const [name,keys]=mapping[kind], columns=keys.split(' ');
+  const text=v=>{
+    const str=String(v==null?'':v).trim();
+    require_(str.length<=350 && !/^[=]/.test(str),'Periksa panjang dan awalan data.');
+    return str;
+  };
+  const id=norm_(x.owner);
+  const hit=users.filter(r=>norm_(r[0])===id);
+  require_(id && hit.length===1 && norm_(hit[0][7])==='y' && ['admin','member'].includes(norm_(hit[0][5])),'Pilih sponsor aktif.');
+  const u=hit[0];
+  const data={...x,owner:id,sponsor:u[1],sphone:u[3],level:u[5],smail:u[2]};
+  require_(text(x.name) && text(x.date),'Tanggal dan nama wajib diisi.');
+  require_(/^\+?[0-9][0-9 ()-]*$/.test(text(x.phone)) && /^\d{9,15}$/.test(text(x.phone).replace(/\D/g,'')),'Periksa nomor HP.');
+  if(text(x.mail)) require_(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text(x.mail)),'Periksa email.');
+  if(kind!=='we'){
+    require_(text(x.number) && text(x.number)!=='-' && ['Turun Berat Badan','Naik Berat Badan','Jaga Stamina'].includes(x.goal),'Periksa nomor pesanan dan program.');
+    require_(/^\d{1,15}$/.test(text(x.amount)),'Harga harus berupa angka rupiah.');
+    if(kind==='orders') require_(['Menunggu','Lunas','Ditolak'].includes(x.status),'Periksa status bayar.');
+  }
+  const s=table64_(name);
+  const [head,...existing]=s.getDataRange().getDisplayValues();
+  const check=(h)=>columns.indexOf(h);
+  require_(head[columns.length-1]==='SponsorID64' && head[check('name')]==='Nama' &&
+    (kind==='we'?head[40]==='Rekomendasi':head[1]==='No Pesanan' && head[12]===(kind==='orders'?'Pembayaran':'User ID')),
+    'Struktur kolom '+name+' berubah. Periksa sebelum menyimpan.');
+  if(kind==='we'){
+    const digits=v=>String(v||'').replace(/\D/g,'').replace(/^(62|0)/,'');
+    require_(!existing.some(r=>String(r[0]).trim()===text(x.date) && digits(r[2])===digits(x.phone) && norm_(r[42])===id),'Prospek dengan waktu dan sponsor yang sama sudah ada.');
+  }else{
+    require_(!existing.some(r=>norm_(r[1])===norm_(x.number)),'Nomor pesanan sudah ada di '+name+'.');
+    const other=rows64_(kind==='orders'?'DATAKONSUMEN':'DAFTAR').filter(r=>norm_(r[1])===norm_(x.number));
+    require_(other.length<=1 && other.every(r=>String(r[1]).trim()===text(x.number) && (!norm_(r[26])||norm_(r[26])===id) && norm_(r[4])===norm_(x.name) && norm_(r[2])===norm_(x.goal)),'Cocokkan nomor, nama, program dan sponsor dengan pesanan terkait.');
+  }
+  const row=columns.map(k=>k==='_'?'':text(data[k]));
+  if(kind!=='we') row[3]=Number(row[3]);
+  const i=s.getLastRow()+1;
+  const range=s.getRange(i,1,1,row.length);
+  require_(range.isBlank(),'Baris tujuan terisi. Muat ulang.');
+  range.setNumberFormat('@');
+  if(kind!=='we') s.getRange(i,4).setNumberFormat('0');
+  range.setValues([row]);
 }
