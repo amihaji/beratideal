@@ -2,7 +2,7 @@
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 /**
  * Code.gs | FIT Challenge | R67.30 | 23 Desember 2026
- * Portal peserta diarahkan ke Portal.html di folder privat proyek.
+ * Portal.html di Drive hanya untuk jalur lama. Website menggunakan prog10hari.html.
  * Verifikasi SHA-256 dan aturan login tetap sama.
  * Jalankan periksaPortal sebelum memperbarui deployment lama.
  */
@@ -27,11 +27,11 @@ function web36_(e) {
   };
   try {
     const request = JSON.parse(e.postData.contents);
-    // Website memakai client web36. Portal dikirim hanya setelah login berhasil.
+    // R67.48 | Login baru memuat prog10hari.html sendiri. Klien lama tetap didukung.
     if (request.client === 'web36') {
       out = fitApi(request);
       if (out.ok && request.op === 'login') {
-        if (!['admin', 'member'].includes(out.role))
+        if (request.kelasLokal !== true && !['admin', 'member'].includes(out.role))
           out.portal = siapkan_(true, null, true);
       }
     }
