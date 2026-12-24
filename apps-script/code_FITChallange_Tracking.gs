@@ -1,3 +1,4 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
  * 08 / 15     Tracking.gs
@@ -13,15 +14,25 @@
  *   lingkar perut dan indeks aktivitas. progress adalah objek hari ini.
  * Hasil: Mengisi progress.eval dengan sembilan hasil.
  */
+// Mengolah hasil pemantauan peserta.
 function evaluateTracking_(track, value, progress) {
-  require_(track &&
+  require_(
+    track &&
       Array.isArray(value) &&
       value.length === 6 &&
       ['Pria', 'Wanita'].includes(value[0]) &&
-      [[18, 80], [40, 150], [100, 190], [68, 110], [0, 4]].every(([a, b], i) => /^\d+(\.\d+)?$/.test(value[i + 1]) &&
-      +value[i + 1] >= a &&
-      +value[i + 1] <= b) &&
-      LEVELS[value[5]]);
+      [
+        [18, 80],
+        [40, 150],
+        [100, 190],
+        [68, 110],
+        [0, 4]
+      ].every(
+        ([a, b], i) =>
+          /^\d+(\.\d+)?$/.test(value[i + 1]) && +value[i + 1] >= a && +value[i + 1] <= b
+      ) &&
+      LEVELS[value[5]]
+  );
   progress.eval = hitungParameter({
     mJenisKelamin: value[0],
     mUmur: +value[1],

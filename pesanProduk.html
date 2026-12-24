@@ -17,18 +17,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <title>Pesan Produk - Tukar Point</title>
- 
-<style>
+  <!-- R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>Pesan Produk - Tukar Point</title>
+
+  <style>
+    
 /* ------------------------------- */
+
 /* Pengaturan Umum Styles CSS Form */
+
 /* ------------------------------- */
+
 body {
   /* background-image: url('../images/Header_WETools.jpg'); */
   background-size: cover;
@@ -41,37 +47,63 @@ body {
 }
 
 /* Header dengan Gambar */
-.header { text-align: center; margin-bottom: 20px; }
-.header img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.header img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
 
 /*****************************/
+
 /* Styling untuk Menu Utama */
+
 /****************************/
 
 /* Untuk membuat sudut navbar mengikuti card */
+
 .card > header:first-child > .navbar {
-    border-top-left-radius: var(--bs-card-border-radius);
-    border-top-right-radius: var(--bs-card-border-radius);
+  border-top-left-radius: var(--bs-card-border-radius);
+  border-top-right-radius: var(--bs-card-border-radius);
 }
 
 /* Styling untuk Menu Utama */
+
 .main-menu-link {
-    font-weight: 500;
-    padding: 8px 12px !important;
-    border-radius: 6px;
-    transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out;
+  font-weight: 500;
+  padding: 8px 12px !important;
+  border-radius: 6px;
+  transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out;
 }
+
 .main-menu-link:hover,
-.main-menu-link.active { 
-    color: #dc3545 !important; 
-    background-color: #dadada;
+.main-menu-link.active {
+  color: #dc3545 !important;
+  background-color: #dadada;
 }
 
 /* Judul Header dan Menu */
-.brand-title { font-size: 12px; font:bold; color: #023581; line-height: 1; }
-.brand-subtitle { font-size: 10px; color: #6c757d; line-height: 1; }
+
+.brand-title {
+  font-size: 12px;
+  font: bold;
+  color: #023581;
+  line-height: 1;
+}
+
+.brand-subtitle {
+  font-size: 10px;
+  color: #6c757d;
+  line-height: 1;
+}
 
 /* Styling untuk Ikon Sosial Media */
+
 .social-icon {
   display: inline-flex;
   justify-content: center;
@@ -81,236 +113,401 @@ body {
   border-radius: 50%;
   transition: background-color 0.3s ease-in-out;
 }
-.social-icon i { color: #555; transition: color 0.3s ease-in-out; }
-.social-icon:hover { background-color: #dadada; }
-.social-icon:hover i { color: #dc3545; }
+
+.social-icon i {
+  color: #555;
+  transition: color 0.3s ease-in-out;
+}
+
+.social-icon:hover {
+  background-color: #dadada;
+}
+
+.social-icon:hover i {
+  color: #dc3545;
+}
 
 /***************/
+
 /* Form Styles */
+
 /***************/
+
 form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-label { font-weight: bold; margin-bottom: 0; }
+
+label {
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
 input, select, button {
-    padding: 10px;
-    font-size: 16px;
-    border: 1px solid  #ccc;
-    border-radius: 5px;
-    width: 100%;
-    box-sizing: border-box;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid  #ccc;
+  border-radius: 5px;
+  width: 100%;
+  box-sizing: border-box;
 }
+
 /* Mengatur kursor saat field dalam keadaan disabled */
-input:disabled, select:disabled { cursor: not-allowed; }
+
+input:disabled, select:disabled {
+  cursor: not-allowed;
+}
+
 /* Mengatur kursor saat field dalam keadaan enabled */
-input:enabled, select:enabled { cursor: pointer; }
+
+input:enabled, select:enabled {
+  cursor: pointer;
+}
 
 /**************************/
+
 /* Notifikasi Message Box */
+
 /**************************/
+
 .notification-message {
-    padding: 10px 15px;
-    border-radius: 6px;
-    margin-bottom: 15px;
-    font-size: 14px;
-    display: none;
-    align-items: center;
-    gap: 8px; /* agar icon dan teks tidak dempet */
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  /* agar icon dan teks tidak dempet */
 }
-.pesan-notif-icon {font-size: 18px;}
-.notification-error { background-color: #d9534f; color: white; }
-.notification-success { background-color: #0275d8; color: white; }
-.notification-warning { background-color: #f0ad4e; color: black; }
+
+.pesan-notif-icon {
+  font-size: 18px;
+}
+
+.notification-error {
+  background-color: #d9534f;
+  color: white;
+}
+
+.notification-success {
+  background-color: #0275d8;
+  color: white;
+}
+
+.notification-warning {
+  background-color: #f0ad4e;
+  color: black;
+}
 
 /**********************/
+
 /* Pesan Validasi Box */
+
 /**********************/
+
 .validasi-message {
-    padding: 10px 15px;
-    border-radius: 6px;
-    margin-bottom: 15px;
-    font-size: 14px;
-    display: none;
-    align-items: center;
-    gap: 8px; /* agar icon dan teks tidak dempet */
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  /* agar icon dan teks tidak dempet */
 }
-.pesan-validasi-icon {font-size: 18px;}
-.validasi-error { background-color: #d9534f; color: white; }
-.validasi-success { background-color: #0275d8; color: white; }
-.validasi-warning { background-color: #f0ad4e; color: black; }
+
+.pesan-validasi-icon {
+  font-size: 18px;
+}
+
+.validasi-error {
+  background-color: #d9534f;
+  color: white;
+}
+
+.validasi-success {
+  background-color: #0275d8;
+  color: white;
+}
+
+.validasi-warning {
+  background-color: #f0ad4e;
+  color: black;
+}
 
 /* Tombol */
-.button-group { display: flex; gap: 10px; margin-top: 10px; margin-bottom: 10px; }
-button { border: none; cursor: pointer; flex: 1; transition: background-color 0.3s; font-weight: bold; }
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  flex: 1;
+  transition: background-color 0.3s;
+  font-weight: bold;
+}
 
 /***************************/
+
 /* Tabel Ringkasan Pesanan */
+
 /***************************/
 
 /* batas tinggi tabel sebelum muncul scroll */
+
 .table-container {
-  max-height: 400px;        
-  overflow-y: auto;           /* aktifkan scroll vertical */
+  max-height: 400px;
+  overflow-y: auto;
+  /* aktifkan scroll vertical */
 }
+
 /* Sticky header */
+
 .table-container thead th {
   position: sticky;
   top: 0;
-  background: #f4f4f4; /* warna header */
+  background: #f4f4f4;
+  /* warna header */
   z-index: 2;
 }
 
 #orderTable {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 0px;
-    margin-bottom: 20px;
-    table-layout: auto;    /* Ubah dari fixed ke auto */
-    min-width: 600px;      /* Lebar minimum untuk mencegah terlalu kecil */
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0px;
+  margin-bottom: 20px;
+  table-layout: auto;
+  /* Ubah dari fixed ke auto */
+  min-width: 600px;
+  /* Lebar minimum untuk mencegah terlalu kecil */
 }
+
 #orderTable th, #orderTable td {
-    padding: 8px 10px;
-    border: 1px solid #ddd;
-    white-space: nowrap;  /* Mencegah teks pindah baris */
-    overflow: hidden;
-    text-overflow: ellipsis;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  white-space: nowrap;
+  /* Mencegah teks pindah baris */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Pengaturan kolom field tabel */
+
 #orderTable th {
-    background-color: #002266;
-    color: white;
-    text-align: center;
-    font-weight: bold;
-    position: sticky;
-    top: 0;
-    z-index: 10;
+  background-color: #002266;
+  color: white;
+  text-align: center;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 /* Perataan Text Field */
-#orderTable td:nth-child(1), td:nth-child(2), td:nth-child(3) { text-align: left; }
-#orderTable td:nth-child(4), td:nth-child(5), td:nth-child(6), td:nth-child(7), td:nth-child(8) {text-align: right;}
-#orderTable td:nth-child(9) { text-align: center;}
+
+#orderTable td:nth-child(1), td:nth-child(2), td:nth-child(3) {
+  text-align: left;
+}
+
+#orderTable td:nth-child(4), td:nth-child(5), td:nth-child(6), td:nth-child(7), td:nth-child(8) {
+  text-align: right;
+}
+
+#orderTable td:nth-child(9) {
+  text-align: center;
+}
 
 /* Input jumlah di tabel */
+
 #orderTable .qty-input {
-    width: 55px;
-    height: 25px;
-    text-align: center;
-    padding: 2px;
-    border: 1px solid #ccc;
-    border-radius: 3px;
+  width: 55px;
+  height: 25px;
+  text-align: center;
+  padding: 2px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
 }
+
 /* Wrapper untuk Tabel */
+
 .table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    border: 1px solid #ddd;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #ddd;
 }
 
 /* *******************************
 /* Style untuk icon delete      */
+
 /* ******************************/
 
 /* Default: ikon X tersembunyi */
+
 .delete-icon {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background-color: transparent;
-    color: #6c757d;        /* abu-abu default */
-    text-decoration: none;
-    visibility: hidden;      /* sembunyi default */
-    opacity: 0;              /* transparan default */
-    transition: all 0.2s ease-in-out;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: transparent;
+  color: #6c757d;
+  /* abu-abu default */
+  text-decoration: none;
+  visibility: hidden;
+  /* sembunyi default */
+  opacity: 0;
+  /* transparan default */
+  transition: all 0.2s ease-in-out;
 }
+
 /* Saat baris tabel di-hover → tampilkan ikon abu-abu */
-#orderTable tbody tr:hover .delete-icon { visibility: visible; opacity: 1; }
+
+#orderTable tbody tr:hover .delete-icon {
+  visibility: visible;
+  opacity: 1;
+}
+
 /* Saat ikon di-hover → ubah warna dan lingkaran abu-abu */
-.delete-icon:hover { color: #dc3545 !important; background-color: #d3d3d3; cursor: pointer; }
+
+.delete-icon:hover {
+  color: #dc3545 !important;
+  background-color: #d3d3d3;
+  cursor: pointer;
+}
 
 /* Sorotan Baris record pada tabel */
-#orderTable tbody tr:hover { background-color: #f7f7f7; color: black; }
+
+#orderTable tbody tr:hover {
+  background-color: #f7f7f7;
+  color: black;
+}
 
 /* Tabel Total */
-#orderTable tfoot td { font-weight: bold; background-color: #bebebe; }  /* Warna Abu-abu */
+
+#orderTable tfoot td {
+  font-weight: bold;
+  background-color: #bebebe;
+}
+
+/* Warna Abu-abu */
+
 /* Summary Details */
+
 #summaryDetails {
-    margin-top: 20px;       /* Jarak Summery details dengan tabel */
-    text-align: right;  
-    font-size: 16px;
-    font-weight: bold;
-    margin: 3px 9px;        /* Jarak Summery details antar baris dan jarak sisi kanan */
+  margin-top: 20px;
+  /* Jarak Summery details dengan tabel */
+  text-align: right;
+  font-size: 16px;
+  font-weight: bold;
+  margin: 3px 9px;
+  /* Jarak Summery details antar baris dan jarak sisi kanan */
 }
 
 /*******************/
+
 /* Tampilan Footer */
+
 /*******************/
+
 .footer {
-    background-color: #002266;  
-    color: white;
-    padding: 1px;
-    margin-top: 20px;
-    border-radius: 8px;
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 14px;
+  background-color: #002266;
+  color: white;
+  padding: 1px;
+  margin-top: 20px;
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
 }
-.footer a { color: white; text-decoration: none; }
-.footer a:hover { color: red; }
+
+.footer a {
+  color: white;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: red;
+}
 
 /**************************************/
+
 /* Modal Form Ketentuan dan Kebijakan */
+
 /**************************************/
+
 .modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    background-color: rgba(0, 0, 0, 0.5);
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0, 0, 0, 0.5);
 }
+
 .modal-content {
-    background-color: #fff;
-    margin: 10% auto;
-    padding: 20px;
-    border: 1px solid #888;
-    width: 80%;
-    max-width: 600px;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background-color: #fff;
+  margin: 10% auto;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%;
+  max-width: 600px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
-.close { color: #aaa; float: right; font-size: 24px; font-weight: bold; cursor: pointer; }
-.close:hover { color: #000; }
+
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: #000;
+}
 
 #setujuButton {
-    margin-top: 20px;
-    padding: 10px 20px;
-    background-color: #1976d2;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: bold;
+  margin-top: 20px;
+  padding: 10px 20px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
 }
-#setujuButton:disabled { background-color: #ccc; cursor: not-allowed; }
 
-#submitButton[disabled] { opacity: 0.6; cursor: not-allowed; }
+#setujuButton:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+#submitButton[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
 /**********************/
+
 /* About Form Overlay */
+
 /**********************/
+
 .about-overlay {
   position: fixed;
   top: 0;
@@ -322,8 +519,10 @@ button { border: none; cursor: pointer; flex: 1; transition: background-color 0.
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  display: none; /* Hidden by default */
+  display: none;
+  /* Hidden by default */
 }
+
 .about-form {
   width: 100%;
   max-width: 350px;
@@ -335,1349 +534,1903 @@ button { border: none; cursor: pointer; flex: 1; transition: background-color 0.
 }
 
 /*************************************/
+
 /* Responsive Design untuk Handphone */
+
 /*************************************/
+
 /* @media (max-width: 768px) { */
+
 @media (max-width: 991.98px) {
-    /* Ukuran Icon navbar toggler */
-    .navbar-toggler{
-       padding-left: 0.2rem !important;
-       padding-right: 0.5rem !important;
-       max-width: 10%;
-       align-content: flex-end;
-    }
-    /* stretch agar item bisa membentang penuh */
-    .navbar-collapse { align-items:stretch; padding-top: 1rem; }
-    /* Mengatur ulang posisi ikon medsos di mobile agar tetap di atas */
-    .navbar-collapse .mx-auto {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        flex-direction: row;
-        margin-bottom: 1rem;
-    }
-    /* Membuat item menu utama vertikal membentang penuh */
-    .navbar-nav:not(.mx-auto) .nav-item { 
-        width: 100%;        /* Item <li> sekarang akan selebar container */
-    }
-    /* Link <a> di dalamnya juga ikut membentang  dan rata kiri */
-    .navbar-nav:not(.mx-auto) .main-menu-link { width: 100%; text-align: left; }
-
-    /* Formulir */
-    form  { display: flex; flex-direction: column; gap: 10px;  }
-    label { font-size: 14px;}
-    input, select, button { font-size: 14px; padding: 8px; width: 100%; box-sizing: border-box; }
-    
-    /* Tombol Vertikal dan jarak antar tombol */
-    .button-group { flex-direction: column; gap: 5px; }
-    .button-group button { width: 100%; margin-bottom: 5px; }
-
-    /* Tabel Ringkasan Pesanan */
-    #orderTable {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 5px;
-        margin-bottom: 20px;
-        table-layout: auto;    /* Ubah dari fixed ke auto */
-        min-width: 600px;      /* Lebar minimum untuk mencegah terlalu kecil */
-    }
-    #orderTable th, #orderTable td {
-        padding: 8px 10px;
-        border: 1px solid #ddd;
-        white-space: nowrap;   /* Mencegah teks pindah baris */
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    /* Pengaturan kolom field tabel */
-    #orderTable th {
-        background-color: #002266;
-        color: white;
-        text-align: center;
-        font-weight: bold;
-        position: sticky;
-        top: 0;
-        z-index: 10;
-    }
-    /* Perataan Text Field */
-    #orderTable td:nth-child(1), td:nth-child(2), td:nth-child(3) { text-align: left; }
-    #orderTable td:nth-child(4), td:nth-child(5), td:nth-child(6), td:nth-child(7), td:nth-child(8) { text-align: right; }
-    #orderTable td:nth-child(9) { text-align: center; }
-
-    /* Input jumlah di tabel */
-    #orderTable .qty-input {
-        width: 55px;
-        height: 25px;
-        text-align: center;
-        padding: 2px;
-        border: 1px solid #ccc;
-        border-radius: 3px;
-    }
-    /* Wrapper untuk Tabel */
-    .table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-    }
-    /* Sorotan Baris */
-    #orderTable tbody tr:hover { background-color: #f8f9fa; }
-      
-    /* Edit Jumlah Item */
-    .qty-input { width: 55px  !important; height: 20px !important; font-size: 12px ;} 
-   
-    /* Tabel Total */
-    #orderTable tfoot td { 
-        font-weight: bold; 
-        font-size: 12px;
-        background-color: #a5b3c0; 
-        position: sticky;
-        bottom: 0;
-        z-index: 5;
-    }
-    .table-wrapper { border: none; }
-    #orderTable { font-size: 12px; min-width: 500px;}
-    #orderTable th, #orderTable td { padding: 6px 8px; }
-    #orderTable .qty-input { width: 45px; height: 22px; font-size: 12px; }
-   
-    /* Summary Details dan pengaturan jarak */
-    #summaryDetails { text-align: right; font-size: 12px; font-weight: bold; }
-
-    /* Footer */
-    .footer {
-        flex-direction: column; /* Footer vertikal di handphone */
-        gap: 3px;               /* Jarak antar baris diperkecil */
-        font-size: 12px;
-        text-align: left !important;
-        padding: 10px;          /* Padding diperkecil */
-    }
-
-    /* Modal Ketentuan dan Kebijakan */
-    .modal-content { width: 90%; margin: 10% auto; padding: 15px; }
-    .modal-content h2 { font-size: 18px; }
-    .modal-content p { font-size: 14px; }
-    /* Input dan Select yang Disabled */
-    input:disabled, select:disabled { cursor: not-allowed; }
-    /* Input dan Select yang Enabled */
-    input:enabled, select:enabled { cursor: pointer; }
+  /* Ukuran Icon navbar toggler */
+  .navbar-toggler {
+    padding-left: 0.2rem !important;
+    padding-right: 0.5rem !important;
+    max-width: 10%;
+    align-content: flex-end;
+  }
+  /* stretch agar item bisa membentang penuh */
+  .navbar-collapse {
+    align-items: stretch;
+    padding-top: 1rem;
+  }
+  /* Mengatur ulang posisi ikon medsos di mobile agar tetap di atas */
+  .navbar-collapse .mx-auto {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    flex-direction: row;
+    margin-bottom: 1rem;
+  }
+  /* Membuat item menu utama vertikal membentang penuh */
+  .navbar-nav:not(.mx-auto) .nav-item {
+    width: 100%;
+    /* Item <li> sekarang akan selebar container */
+  }
+  /* Link <a> di dalamnya juga ikut membentang  dan rata kiri */
+  .navbar-nav:not(.mx-auto) .main-menu-link {
+    width: 100%;
+    text-align: left;
+  }
+  /* Formulir */
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  label {
+    font-size: 14px;
+  }
+  input, select, button {
+    font-size: 14px;
+    padding: 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  /* Tombol Vertikal dan jarak antar tombol */
+  .button-group {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .button-group button {
+    width: 100%;
+    margin-bottom: 5px;
+  }
+  /* Tabel Ringkasan Pesanan */
+  #orderTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 5px;
+    margin-bottom: 20px;
+    table-layout: auto;
+    /* Ubah dari fixed ke auto */
+    min-width: 600px;
+    /* Lebar minimum untuk mencegah terlalu kecil */
+  }
+  #orderTable th, #orderTable td {
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    white-space: nowrap;
+    /* Mencegah teks pindah baris */
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Pengaturan kolom field tabel */
+  #orderTable th {
+    background-color: #002266;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  /* Perataan Text Field */
+  #orderTable td:nth-child(1), td:nth-child(2), td:nth-child(3) {
+    text-align: left;
+  }
+  #orderTable td:nth-child(4), td:nth-child(5), td:nth-child(6), td:nth-child(7), td:nth-child(8) {
+    text-align: right;
+  }
+  #orderTable td:nth-child(9) {
+    text-align: center;
+  }
+  /* Input jumlah di tabel */
+  #orderTable .qty-input {
+    width: 55px;
+    height: 25px;
+    text-align: center;
+    padding: 2px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+  }
+  /* Wrapper untuk Tabel */
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+  }
+  /* Sorotan Baris */
+  #orderTable tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+  /* Edit Jumlah Item */
+  .qty-input {
+    width: 55px  !important;
+    height: 20px !important;
+    font-size: 12px ;
+  }
+  /* Tabel Total */
+  #orderTable tfoot td {
+    font-weight: bold;
+    font-size: 12px;
+    background-color: #a5b3c0;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+  .table-wrapper {
+    border: none;
+  }
+  #orderTable {
+    font-size: 12px;
+    min-width: 500px;
+  }
+  #orderTable th, #orderTable td {
+    padding: 6px 8px;
+  }
+  #orderTable .qty-input {
+    width: 45px;
+    height: 22px;
+    font-size: 12px;
+  }
+  /* Summary Details dan pengaturan jarak */
+  #summaryDetails {
+    text-align: right;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  /* Footer */
+  .footer {
+    flex-direction: column;
+    /* Footer vertikal di handphone */
+    gap: 3px;
+    /* Jarak antar baris diperkecil */
+    font-size: 12px;
+    text-align: left !important;
+    padding: 10px;
+    /* Padding diperkecil */
+  }
+  /* Modal Ketentuan dan Kebijakan */
+  .modal-content {
+    width: 90%;
+    margin: 10% auto;
+    padding: 15px;
+  }
+  .modal-content h2 {
+    font-size: 18px;
+  }
+  .modal-content p {
+    font-size: 14px;
+  }
+  /* Input dan Select yang Disabled */
+  input:disabled, select:disabled {
+    cursor: not-allowed;
+  }
+  /* Input dan Select yang Enabled */
+  input:enabled, select:enabled {
+    cursor: pointer;
+  }
 }
 
 /* ===== Kursor Global untuk Input & Tombol (Semua Ukuran Layar) ===== */
+
 /* Elemen AKTIF / DAPAT DIPILIH → pointer (tangan tunjuk) */
+
 select:not(:disabled),
 input:not(:disabled),
 button:not(:disabled),
 .btn:not(:disabled) {
-    cursor: pointer;
+  cursor: pointer;
 }
-select option { cursor: pointer; }
+
+select option {
+  cursor: pointer;
+}
 
 /* Elemen NON-AKTIF (DISABLED / READONLY) → no-drop (lingkaran larangan) */
+
 select:disabled,
 input:disabled,
 input[readonly],
 button:disabled,
 .btn:disabled {
-    cursor: no-drop !important;
+  cursor: no-drop !important;
 }
-</style>  
+
+  </style>
 </head>
 
 <body>
-<div class="Container mt-5 mb-5">
+  <div class="Container mt-5 mb-5">
     <div class="row justify-content-center">
-        <div class="card mx-auto card shadow p-0" style="max-width:1024px;">
-            
-            <!-- HEADER MENU -->
-            <header>
-                <!-- Navbar ini akan memiliki background abu-abu yang membentang penuh -->
-                <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #f1f1f1;">
-                    <div class="container-fluid">
-                    
-                        <!-- Logo dan Nama Brand -->
-                        <a class="navbar-brand d-flex align-items-center" href="#">
-                            <img src="images/logo-beratidealku.png" alt="Logo" width="199" height="38" class="me-2">
-                            <div class="d-none d-md-block">
-                                <div class="brand-title">FIT Challange</div>
-                                <div class="brand-subtitle">Program 10 hari</div>
-                            </div>
-                        </a>
+      <div class="card mx-auto card shadow p-0" style="max-width:1024px;">
 
-                     
+        <!-- HEADER MENU -->
+        <header>
+          <!-- Navbar ini akan memiliki background abu-abu yang membentang penuh -->
+          <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #f1f1f1;">
+            <div class="container-fluid">
 
-                    </div>
-                </nav>
-            </header>
-        
-            <div class="card-body">
-                <div class="card-title text-white text-center p-1 rounded" style="background-color:#002266;">
-                    <h4>FORM PESANAN PRODUK</h4>
+              <!-- Logo dan Nama Brand -->
+              <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="images/logo-beratidealku.png" alt="Logo" width="199" height="38" class="me-2">
+                <div class="d-none d-md-block">
+                  <div class="brand-title">FIT Challange</div>
+                  <div class="brand-subtitle">Program 10 hari</div>
                 </div>
-                <!-- Form Pesanan Barang -->        
-                <form id="orderForm">
-                    <!-- ============================================================== -->
-                    <!--  SEMUA INPUT ELEMENT WAJIB ADA (TIDAK DIHAPUS / DIUBAH PRINSIP) -->
-                    <!--  HANYA DIPINDAHKAN KE HIDDEN CONTAINER AGAR HTML TIDAK PANJANG   -->
-                    <!--  Semua ID, NAME, ATTRIBUTE REQUIRED, READONLY, MAXLENGTH, dll    -->
-                    <!--  TETAP PERSIS SEBELUMNYA TANPA PERUBAHAN SATU PUN, agar          -->
-                    <!--  jsPesanProduk.js & inline script bekerja normal persis.         -->
-                    <!-- ============================================================== -->
-                    <div id="requiredHiddenDOMElements" style="display:none !important;">
+              </a>
 
-                        <!-- 1. Tanggal + Nomor Invoice (dari invoiceSection) -->
-                        <input type="date" class="form-control" id="date" name="date" readonly>
-                        <input type="text" class="form-control" id="invoice" name="invoice" readonly>
-
-                        <!-- 2. Data Produk (dari dataProdukSection) — id & name persis -->
-                        <select id="product" placeholder="Pilih jenis produk (wajib isi)" class="form-control form-select" name="product" required>
-                           <!-- Opsi akan diisi oleh JavaScript -->
-                        </select>
-                        <input type="number" class="form-control" id="quantity" placeholder="Masukkan jumlah item produk (wajib isi)" name="quantity" min="1" max="99" required>
-                        <select id="discount" placeholder="Pilih diskon (wajib isi)" class="form-control form-select" name="discount" required>
-                           <!-- Opsi akan diisi oleh JavaScript --> 
-                        </select>
-                        <!-- Voucer section + 2 element input persis -->
-                        <div id="voucherSection" style="display:none;">
-                            <input type="text" id="voucherInfo" class="form-control" placeholder="memuat..." readonly />
-                            <input type="hidden" id="voucherAmount" name="voucherAmount" value="0" />
-                        </div>
-                        <select id="shipping" placeholder="Pilih biaya pengiriman (wajib isi)" class="form-control form-select" name="shipping" required>
-                            <!-- Opsi akan diisi oleh JavaScript --> 
-                        </select>
-
-                        <!-- 3. Data Personal + Alamat Pengiriman (dari inputanSection) — SEMUA ATTRIBUTE PERSIS -->
-                        <input type="text" class="form-control" id="namaSponsor" name="namaSponsor" placeholder="Input nama sponsor (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama sponsor">
-                        <input type="number" class="form-control" id="hpSponsor" name="hpSponsor" placeholder="Input WA tanpa diawali angka 0, untuk kirim hasil ke WA (wajib isi)" maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top" title="WA sponsor (tanpa awalan 0)">
-                        <input type="text" class="form-control" id="namaKonsumen" name="namaKonsumen" placeholder="Input nama konsumen (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama konsumen">
-                        <input type="number" class="form-control" id="hpKonsumen" name="hpKonsumen" placeholder="Input WA konsumen tanpa diawali angka 0, jika kirim invoice ke WA (wajib isi)" maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top" title="WA konsumen (tanpa awalan 0)">
-                        <input type="email" class="form-control" id="emailKonsumen" name="emailKonsumen" placeholder="Input jika ingin kirim invoice ke email konsumen (optional)" maxlength="25" data-bs-toggle="tooltip" data-bs-placement="top" title="Email konsumen (optional)">
-                        <input type="text" class="form-control" id="alamat" name="alamat" placeholder="Input alamat (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Alamat lengkap">
-                        <input type="text" class="form-control" id="kelurahan" name="kelurahan" placeholder="Input kelurahan (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Kelurahan">
-                        <input type="text" class="form-control" id="kecamatan" name="kecamatan" placeholder="Input kecamatan (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Kecamatan">
-                        <input type="text" class="form-control" id="kota" name="kota" placeholder="input kota (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Kota / Kabupaten">
-                        <input type="text" class="form-control" id="propensi" name="propensi" placeholder="Input propensi (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Propinsi">
-
-                        <!-- 4. Tombol legacy (btnAdd & btnReset DIHAPUS — null-check ditambahkan di JS, tugas dialihkan) -->
-                        <div id="buttonGroupLama">
-                            <button type="button" class="btn btn-primary" id="submitButton" onclick="submitForm()" disabled><i class="fas fa-paper-plane"></i> SUBMIT<span class="spinner-border spinner-border-sm ms-2" style="display:none;"></span></button>
-                            <button type="button" class="btn btn-success" id="kirimButton" onclick="simpanData()" style="display:none;"><i class="far fa-clipboard"></i> CHECKOUT<span class="spinner-border spinner-border-sm ms-2" style="display:none;"></span></button>
-                        </div>
-
-                        <!-- 5. orderTable + summaryDetails (dibutuhkan oleh addItem(), updateTotals(), dll) -->
-                        <!-- Semua struktur & ID tabel PERSIS, hanya hapus wrapper visual <h5>/<div> outer -->
-                        <div id="orderSummary">
-                            <table id="orderTable">  
-                                <thead>
-                                    <tr>
-                                        <th>Item</th>
-                                        <th>No Stok</th> 
-                                        <th>Nama Produk</th>
-                                        <th>Harga Eceran</th>
-                                        <th>Diskon</th>
-                                        <th>Jumlah</th>
-                                        <th>Tot VP</th>  
-                                        <th>Harga</th>
-                                        <th> <i class="fas fa-trash-alt"></i> </th> 
-                                    </tr> 
-                                </thead>
-                                <tbody>
-                                    <!-- Rows will be populated by JavaScript -->
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td style="text-align: right;" colspan="5"><strong>Total</strong></td>
-                                        <td style="text-align: right;" id="totalJumlah">0</td>
-                                        <td style="text-align: right;" id="totalVP">0,00</td>
-                                        <td style="text-align: right;" id="totalHarga">0,00</td>
-                                        <td></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                            <div id="summaryDetails">
-                                <div>By Pengiriman : <span id="shippingCost">0,00</span></div>
-                                <div>Voucher Potongan : <span id="voucherCost">0,00</span></div>
-                                <div>Pajak : <span id="tax">0,00</span></div>
-                                <div>Total Harga : <span id="totalPrice">0,00</span></div>
-                            </div>
-                        </div>
-
-                        <!-- Legacy ID wrapper section yang dicari getElementById di submitForm() JS -->
-                        <div id="invoiceSection"></div>
-                        <div id="dataProdukSection"></div>
-                        <div id="inputanSection" style="margin-top:5px;"></div>
-                    </div>
-                
-                    <!-- Pesan Notifikasi (TETAP DITAMPILKAN ketika ada error/sukses) -->
-                    <div id="notificationBox" class="notification-message w-100 mb-2" style="display: none;">
-                        <i id="pesanNotifIcon" class="pesan-notif-icon me-2"></i><span id="pesanNotifText"></span>
-                    </div>
-
-                    <!-- Pesan Validasi Inputan (TETAP DITAMPILKAN ketika required field kosong) -->
-                    <div id="validasiBox" class="validasi-message w-100 mb-2" style="display: none;">
-                        <i id="pesanValidasiIcon" class="pesan-validasi-icon me-2"></i><span id="pesanValidasiText"></span>
-                    </div>                    
-
-                    <!-- ============================================================== -->
-                    <!--  UI BARU: Data Pesanan Produk SEDERHANA (sesuai spec user)     -->
-                    <!-- ============================================================== -->
-                    <div id="dataPesananSederhanaContainer" class="mt-3 mb-3 p-3" style="border:1px solid var(--border-muted, #e5e7eb); border-radius:10px; background-color: #fbfcfe;">
-                        <h5 class="mb-3 text-start" style="font-size:1rem; font-weight:500; color:#172554;"><i class="fas fa-receipt me-2"></i>Data Pesanan Produk</h5>
-                        <div class="d-flex flex-column gap-2" id="dataPesananSederhanaRows" style="font-size: 0.95rem;">
-                            <!-- Tanggal -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Tanggal</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <span id="sederhana_tanggal" class="text-dark fw-medium" style="font-size:0.95rem;">09/25/2026</span>
-                            </div>
-                            <!-- Nomor Invoice -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Nomor</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <span id="sederhana_nomor" class="text-dark fw-medium" style="font-size:0.95rem;">INV-xxxxxxx-xxx</span>
-                            </div>
-                            <!-- Nama Produk (BISA PILIH / EDITABLE via select) -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Nama Produk</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <select id="sederhana_namaProduk" class="form-select form-select-sm" style="max-width: 100%; flex: 1 1 auto; font-size:0.95rem;" data-bs-toggle="tooltip" data-bs-placement="top" title="Pilih paket produk">
-                                    <option value="">Memuat daftar produk...</option>
-                                </select>
-                            </div>
-                            <!-- Jumlah (EDITABLE input number, min 1) -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Jumlah</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <input type="number" id="sederhana_jumlah" class="form-control form-control-sm" min="1" max="99" value="1" style="max-width: 50px; font-size:0.95rem;" data-bs-toggle="tooltip" data-bs-placement="top" title="Jumlah item produk">
-                                <small class="text-muted ms-2" style="font-size:0.85rem;"><em>(minimal 1, bisa diubah)</em></small>
-                            </div>
-                            <!-- Diskon (READONLY, otomatis: Peserta=0% Non Member) -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Diskon</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <span id="sederhana_diskon" class="text-dark fw-medium" style="font-size:0.95rem;">0% (Non Member)</span>
-                            </div>
-                            <!-- By Pengiriman (READONLY, otomatis 50.000 untuk Peserta sesuai requirement) -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">By Pengiriman</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <span id="sederhana_byKirim" class="text-dark fw-medium" style="font-size:0.95rem;">Rp 50.000</span>
-                            </div>
-                            <!-- Pajak (READONLY, selalu 0 sesuai spec) -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Pajak</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <span id="sederhana_pajak" class="text-dark fw-medium" style="font-size:0.95rem;">Rp 0</span>
-                            </div>
-                            <!-- Voucher (READONLY, auto ambil dari TabelVoucher berdasarkan point) -->
-                            <div class="d-flex align-items-center border-bottom pb-2 pt-1" style="border-color:#f1f5f9;">
-                                <span class="fw-semibold text-muted" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Voucher</span>
-                                <span class="me-2" style="font-size:0.95rem;">:</span>
-                                <span id="sederhana_voucher" class="text-success fw-medium" style="font-size:0.95rem;">Rp 0 <small id="sederhana_voucherDesc" class="text-muted ms-1"></small></span>
-                            </div>
-                            <!-- Total Harga (READONLY, auto hitung) -->
-                            <div class="d-flex align-items-center border-0 pb-2 pt-2" style="background-color: #eef6ff; border-radius: 8px; margin-top:6px; padding: 10px 12px;">
-                                <span class="fw-bold text-primary" style="min-width: 140px; display:inline-block; font-size:0.95rem;">Total Harga</span>
-                                <span class="me-2 fw-bold text-primary" style="font-size:0.95rem;">:</span>
-                                <span id="sederhana_totalHarga" class="text-primary fw-bold" style="font-size:1rem;">Rp 0</span>
-                            </div>
-                        </div>
-
-                        <!-- TOMBOL SUBMIT (Langkah 1: munculkan Data Personal + Checkout) -->
-                        <div class="d-flex justify-content-center mt-4">
-                            <button type="button" class="btn btn-primary btn-sm px-5 py-2" id="sederhana_submitBtn" style="border-radius: 8px; min-width: 200px;">
-                                <i class="fas fa-paper-plane me-2"></i>SUBMIT
-                                <span id="sederhana_submitSpinner" class="spinner-border spinner-border-sm ms-2" style="display:none;"></span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- ============================================================== -->
-                    <!--  UI BARU: Data Personal & Pengiriman (muncul SETELAH SUBMIT)   -->
-                    <!-- ============================================================== -->
-                    <div id="dataPersonalContainer" style="display:none; margin-top:5px;">
-                        <!-- FORM DATA PERSONAL -->
-                        <div>
-                            <p class="mb-1" style="font-size:1rem; font-weight:500;"><i class="fas fa-user-friends me-2"></i>Data Personal</p>
-                        </div>
-                        <div class="form-control mt-2">
-                            <p class="mb-1" style="font-size:0.95rem;"><strong>Silahkan lengkapi Data Personal anda</strong></p>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-user-circle"></i></span>
-                                <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_namaSponsor" placeholder="Input nama sponsor (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama sponsor">
-                            </div>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-phone-square"></i></span>
-                                <input type="number" class="form-control" style="font-size:0.95rem;" id="ui_hpSponsor" placeholder="Input WA tanpa diawali angka 0, untuk kirim hasil ke WA (wajib isi)" maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top" title="WA sponsor (tanpa awalan 0)">
-                            </div>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="far fa-user-circle"></i></span>
-                                <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_namaKonsumen" placeholder="Input nama konsumen (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama konsumen">
-                            </div>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-phone-square-alt"></i></span>
-                                <input type="number" class="form-control" style="font-size:0.95rem;" id="ui_hpKonsumen" placeholder="Input WA konsumen tanpa diawali angka 0, jika kirim invoice ke WA (wajib isi)" maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top" title="WA konsumen (tanpa awalan 0)">
-                            </div>
-                            <div class="input-group mt-2 mb-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-envelope-square"></i></span>
-                                <input type="email" class="form-control" style="font-size:0.95rem;" id="ui_emailKonsumen" placeholder="Input jika ingin kirim invoice ke email konsumen (optional)" maxlength="25" data-bs-toggle="tooltip" data-bs-placement="top" title="Email konsumen (optional)">
-                            </div>
-                        </div>
-
-                        <!-- FORM DATA ALAMAT PENGIRIMAN -->
-                        <div class="mt-2">
-                            <p class="mb-1" style="font-size:1rem; font-weight:500;"><i class="fas fa-map-marker-alt me-2"></i>Data Alamat Pengiriman</p>
-                        </div>
-                        <div class="form-control mt-2">
-                            <p class="mb-1" style="font-size:0.95rem;"><strong>Silahkan lengkapi data alamat pengiriman anda</strong></p>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-home"></i></span>
-                                <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_alamat" placeholder="Input alamat (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Alamat lengkap">
-                            </div>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-map-marked"></i></span>
-                                <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_kelurahan" placeholder="Input kelurahan (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Kelurahan">
-                            </div>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-map-marked-alt"></i></span>
-                                <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_kecamatan" placeholder="Input kecamatan (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Kecamatan">
-                            </div>
-                            <div class="input-group mt-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-city"></i></span>
-                                <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_kota" placeholder="Input kota / kabupaten (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Kota / Kabupaten">
-                            </div>
-                            <div class="input-group mt-2 mb-2">
-                                <span class="input-group-text" style="font-size:0.95rem;"><i class="fas fa-globe-asia"></i></span>
-                                <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_propensi" placeholder="Input propinsi (wajib isi)" oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip" data-bs-placement="top" title="Propinsi">
-                            </div>
-                        </div>
-                        <!-- TOMBOL CHECKOUT (Langkah 2: simpanData + redirect frmKonfirmasi) -->
-                        <div class="d-flex justify-content-center mt-4">
-                            <button type="button" class="btn btn-success btn-sm px-5 py-2" id="sederhana_checkoutBtn" style="border-radius: 8px; min-width: 220px;">
-                                <i class="fas fa-cart-arrow-down me-2"></i>CHECKOUT
-                                <span id="sederhana_checkoutSpinner" class="spinner-border spinner-border-sm ms-2" style="display:none;"></span>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- ============================================================== -->
-                    <!--  END UI BARU Data Personal                                      -->
-                    <!-- ============================================================== -->
-                </form>
-            
 
             </div>
-        </div>  
-    </div>  
-</div>
+          </nav>
+        </header>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Custom JS Untuk Load URL public  -->
-<script src="js/jsLoadUrlPublic.js"></script>
-<!-- Custom JS Untuk Aplikasi EstihTools  -->
-<script src="js/jsPesanProduk.js"></script>
+        <div class="card-body">
+          <div class="card-title text-white text-center p-1 rounded" style="background-color:#002266;">
+            <h4>FORM PESANAN PRODUK</h4>
+          </div>
+          <!-- Form Pesanan Barang -->
+          <form id="orderForm">
+            <!-- ============================================================== -->
+            <!--  SEMUA INPUT ELEMENT WAJIB ADA (TIDAK DIHAPUS / DIUBAH PRINSIP) -->
+            <!--  HANYA DIPINDAHKAN KE HIDDEN CONTAINER AGAR HTML TIDAK PANJANG   -->
+            <!--  Semua ID, NAME, ATTRIBUTE REQUIRED, READONLY, MAXLENGTH, dll    -->
+            <!--  TETAP PERSIS SEBELUMNYA TANPA PERUBAHAN SATU PUN, agar          -->
+            <!--  jsPesanProduk.js & inline script bekerja normal persis.         -->
+            <!-- ============================================================== -->
+            <div id="requiredHiddenDOMElements" style="display:none !important;">
 
-<!-- ============================================================== -->
-<!-- INLINE SCRIPT untuk UI BARU Data Pesanan Produk Sederhana       -->
-<!-- (menghubungkan select/input UI baru dengan field lama hidden    -->
-<!--  dan menangani tombol SUBMIT tunggal)                           -->
-<!-- ============================================================== -->
-<script>
-(function() {
-    // ---------- Helper kecil ----------
-    function _fmtIDR(num) {
-        var val = Number(num || 0);
-        if (isNaN(val) || !isFinite(val)) val = 0;
-        if (val < 0) val = 0;
-        // Format: Rp 12.345.678 (tanpa desimal)
-        return 'Rp ' + String(Math.round(val)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+              <!-- 1. Tanggal + Nomor Invoice (dari invoiceSection) -->
+              <input type="date" class="form-control" id="date" name="date" readonly>
+              <input type="text" class="form-control" id="invoice" name="invoice" readonly>
+
+              <!-- 2. Data Produk (dari dataProdukSection) — id & name persis -->
+              <select id="product" placeholder="Pilih jenis produk (wajib isi)"
+                class="form-control form-select" name="product" required>
+                <!-- Opsi akan diisi oleh JavaScript -->
+              </select>
+              <input type="number" class="form-control" id="quantity"
+                placeholder="Masukkan jumlah item produk (wajib isi)" name="quantity" min="1" max="99"
+                required>
+              <select id="discount" placeholder="Pilih diskon (wajib isi)"
+                class="form-control form-select" name="discount" required>
+                <!-- Opsi akan diisi oleh JavaScript -->
+              </select>
+              <!-- Voucer section + 2 element input persis -->
+              <div id="voucherSection" style="display:none;">
+                <input type="text" id="voucherInfo" class="form-control" placeholder="memuat..."
+                  readonly />
+                <input type="hidden" id="voucherAmount" name="voucherAmount" value="0" />
+              </div>
+              <select id="shipping" placeholder="Pilih biaya pengiriman (wajib isi)"
+                class="form-control form-select" name="shipping" required>
+                <!-- Opsi akan diisi oleh JavaScript -->
+              </select>
+
+              <!-- 3. Data Personal + Alamat Pengiriman (dari inputanSection) — SEMUA ATTRIBUTE PERSIS -->
+              <input type="text" class="form-control" id="namaSponsor" name="namaSponsor"
+                placeholder="Input nama sponsor (wajib isi)"
+                oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama sponsor">
+              <input type="number" class="form-control" id="hpSponsor" name="hpSponsor"
+                placeholder="Input WA tanpa diawali angka 0, untuk kirim hasil ke WA (wajib isi)"
+                maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top"
+                title="WA sponsor (tanpa awalan 0)">
+              <input type="text" class="form-control" id="namaKonsumen" name="namaKonsumen"
+                placeholder="Input nama konsumen (wajib isi)"
+                oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama konsumen">
+              <input type="number" class="form-control" id="hpKonsumen" name="hpKonsumen"
+                placeholder="Input WA konsumen tanpa diawali angka 0, jika kirim invoice ke WA (wajib isi)"
+                maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top"
+                title="WA konsumen (tanpa awalan 0)">
+              <input type="email" class="form-control" id="emailKonsumen" name="emailKonsumen"
+                placeholder="Input jika ingin kirim invoice ke email konsumen (optional)" maxlength="25"
+                data-bs-toggle="tooltip" data-bs-placement="top" title="Email konsumen (optional)">
+              <input type="text" class="form-control" id="alamat" name="alamat"
+                placeholder="Input alamat (wajib isi)" oninput="this.value = this.value.toUpperCase()"
+                maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip"
+                data-bs-placement="top" title="Alamat lengkap">
+              <input type="text" class="form-control" id="kelurahan" name="kelurahan"
+                placeholder="Input kelurahan (wajib isi)" oninput="this.value = this.value.toUpperCase()"
+                maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip"
+                data-bs-placement="top" title="Kelurahan">
+              <input type="text" class="form-control" id="kecamatan" name="kecamatan"
+                placeholder="Input kecamatan (wajib isi)" oninput="this.value = this.value.toUpperCase()"
+                maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip"
+                data-bs-placement="top" title="Kecamatan">
+              <input type="text" class="form-control" id="kota" name="kota"
+                placeholder="input kota (wajib isi)" oninput="this.value = this.value.toUpperCase()"
+                maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip"
+                data-bs-placement="top" title="Kota / Kabupaten">
+              <input type="text" class="form-control" id="propensi" name="propensi"
+                placeholder="Input propensi (wajib isi)" oninput="this.value = this.value.toUpperCase()"
+                maxlength="30" pattern="[A-Za-z ]+" required data-bs-toggle="tooltip"
+                data-bs-placement="top" title="Propinsi">
+
+              <!-- 4. Tombol legacy (btnAdd & btnReset DIHAPUS — null-check ditambahkan di JS, tugas dialihkan) -->
+              <div id="buttonGroupLama">
+                <button type="button" class="btn btn-primary" id="submitButton" onclick="submitForm()"
+                  disabled><i class="fas fa-paper-plane"></i> SUBMIT<span
+                    class="spinner-border spinner-border-sm ms-2" style="display:none;"></span></button>
+                <button type="button" class="btn btn-success" id="kirimButton" onclick="simpanData()"
+                  style="display:none;"><i class="far fa-clipboard"></i> CHECKOUT<span
+                    class="spinner-border spinner-border-sm ms-2" style="display:none;"></span></button>
+              </div>
+
+              <!-- 5. orderTable + summaryDetails (dibutuhkan oleh addItem(), updateTotals(), dll) -->
+              <!-- Semua struktur & ID tabel PERSIS, hanya hapus wrapper visual <h5>/<div> outer -->
+              <div id="orderSummary">
+                <table id="orderTable">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>No Stok</th>
+                      <th>Nama Produk</th>
+                      <th>Harga Eceran</th>
+                      <th>Diskon</th>
+                      <th>Jumlah</th>
+                      <th>Tot VP</th>
+                      <th>Harga</th>
+                      <th> <i class="fas fa-trash-alt"></i> </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Rows will be populated by JavaScript -->
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td style="text-align: right;" colspan="5"><strong>Total</strong></td>
+                      <td style="text-align: right;" id="totalJumlah">0</td>
+                      <td style="text-align: right;" id="totalVP">0,00</td>
+                      <td style="text-align: right;" id="totalHarga">0,00</td>
+                      <td></td>
+                    </tr>
+                  </tfoot>
+                </table>
+                <div id="summaryDetails">
+                  <div>By Pengiriman : <span id="shippingCost">0,00</span></div>
+                  <div>Voucher Potongan : <span id="voucherCost">0,00</span></div>
+                  <div>Pajak : <span id="tax">0,00</span></div>
+                  <div>Total Harga : <span id="totalPrice">0,00</span></div>
+                </div>
+              </div>
+
+              <!-- Legacy ID wrapper section yang dicari getElementById di submitForm() JS -->
+              <div id="invoiceSection"></div>
+              <div id="dataProdukSection"></div>
+              <div id="inputanSection" style="margin-top:5px;"></div>
+            </div>
+
+            <!-- Pesan Notifikasi (TETAP DITAMPILKAN ketika ada error/sukses) -->
+            <div id="notificationBox" class="notification-message w-100 mb-2" style="display: none;">
+              <i id="pesanNotifIcon" class="pesan-notif-icon me-2"></i><span id="pesanNotifText"></span>
+            </div>
+
+            <!-- Pesan Validasi Inputan (TETAP DITAMPILKAN ketika required field kosong) -->
+            <div id="validasiBox" class="validasi-message w-100 mb-2" style="display: none;">
+              <i id="pesanValidasiIcon" class="pesan-validasi-icon me-2"></i><span
+                id="pesanValidasiText"></span>
+            </div>
+
+            <!-- ============================================================== -->
+            <!--  UI BARU: Data Pesanan Produk SEDERHANA (sesuai spec user)     -->
+            <!-- ============================================================== -->
+            <div id="dataPesananSederhanaContainer" class="mt-3 mb-3 p-3"
+              style="border:1px solid var(--border-muted, #e5e7eb); border-radius:10px; background-color: #fbfcfe;">
+              <h5 class="mb-3 text-start" style="font-size:1rem; font-weight:500; color:#172554;"><i
+                  class="fas fa-receipt me-2"></i>Data Pesanan Produk</h5>
+              <div class="d-flex flex-column gap-2" id="dataPesananSederhanaRows"
+                style="font-size: 0.95rem;">
+                <!-- Tanggal -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Tanggal</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <span id="sederhana_tanggal" class="text-dark fw-medium"
+                    style="font-size:0.95rem;">09/25/2026</span>
+                </div>
+                <!-- Nomor Invoice -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Nomor</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <span id="sederhana_nomor" class="text-dark fw-medium"
+                    style="font-size:0.95rem;">INV-xxxxxxx-xxx</span>
+                </div>
+                <!-- Nama Produk (BISA PILIH / EDITABLE via select) -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Nama Produk</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <select id="sederhana_namaProduk" class="form-select form-select-sm"
+                    style="max-width: 100%; flex: 1 1 auto; font-size:0.95rem;" data-bs-toggle="tooltip"
+                    data-bs-placement="top" title="Pilih paket produk">
+                    <option value="">Memuat daftar produk...</option>
+                  </select>
+                </div>
+                <!-- Jumlah (EDITABLE input number, min 1) -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Jumlah</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <input type="number" id="sederhana_jumlah" class="form-control form-control-sm" min="1"
+                    max="99" value="1" style="max-width: 50px; font-size:0.95rem;"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Jumlah item produk">
+                  <small class="text-muted ms-2" style="font-size:0.85rem;"><em>(minimal 1, bisa
+                      diubah)</em></small>
+                </div>
+                <!-- Diskon (READONLY, otomatis: Peserta=0% Non Member) -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Diskon</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <span id="sederhana_diskon" class="text-dark fw-medium" style="font-size:0.95rem;">0%
+                    (Non Member)</span>
+                </div>
+                <!-- By Pengiriman (READONLY, otomatis 50.000 untuk Peserta sesuai requirement) -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">By
+                    Pengiriman</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <span id="sederhana_byKirim" class="text-dark fw-medium" style="font-size:0.95rem;">Rp
+                    50.000</span>
+                </div>
+                <!-- Pajak (READONLY, selalu 0 sesuai spec) -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Pajak</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <span id="sederhana_pajak" class="text-dark fw-medium" style="font-size:0.95rem;">Rp
+                    0</span>
+                </div>
+                <!-- Voucher (READONLY, auto ambil dari TabelVoucher berdasarkan point) -->
+                <div class="d-flex align-items-center border-bottom pb-2 pt-1"
+                  style="border-color:#f1f5f9;">
+                  <span class="fw-semibold text-muted"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Voucher</span>
+                  <span class="me-2" style="font-size:0.95rem;">:</span>
+                  <span id="sederhana_voucher" class="text-success fw-medium"
+                    style="font-size:0.95rem;">Rp 0 <small id="sederhana_voucherDesc"
+                      class="text-muted ms-1"></small></span>
+                </div>
+                <!-- Total Harga (READONLY, auto hitung) -->
+                <div class="d-flex align-items-center border-0 pb-2 pt-2"
+                  style="background-color: #eef6ff; border-radius: 8px; margin-top:6px; padding: 10px 12px;">
+                  <span class="fw-bold text-primary"
+                    style="min-width: 140px; display:inline-block; font-size:0.95rem;">Total Harga</span>
+                  <span class="me-2 fw-bold text-primary" style="font-size:0.95rem;">:</span>
+                  <span id="sederhana_totalHarga" class="text-primary fw-bold" style="font-size:1rem;">Rp
+                    0</span>
+                </div>
+              </div>
+
+              <!-- TOMBOL SUBMIT (Langkah 1: munculkan Data Personal + Checkout) -->
+              <div class="d-flex justify-content-center mt-4">
+                <button type="button" class="btn btn-primary btn-sm px-5 py-2" id="sederhana_submitBtn"
+                  style="border-radius: 8px; min-width: 200px;">
+                  <i class="fas fa-paper-plane me-2"></i>SUBMIT
+                  <span id="sederhana_submitSpinner" class="spinner-border spinner-border-sm ms-2"
+                    style="display:none;"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- ============================================================== -->
+            <!--  UI BARU: Data Personal & Pengiriman (muncul SETELAH SUBMIT)   -->
+            <!-- ============================================================== -->
+            <div id="dataPersonalContainer" style="display:none; margin-top:5px;">
+              <!-- FORM DATA PERSONAL -->
+              <div>
+                <p class="mb-1" style="font-size:1rem; font-weight:500;"><i
+                    class="fas fa-user-friends me-2"></i>Data Personal</p>
+              </div>
+              <div class="form-control mt-2">
+                <p class="mb-1" style="font-size:0.95rem;"><strong>Silahkan lengkapi Data Personal
+                    anda</strong></p>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-user-circle"></i></span>
+                  <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_namaSponsor"
+                    placeholder="Input nama sponsor (wajib isi)"
+                    oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                    required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama sponsor">
+                </div>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-phone-square"></i></span>
+                  <input type="number" class="form-control" style="font-size:0.95rem;" id="ui_hpSponsor"
+                    placeholder="Input WA tanpa diawali angka 0, untuk kirim hasil ke WA (wajib isi)"
+                    maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top"
+                    title="WA sponsor (tanpa awalan 0)">
+                </div>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="far fa-user-circle"></i></span>
+                  <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_namaKonsumen"
+                    placeholder="Input nama konsumen (wajib isi)"
+                    oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                    required data-bs-toggle="tooltip" data-bs-placement="top" title="Nama konsumen">
+                </div>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-phone-square-alt"></i></span>
+                  <input type="number" class="form-control" style="font-size:0.95rem;" id="ui_hpKonsumen"
+                    placeholder="Input WA konsumen tanpa diawali angka 0, jika kirim invoice ke WA (wajib isi)"
+                    maxlength="14" required data-bs-toggle="tooltip" data-bs-placement="top"
+                    title="WA konsumen (tanpa awalan 0)">
+                </div>
+                <div class="input-group mt-2 mb-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-envelope-square"></i></span>
+                  <input type="email" class="form-control" style="font-size:0.95rem;"
+                    id="ui_emailKonsumen"
+                    placeholder="Input jika ingin kirim invoice ke email konsumen (optional)"
+                    maxlength="25" data-bs-toggle="tooltip" data-bs-placement="top"
+                    title="Email konsumen (optional)">
+                </div>
+              </div>
+
+              <!-- FORM DATA ALAMAT PENGIRIMAN -->
+              <div class="mt-2">
+                <p class="mb-1" style="font-size:1rem; font-weight:500;"><i
+                    class="fas fa-map-marker-alt me-2"></i>Data Alamat Pengiriman</p>
+              </div>
+              <div class="form-control mt-2">
+                <p class="mb-1" style="font-size:0.95rem;"><strong>Silahkan lengkapi data alamat
+                    pengiriman anda</strong></p>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-home"></i></span>
+                  <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_alamat"
+                    placeholder="Input alamat (wajib isi)"
+                    oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                    required data-bs-toggle="tooltip" data-bs-placement="top" title="Alamat lengkap">
+                </div>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-map-marked"></i></span>
+                  <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_kelurahan"
+                    placeholder="Input kelurahan (wajib isi)"
+                    oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                    required data-bs-toggle="tooltip" data-bs-placement="top" title="Kelurahan">
+                </div>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-map-marked-alt"></i></span>
+                  <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_kecamatan"
+                    placeholder="Input kecamatan (wajib isi)"
+                    oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                    required data-bs-toggle="tooltip" data-bs-placement="top" title="Kecamatan">
+                </div>
+                <div class="input-group mt-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-city"></i></span>
+                  <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_kota"
+                    placeholder="Input kota / kabupaten (wajib isi)"
+                    oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                    required data-bs-toggle="tooltip" data-bs-placement="top" title="Kota / Kabupaten">
+                </div>
+                <div class="input-group mt-2 mb-2">
+                  <span class="input-group-text" style="font-size:0.95rem;"><i
+                      class="fas fa-globe-asia"></i></span>
+                  <input type="text" class="form-control" style="font-size:0.95rem;" id="ui_propensi"
+                    placeholder="Input propinsi (wajib isi)"
+                    oninput="this.value = this.value.toUpperCase()" maxlength="30" pattern="[A-Za-z ]+"
+                    required data-bs-toggle="tooltip" data-bs-placement="top" title="Propinsi">
+                </div>
+              </div>
+              <!-- TOMBOL CHECKOUT (Langkah 2: simpanData + redirect frmKonfirmasi) -->
+              <div class="d-flex justify-content-center mt-4">
+                <button type="button" class="btn btn-success btn-sm px-5 py-2" id="sederhana_checkoutBtn"
+                  style="border-radius: 8px; min-width: 220px;">
+                  <i class="fas fa-cart-arrow-down me-2"></i>CHECKOUT
+                  <span id="sederhana_checkoutSpinner" class="spinner-border spinner-border-sm ms-2"
+                    style="display:none;"></span>
+                </button>
+              </div>
+            </div>
+            <!-- ============================================================== -->
+            <!--  END UI BARU Data Personal                                      -->
+            <!-- ============================================================== -->
+          </form>
+
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS Untuk Load URL public  -->
+  <script src="js/jsLoadUrlPublic.js"></script>
+  <!-- Custom JS Untuk Aplikasi EstihTools  -->
+  <script src="js/jsPesanProduk.js"></script>
+
+  <!-- ============================================================== -->
+  <!-- INLINE SCRIPT untuk UI BARU Data Pesanan Produk Sederhana       -->
+  <!-- (menghubungkan select/input UI baru dengan field lama hidden    -->
+  <!--  dan menangani tombol SUBMIT tunggal)                           -->
+  <!-- ============================================================== -->
+  <script>
+    
+(function () {
+  // ---------- Helper kecil ----------
+  // Menampilkan nilai dalam format rupiah.
+  function _fmtIDR(num) {
+    var val = Number(num || 0);
+    if (isNaN(val) || !isFinite(val)) val = 0;
+    if (val < 0) val = 0;
+    // Format: Rp 12.345.678 (tanpa desimal)
+    return 'Rp ' + String(Math.round(val)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  // Menguraikan IDR.
+  function _parseIDR(strVal) {
+    try {
+      var s = String(strVal || '')
+        .replace(/[^\d,\-]/g, '')
+        .replace(/,/g, '.');
+      if (!s) return 0;
+      var v = parseFloat(s);
+      return isNaN(v) ? 0 : v;
+    } catch (_e) {
+      return 0;
     }
-    function _parseIDR(strVal) {
+  }
+  // Menyiapkan nilai fmt tanggal mmddyyyy dari dateInputElValue.
+  function _fmtTanggalMMDDYYYY(dateInputElValue) {
+    if (!dateInputElValue) return '';
+    try {
+      var parts = String(dateInputElValue).split('-'); // YYYY-MM-DD
+      if (parts.length !== 3) return dateInputElValue;
+      var y = parts[0],
+        m = parts[1],
+        d = parts[2];
+      return String(m) + '/' + String(d) + '/' + String(y);
+    } catch (e) {
+      return dateInputElValue;
+    }
+  }
+
+  // ---------- Referensi UI baru ----------
+  var ui = {
+    dataPesananContainer: document.getElementById('dataPesananSederhanaContainer'),
+    tanggal: document.getElementById('sederhana_tanggal'),
+    nomor: document.getElementById('sederhana_nomor'),
+    namaProduk: document.getElementById('sederhana_namaProduk'),
+    jumlah: document.getElementById('sederhana_jumlah'),
+    diskon: document.getElementById('sederhana_diskon'),
+    byKirim: document.getElementById('sederhana_byKirim'),
+    pajak: document.getElementById('sederhana_pajak'),
+    voucher: document.getElementById('sederhana_voucher'),
+    voucherDesc: document.getElementById('sederhana_voucherDesc'),
+    totalHarga: document.getElementById('sederhana_totalHarga'),
+    submitBtn: document.getElementById('sederhana_submitBtn'),
+    submitSpin: document.getElementById('sederhana_submitSpinner'),
+    // Data Personal (visible)
+    dataPersonalContainer: document.getElementById('dataPersonalContainer'),
+    namaSponsor: document.getElementById('ui_namaSponsor'),
+    hpSponsor: document.getElementById('ui_hpSponsor'),
+    namaKonsumen: document.getElementById('ui_namaKonsumen'),
+    hpKonsumen: document.getElementById('ui_hpKonsumen'),
+    emailKonsumen: document.getElementById('ui_emailKonsumen'),
+    alamat: document.getElementById('ui_alamat'),
+    kelurahan: document.getElementById('ui_kelurahan'),
+    kecamatan: document.getElementById('ui_kecamatan'),
+    kota: document.getElementById('ui_kota'),
+    propensi: document.getElementById('ui_propensi'),
+    // Checkout
+    checkoutBtn: document.getElementById('sederhana_checkoutBtn'),
+    checkoutSpin: document.getElementById('sederhana_checkoutSpinner')
+  };
+
+  // ---------- Referensi field lama (hidden, tapi JS lama bekerja disini) ----------
+  var old = {
+    date: document.getElementById('date'),
+    invoice: document.getElementById('invoice'),
+    product: document.getElementById('product'),
+    quantity: document.getElementById('quantity'),
+    discount: document.getElementById('discount'),
+    shipping: document.getElementById('shipping'),
+    voucherInfo: document.getElementById('voucherInfo'),
+    voucherAmt: document.getElementById('voucherAmount'),
+    tax: document.getElementById('tax'),
+    totalPrice: document.getElementById('totalPrice'),
+    shippingCost: document.getElementById('shippingCost'),
+    submitButton: document.getElementById('submitButton'),
+    kirimButton: document.getElementById('kirimButton'),
+    inputanSect: document.getElementById('inputanSection'),
+    dataProdukS: document.getElementById('dataProdukSection'),
+    invoiceSect: document.getElementById('invoiceSection'),
+    orderSum: document.getElementById('orderSummary'),
+    // Hidden field Data Personal (id asli dari jsPesanProduk.js)
+    _namaSponsor: document.getElementById('namaSponsor'),
+    _hpSponsor: document.getElementById('hpSponsor'),
+    _namaKonsumen: document.getElementById('namaKonsumen'),
+    _hpKonsumen: document.getElementById('hpKonsumen'),
+    _emailKonsumen: document.getElementById('emailKonsumen'),
+    _alamat: document.getElementById('alamat'),
+    _kelurahan: document.getElementById('kelurahan'),
+    _kecamatan: document.getElementById('kecamatan'),
+    _kota: document.getElementById('kota'),
+    _propensi: document.getElementById('propensi')
+  };
+
+  // ---------- Helper Sync Data Personal: UI visible ↔ Hidden field ----------
+  var _dpSyncing = false;
+  var _dpMap = [
+    ['namaSponsor', '_namaSponsor'],
+    ['hpSponsor', '_hpSponsor'],
+    ['namaKonsumen', '_namaKonsumen'],
+    ['hpKonsumen', '_hpKonsumen'],
+    ['emailKonsumen', '_emailKonsumen'],
+    ['alamat', '_alamat'],
+    ['kelurahan', '_kelurahan'],
+    ['kecamatan', '_kecamatan'],
+    ['kota', '_kota'],
+    ['propensi', '_propensi']
+  ];
+  // Menyalin visible ke hidden.
+  function _copyVisibleToHidden_() {
+    if (_dpSyncing) return;
+    _dpSyncing = true;
+    try {
+      for (var i = 0; i < _dpMap.length; i++) {
+        var u = ui[_dpMap[i][0]],
+          o = old[_dpMap[i][1]];
+        if (u && o && o.value !== u.value) o.value = u.value;
+      }
+    } catch (_e) {
+    } finally {
+      _dpSyncing = false;
+    }
+  }
+  // Menyalin hidden ke visible.
+  function _copyHiddenToVisible_() {
+    if (_dpSyncing) return;
+    _dpSyncing = true;
+    try {
+      for (var i = 0; i < _dpMap.length; i++) {
+        var u = ui[_dpMap[i][0]],
+          o = old[_dpMap[i][1]];
+        if (u && o && u.value !== o.value) u.value = o.value;
+      }
+    } catch (_e) {
+    } finally {
+      _dpSyncing = false;
+    }
+  }
+  // Attach listener: setiap perubahan di UI visible, copy ke hidden (biar validateForm / collectOrderData baca yang benar)
+  (/* Memproses attach ui data personal listeners dengan memanggil u.addEventListener(). */ function _attachUiDataPersonalListeners_() {
+    for (var i = 0; i < _dpMap.length; i++) {
+      var u = ui[_dpMap[i][0]];
+      if (!u) continue;
+      u.addEventListener('input', _copyVisibleToHidden_);
+      u.addEventListener('change', _copyVisibleToHidden_);
+    }
+  })();
+
+  // ---------- Helper: Auto Recalc Total Harga via RUMUS YANG SUDAH ADA di JS ASLI ----------
+  //    Prinsip: JANGAN hitung manual di inline. PAKAI fungsi addItem() + updateTotals()
+  //    dari jsPesanProduk.js agar 100% sama persis dengan rumus existing (harga dasar,
+  //    VP, diskon %, voucher, pajak, shipping — SEMUA dihitung oleh JS asli).
+  //    Caranya:
+  //      1) Clear tbody orderTable (agar tidak menumpuk row lama)
+  //      2) Call addItem() -> ini akan generate 1 row + panggil updateTotals() otomatis
+  //      3) syncDariFieldLamaKeUI() -> baca totalPrice span yang baru di-update
+  //    Gunakan DEBOUNCE 400ms agar tidak spam addItem() saat user masih mengetik jumlah.
+  var _recalcDebounceTimer = null;
+  // Mengosongkan pesanan tabel isi.
+  function _clearOrderTableBody_() {
+    try {
+      var tb = document.querySelector('#orderTable tbody');
+      if (tb) tb.innerHTML = '';
+      var tj = document.getElementById('totalJumlah');
+      if (tj) tj.textContent = '0';
+      var tvp = document.getElementById('totalVP');
+      if (tvp) tvp.textContent = '0,00';
+      var th = document.getElementById('totalHarga');
+      if (th) th.textContent = '0,00';
+    } catch (_e) {}
+  }
+  // Memeriksa kondisi ready untuk recalc.
+  function _isReadyForRecalc_() {
+    if (!old.product || !old.product.value) return false;
+    var qty = 0;
+    if (old.quantity) qty = parseInt(old.quantity.value, 10) || 0;
+    if (qty < 1) return false;
+    if (!old.discount || !old.discount.value) return false;
+    if (!old.shipping || !old.shipping.value) return false;
+    return true;
+  }
+  // ---------- CACHE PRODUK (untuk hitung harga LOKAL TANPA JSONP) ----------
+  //    Key   = normalize(NoStok)
+  //    Value = {NoStok,NamaProduk,Kategori,HargaEceran,Member25,SC35,SB42,SPV50,VP}
+  //    Diisi dari: (a) loadOptions jsPesanProduk.js jika backend TabelHarga return field lengkap,
+  //                (b) setiap addItem() resolve getProductDetails — intersep via _interceptAddItemCache_()
+  var _PRODUK_CACHE_ = (window.__PRODUK_CACHE__ = window.__PRODUK_CACHE__ || new Map());
+  // Menyiapkan nilai norm kunci dari s.
+  function _normKey_(s) {
+    return String(s || '')
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, '')
+      .replace(/[‐‑‒–—−]/g, '-');
+  }
+  // Memproses cache set produk dengan memanggil _normKey_().
+  function _cacheSetProduk_(data) {
+    if (!data) return;
+    try {
+      var k = _normKey_(data.NoStok || data.noStok);
+      if (!k) return;
+      var entry = {
+        NoStok: String(data.NoStok || data.noStok || '').trim(),
+        NamaProduk: String(
+          data.NamaProduk || data.namaProduk || data.name || ''
+        ).trim(),
+        Kategori: String(data.Kategori || data.kategori || '').trim(),
+        HargaEceran:
+          Number(data.HargaEceran || data.hargaEceran || data.price || 0) || 0,
+        Member25: Number(data.Member25 || data.member25 || 0) || 0,
+        SC35: Number(data.SC35 || data.sc35 || 0) || 0,
+        SB42: Number(data.SB42 || data.sb42 || 0) || 0,
+        SPV50: Number(data.SPV50 || data.spv50 || 0) || 0,
+        VP: Number(data.VP || data.vp || 0) || 0
+      };
+      _PRODUK_CACHE_.set(k, entry);
+      window.__PRODUK_CACHE__.set(k, entry);
+    } catch (_ce) {}
+  }
+  // Memproses cache get produk dengan memanggil _normKey_().
+  function _cacheGetProduk_(noStok) {
+    try {
+      return _PRODUK_CACHE_.get(_normKey_(noStok)) || null;
+    } catch (_) {
+      return null;
+    }
+  }
+  // Memproses cache isi dari load pilihan if any dengan memanggil document.getElementById().
+  function _cacheIsiDariLoadOptionsIfAny_() {
+    try {
+      var pSel = document.getElementById('product');
+      if (!pSel || !pSel.options || pSel.options.length < 2) return;
+      // Jika loadOptions mengembalikan __lastLoadedProdukListAll (yang kita set dibawah)
+      var all = window.__LAST_LOADED_PRODUK_LISTALL__;
+      if (Array.isArray(all)) {
+        all.forEach(function (p) {
+          _cacheSetProduk_(p);
+        });
+      }
+    } catch (_i) {}
+  }
+  // Intersep global window.addItem agar setiap kali JSONP resolve, cache diisi otomatis
+  (/* Memperbarui window._original_addItem saat memproses intercept add barang cache. */ function _interceptAddItemCache_() {
+    try {
+      if (typeof window._original_addItem === 'function') return; // sudah di-intersep
+      if (typeof window.addItem !== 'function') {
+        // belum ready, coba lagi nanti
+        setTimeout(_interceptAddItemCache_, 200);
+        return;
+      }
+      window._original_addItem = window.addItem;
+      // Menambahkan barang.
+      window.addItem = function () {
         try {
-            var s = String(strVal || '').replace(/[^\d,\-]/g, '').replace(/,/g, '.');
-            if (!s) return 0;
-            var v = parseFloat(s);
-            return isNaN(v) ? 0 : v;
-        } catch (_e) { return 0; }
-    }
-    function _fmtTanggalMMDDYYYY(dateInputElValue) {
-        if (!dateInputElValue) return '';
-        try {
-            var parts = String(dateInputElValue).split('-'); // YYYY-MM-DD
-            if (parts.length !== 3) return dateInputElValue;
-            var y = parts[0], m = parts[1], d = parts[2];
-            return String(m) + '/' + String(d) + '/' + String(y);
-        } catch (e) { return dateInputElValue; }
-    }
+          _cacheIsiDariLoadOptionsIfAny_();
+        } catch (_) {}
+        var res = window._original_addItem.apply(this, arguments);
+        // Kita intersep fetchJsonpEstihtools juga agar setiap resolve getProductDetails cache diisi
+        return res;
+      };
+      if (
+        typeof window.fetchJsonpEstihtools === 'function' &&
+        typeof window._original_fetchJsonpEstihtools !== 'function'
+      ) {
+        window._original_fetchJsonpEstihtools = window.fetchJsonpEstihtools;
+        // Meminta jsonp estihtools.
+        window.fetchJsonpEstihtools = function (action, params) {
+          var p = window._original_fetchJsonpEstihtools.apply(this, arguments);
+          if (
+            p &&
+            typeof p.then === 'function' &&
+            String(action || '').toLowerCase() === 'getproductdetails'
+          ) {
+            p.then(function (data) {
+              try {
+                _cacheSetProduk_(data);
+              } catch (_c) {}
+              return data;
+            });
+          }
+          // Bonus: intercept getProducts → masukkan semua produk ke cache
+          if (
+            p &&
+            typeof p.then === 'function' &&
+            String(action || '').toLowerCase() === 'getproducts'
+          ) {
+            p.then(/* Mengolah hasil setelah proses asinkron berhasil. */ function (data) {
+              try {
+                var arr = Array.isArray(data)
+                  ? data
+                  : data && Array.isArray(data.data)
+                    ? data.data
+                    : [];
+                if (Array.isArray(arr)) {
+                  window.__LAST_LOADED_PRODUK_LISTALL__ = arr;
+                  arr.forEach(function (p) {
+                    _cacheSetProduk_(p);
+                  });
+                }
+              } catch (_c) {}
+              return data;
+            });
+          }
+          return p;
+        };
+      }
+    } catch (_ie) {}
+  })();
 
-    // ---------- Referensi UI baru ----------
-    var ui = {
-        dataPesananContainer: document.getElementById('dataPesananSederhanaContainer'),
-        tanggal:      document.getElementById('sederhana_tanggal'),
-        nomor:        document.getElementById('sederhana_nomor'),
-        namaProduk:   document.getElementById('sederhana_namaProduk'),
-        jumlah:       document.getElementById('sederhana_jumlah'),
-        diskon:       document.getElementById('sederhana_diskon'),
-        byKirim:      document.getElementById('sederhana_byKirim'),
-        pajak:        document.getElementById('sederhana_pajak'),
-        voucher:      document.getElementById('sederhana_voucher'),
-        voucherDesc:  document.getElementById('sederhana_voucherDesc'),
-        totalHarga:   document.getElementById('sederhana_totalHarga'),
-        submitBtn:    document.getElementById('sederhana_submitBtn'),
-        submitSpin:   document.getElementById('sederhana_submitSpinner'),
-        // Data Personal (visible)
-        dataPersonalContainer: document.getElementById('dataPersonalContainer'),
-        namaSponsor:  document.getElementById('ui_namaSponsor'),
-        hpSponsor:    document.getElementById('ui_hpSponsor'),
-        namaKonsumen: document.getElementById('ui_namaKonsumen'),
-        hpKonsumen:   document.getElementById('ui_hpKonsumen'),
-        emailKonsumen:document.getElementById('ui_emailKonsumen'),
-        alamat:       document.getElementById('ui_alamat'),
-        kelurahan:    document.getElementById('ui_kelurahan'),
-        kecamatan:    document.getElementById('ui_kecamatan'),
-        kota:         document.getElementById('ui_kota'),
-        propensi:     document.getElementById('ui_propensi'),
-        // Checkout
-        checkoutBtn:  document.getElementById('sederhana_checkoutBtn'),
-        checkoutSpin: document.getElementById('sederhana_checkoutSpinner')
-    };
-
-    // ---------- Referensi field lama (hidden, tapi JS lama bekerja disini) ----------
-    var old = {
-        date:         document.getElementById('date'),
-        invoice:      document.getElementById('invoice'),
-        product:      document.getElementById('product'),
-        quantity:     document.getElementById('quantity'),
-        discount:     document.getElementById('discount'),
-        shipping:     document.getElementById('shipping'),
-        voucherInfo:  document.getElementById('voucherInfo'),
-        voucherAmt:   document.getElementById('voucherAmount'),
-        tax:          document.getElementById('tax'),
-        totalPrice:   document.getElementById('totalPrice'),
-        shippingCost: document.getElementById('shippingCost'),
-        submitButton: document.getElementById('submitButton'),
-        kirimButton:  document.getElementById('kirimButton'),
-        inputanSect:  document.getElementById('inputanSection'),
-        dataProdukS:  document.getElementById('dataProdukSection'),
-        invoiceSect:  document.getElementById('invoiceSection'),
-        orderSum:     document.getElementById('orderSummary'),
-        // Hidden field Data Personal (id asli dari jsPesanProduk.js)
-        _namaSponsor:  document.getElementById('namaSponsor'),
-        _hpSponsor:    document.getElementById('hpSponsor'),
-        _namaKonsumen: document.getElementById('namaKonsumen'),
-        _hpKonsumen:   document.getElementById('hpKonsumen'),
-        _emailKonsumen:document.getElementById('emailKonsumen'),
-        _alamat:       document.getElementById('alamat'),
-        _kelurahan:    document.getElementById('kelurahan'),
-        _kecamatan:    document.getElementById('kecamatan'),
-        _kota:         document.getElementById('kota'),
-        _propensi:     document.getElementById('propensi')
-    };
-
-    // ---------- Helper Sync Data Personal: UI visible ↔ Hidden field ----------
-    var _dpSyncing = false;
-    var _dpMap = [
-        ['namaSponsor','_namaSponsor'],  ['hpSponsor','_hpSponsor'],
-        ['namaKonsumen','_namaKonsumen'],['hpKonsumen','_hpKonsumen'],
-        ['emailKonsumen','_emailKonsumen'],
-        ['alamat','_alamat'],  ['kelurahan','_kelurahan'],
-        ['kecamatan','_kecamatan'], ['kota','_kota'], ['propensi','_propensi']
-    ];
-    function _copyVisibleToHidden_() {
-        if (_dpSyncing) return;
-        _dpSyncing = true;
-        try {
-            for (var i = 0; i < _dpMap.length; i++) {
-                var u = ui[_dpMap[i][0]], o = old[_dpMap[i][1]];
-                if (u && o && o.value !== u.value) o.value = u.value;
-            }
-        } catch(_e) {} finally { _dpSyncing = false; }
+  // Menghitung harga sesudah potongan.
+  function _priceAfterDiscount_(prodData, mDiscount) {
+    if (!prodData) return 0;
+    switch (String(mDiscount || '').trim()) {
+      case '0%':
+        return Number(prodData.HargaEceran) || 0;
+      case '25%':
+        return Number(prodData.Member25) || 0;
+      case '35%':
+        return Number(prodData.SC35) || 0;
+      case '42%':
+        return Number(prodData.SB42) || 0;
+      case '50%':
+        return Number(prodData.SPV50) || 0;
+      default:
+        return Number(prodData.HargaEceran) || 0;
     }
-    function _copyHiddenToVisible_() {
-        if (_dpSyncing) return;
-        _dpSyncing = true;
-        try {
-            for (var i = 0; i < _dpMap.length; i++) {
-                var u = ui[_dpMap[i][0]], o = old[_dpMap[i][1]];
-                if (u && o && u.value !== o.value) u.value = o.value;
-            }
-        } catch(_e) {} finally { _dpSyncing = false; }
-    }
-    // Attach listener: setiap perubahan di UI visible, copy ke hidden (biar validateForm / collectOrderData baca yang benar)
-    (function _attachUiDataPersonalListeners_() {
-        for (var i = 0; i < _dpMap.length; i++) {
-            var u = ui[_dpMap[i][0]];
-            if (!u) continue;
-            u.addEventListener('input',  _copyVisibleToHidden_);
-            u.addEventListener('change', _copyVisibleToHidden_);
+  }
+  // Menampilkan angka dalam format rupiah.
+  function _formatRupiah_(n) {
+    if (typeof formatCurrency === 'function') return formatCurrency(n);
+    n = Number(n) || 0;
+    return 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  // Hitung harga SECARA LOKAL + inject orderTable TANPA PERLU JSONP (INSTAN 10ms)
+  // Memperbarui qty saat memproses recalc lokal instan.
+  function _recalcLokalInstan_(syncNow) {
+    try {
+      if (!_isReadyForRecalc_()) {
+        syncDariFieldLamaKeUI();
+        return false;
+      }
+      var noStokVal = old.product ? String(old.product.value || '').trim() : '';
+      if (!noStokVal) return false;
+      var prodData = _cacheGetProduk_(noStokVal);
+      if (!prodData) {
+        console.log(
+          '[recalcLokal] cache MISS utk NoStok=' +
+            noStokVal +
+            ' → fallback addItem JSONP'
+        );
+        return false; // cache miss → biar _recalcTotalViaExistingFormula_ fallback ke addItem()
+      }
+      var qty = parseInt(old.quantity ? old.quantity.value : '1', 10) || 1;
+      if (qty < 1) qty = 1;
+      var mDiscount = (old.discount ? old.discount.value : '0%') || '0%';
+      var mKirim = Number(old.shipping ? old.shipping.value : 0) || 0;
+      var priceAfter = _priceAfterDiscount_(prodData, mDiscount);
+      var hargaEcer = Number(prodData.HargaEceran) || 0;
+      var diskonNom = Math.max(0, hargaEcer - priceAfter);
+      var hargaTotal = priceAfter * qty;
+      var vpPerItem = Number(prodData.VP) || 0;
+      var vpTotal = vpPerItem * qty;
+      // Dapatkan nama produk dari options <select> (fallback dari cache)
+      var namaProd = '';
+      try {
+        if (old.product && old.product.options && old.product.selectedIndex >= 0) {
+          namaProd = String(
+            old.product.options[old.product.selectedIndex].textContent ||
+              old.product.options[old.product.selectedIndex].text ||
+              ''
+          ).trim();
         }
-    })();
-
-    // ---------- Helper: Auto Recalc Total Harga via RUMUS YANG SUDAH ADA di JS ASLI ----------
-    //    Prinsip: JANGAN hitung manual di inline. PAKAI fungsi addItem() + updateTotals()
-    //    dari jsPesanProduk.js agar 100% sama persis dengan rumus existing (harga dasar,
-    //    VP, diskon %, voucher, pajak, shipping — SEMUA dihitung oleh JS asli).
-    //    Caranya:
-    //      1) Clear tbody orderTable (agar tidak menumpuk row lama)
-    //      2) Call addItem() -> ini akan generate 1 row + panggil updateTotals() otomatis
-    //      3) syncDariFieldLamaKeUI() -> baca totalPrice span yang baru di-update
-    //    Gunakan DEBOUNCE 400ms agar tidak spam addItem() saat user masih mengetik jumlah.
-    var _recalcDebounceTimer = null;
-    function _clearOrderTableBody_() {
+      } catch (_np) {}
+      if (!namaProd) namaProd = String(prodData.NamaProduk || noStokVal);
+      // Dapatkan label diskon
+      var discLabel = 'Diskon';
+      try {
+        if (old.discount && old.discount.options && old.discount.selectedIndex >= 0) {
+          discLabel =
+            'Diskon ' +
+            String(
+              old.discount.options[old.discount.selectedIndex].textContent ||
+                old.discount.options[old.discount.selectedIndex].text ||
+                ''
+            ).trim();
+        }
+      } catch (_dl) {}
+      // Bersihkan tbody lama → inject 1 row persis seperti addItem() buat
+      _clearOrderTableBody_();
+      var mTableBody = document.querySelector('#orderTable tbody');
+      if (!mTableBody) return false;
+      var trHtml =
+        '' +
+        '<tr data-kategori="' +
+        String(prodData.Kategori || '').replace(/"/g, '&quot;') +
+        '" ' +
+        'data-vp-asli="' +
+        vpPerItem +
+        '" ' +
+        'data-harga-setelah-diskon="' +
+        priceAfter +
+        '">' +
+        '<td>1</td>' +
+        '<td>' +
+        String(noStokVal).replace(/</g, '&lt;') +
+        '</td>' +
+        '<td>' +
+        String(namaProd).replace(/</g, '&lt;') +
+        '</td>' +
+        '<td>' +
+        _formatRupiah_(hargaEcer) +
+        '</td>' +
+        '<td>' +
+        _formatRupiah_(diskonNom) +
+        '</td>' +
+        '<td><input type="number" value="' +
+        qty +
+        '" min="1" max="999" class="qty-input" style="width:60px"></td>' +
+        '<td data-vp-nilai="' +
+        vpTotal +
+        '">' +
+        _formatRupiah_(vpTotal) +
+        '</td>' +
+        '<td data-harga-nilai="' +
+        hargaTotal +
+        '">' +
+        _formatRupiah_(hargaTotal) +
+        '</td>' +
+        '<td class="text-center"><span class="delete-icon" onclick="deleteItem(this)"><i class="fas fa-times"></i></span></td>' +
+        '</tr>';
+      mTableBody.insertAdjacentHTML('beforeend', trHtml);
+      var thDiskon = document.querySelector('#orderTable th:nth-child(5)');
+      if (thDiskon) thDiskon.textContent = discLabel;
+      // Update submitButton & callAPI & saveOrder (partial, karena addItem JSONP asli tidak dipanggil)
+      try {
+        var sbtn = document.getElementById('submitButton');
+        if (sbtn) sbtn.disabled = false;
+      } catch (_sb) {}
+      try {
+        if (typeof disableFields === 'function') disableFields();
+      } catch (_df) {}
+      // Update total + UI card
+      if (typeof updateTotals === 'function') updateTotals();
+      if (typeof collectOrderData === 'function' && typeof callAPI === 'function') {
         try {
-            var tb = document.querySelector('#orderTable tbody');
-            if (tb) tb.innerHTML = '';
-            var tj = document.getElementById('totalJumlah'); if (tj) tj.textContent = '0';
-            var tvp = document.getElementById('totalVP'); if (tvp) tvp.textContent = '0,00';
-            var th = document.getElementById('totalHarga'); if (th) th.textContent = '0,00';
-        } catch(_e) {}
+          callAPI('saveOrder', collectOrderData(), 'POST');
+        } catch (_so) {}
+      }
+      if (syncNow !== false) {
+        try {
+          syncDariFieldLamaKeUI();
+        } catch (_e) {}
+      }
+      // Listener qty input di orderTable (sync ke old.quantity + recalc lagi INSTAN)
+      try {
+        var qtyInp = mTableBody.querySelector('input.qty-input');
+        if (qtyInp && !qtyInp._syncAttached) {
+          qtyInp._syncAttached = true;
+          qtyInp.addEventListener('input', /* Menangani peristiwa input saat dipicu pengguna atau halaman. */ function () {
+            var v = parseInt(qtyInp.value, 10);
+            if (isNaN(v) || v < 1) v = 1;
+            if (v > 999) v = 999;
+            qtyInp.value = String(v);
+            if (old.quantity && old.quantity.value !== String(v)) {
+              old.quantity.value = String(v);
+              if (ui.jumlah) ui.jumlah.value = String(v);
+            }
+            _recalcLokalInstan_();
+          });
+        }
+      } catch (_qi) {}
+      console.log(
+        '[recalcLokal] CACHE HIT → INSTAN update selesai (' +
+          namaProd +
+          ' x' +
+          qty +
+          ' = ' +
+          _formatRupiah_(hargaTotal) +
+          ')'
+      );
+      return true;
+    } catch (e) {
+      console.warn('[recalcLokal] error:', e.message);
+      return false;
     }
-    function _isReadyForRecalc_() {
-        if (!old.product || !old.product.value) return false;
+  }
+
+  // Memproses recalc total via existing formula dengan memanggil _isReadyForRecalc_().
+  function _recalcTotalViaExistingFormula_(syncNow) {
+    try {
+      if (!_isReadyForRecalc_()) {
+        syncDariFieldLamaKeUI();
+        return;
+      }
+      // PRIORITAS: HITUNG LOKAL DARI CACHE → INSTAN
+      try {
+        _cacheIsiDariLoadOptionsIfAny_();
+      } catch (_) {}
+      if (_recalcLokalInstan_(syncNow)) {
+        return; // BERHASIL secara lokal, TIDAK PERLU panggil addItem() JSONP (hemat 1-3 detik)
+      }
+      // FALLBACK: cache MISS → pakai addItem() + JSONP (asli)
+      if (typeof addItem !== 'function') return;
+      _clearOrderTableBody_();
+      addItem();
+      if (syncNow !== false) {
+        setTimeout(function () {
+          try {
+            syncDariFieldLamaKeUI();
+          } catch (_e) {}
+        }, 120);
+      }
+    } catch (e) {
+      console.warn('[recalc] warning:', e.message);
+      try {
+        syncDariFieldLamaKeUI();
+      } catch (_e) {}
+    }
+  }
+  // Memperbarui _recalcDebounceTimer saat memproses recalc debounced.
+  function _recalcDebounced_() {
+    if (_recalcDebounceTimer) clearTimeout(_recalcDebounceTimer);
+    _recalcDebounceTimer = setTimeout(function () {
+      _recalcDebounceTimer = null;
+      _recalcTotalViaExistingFormula_();
+    }, 220); // dikurangi dari 400 → 220 agar lebih responsif
+  }
+  // Eager: trigger hitung lokal SEGERA ketika ada input/change (tanpa nunggu debounce)
+  // Memproses recalc segera dengan memanggil _cacheIsiDariLoadOptionsIfAny_().
+  function _recalcSegera_() {
+    try {
+      _cacheIsiDariLoadOptionsIfAny_();
+    } catch (_) {}
+    try {
+      if (_recalcLokalInstan_()) return;
+    } catch (_l) {}
+    _recalcDebounced_();
+  }
+  // ---------- Helper tambahan: Pastikan 4 field required (nama/hp sponsor & konsumen) VALID agar validateForm tidak block ----------
+  //    (Prefill dari localStorage / lastOrderData, atau pakai dummy default yang LOLOS regex pattern validateForm).
+  //    Tidak merubah JS asli — hanya mengisi value hidden field sebelum panggil validateForm().
+  // Mengambil ls.
+  function _getLs_(k, def) {
+    try {
+      var v = localStorage.getItem(k);
+      return v != null && String(v).trim() !== '' ? String(v).trim() : def || '';
+    } catch (_) {
+      return def || '';
+    }
+  }
+  // Menentukan s ke upper min len melalui r.substring().
+  function _sToUpperMinLen_(s, minLen, maxLen, fallback) {
+    var r = String(s || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z\s]/g, '');
+    if (r.length < minLen) r = String(fallback || '').toUpperCase();
+    if (r.length > maxLen) r = r.substring(0, maxLen);
+    return r;
+  }
+  // Menentukan s digit only min len melalui r.substring().
+  function _sDigitOnlyMinLen_(s, minLen, maxLen, fallback) {
+    var r = String(s || '')
+      .trim()
+      .replace(/\D/g, '');
+    if (r.length < minLen) r = String(fallback || '').replace(/\D/g, '');
+    if (r.length > maxLen) r = r.substring(0, maxLen);
+    return r;
+  }
+  // Memperbarui dfNamaSponsor saat memproses ensure validasi data personal tetap lolos.
+  function _ensureValidasiDataPersonalTetapLolos_() {
+    try {
+      // Ambil namaSponsor dari localStorage.xxx sesuai yang dipakai jsPesanProduk / atau lastOrderData.
+      var dfNamaSponsor =
+        _getLs_('namaSponsor') || _getLs_('sponsorName') || 'SPONSOR BERATIDEAL';
+      var dfHpSponsor =
+        _getLs_('hpSponsor') || _getLs_('sponsorPhone') || '08114499640';
+      var dfNamaKonsumen =
+        _getLs_('namaKonsumen') ||
+        _getLs_('consumerName') ||
+        _getLs_('namaLengkap') ||
+        _getLs_('userName') ||
+        'KONSUMEN BERATIDEAL';
+      var dfHpKonsumen =
+        _getLs_('hpKonsumen') ||
+        _getLs_('consumerPhone') ||
+        _getLs_('noHp') ||
+        dfHpSponsor;
+      // Fallback tambahan: dari lastOrderData (jika ada)
+      try {
+        var lod = localStorage.getItem('lastOrderData');
+        if (lod) {
+          var j = JSON.parse(lod);
+          if (j && typeof j === 'object') {
+            if (j.sponsorName) dfNamaSponsor = j.sponsorName;
+            if (j.sponsorPhone) dfHpSponsor = j.sponsorPhone;
+            if (j.consumerName) dfNamaKonsumen = j.consumerName;
+            if (j.consumerPhone) dfHpKonsumen = j.consumerPhone;
+          }
+        }
+      } catch (_lod) {}
+      // Set value hidden field, VALIDASI LOLOS regex jsPesanProduk.js:
+      //   namaSponsor : ^[A-Z\s]{3,30}$
+      //   hpSponsor   : ^[0-9]{10,14}$
+      var ns = document.getElementById('namaSponsor');
+      if (ns && !ns.value.trim())
+        ns.value = _sToUpperMinLen_(dfNamaSponsor, 3, 30, 'SPONSOR BERATIDEAL');
+      var hs = document.getElementById('hpSponsor');
+      if (hs && !hs.value.trim())
+        hs.value = _sDigitOnlyMinLen_(dfHpSponsor, 10, 14, '08114499640');
+      var nk = document.getElementById('namaKonsumen');
+      if (nk && !nk.value.trim())
+        nk.value = _sToUpperMinLen_(dfNamaKonsumen, 3, 30, 'KONSUMEN BERATIDEAL');
+      var hk = document.getElementById('hpKonsumen');
+      if (hk && !hk.value.trim())
+        hk.value = _sDigitOnlyMinLen_(
+          dfHpKonsumen,
+          10,
+          14,
+          hs ? hs.value : '081234567890'
+        );
+      // Opsional: Isi juga alamat dll (meskipun validateForm tidak cek, agar backend sheet dapat data)
+      try {
+        var _fAlamat = document.getElementById('alamat');
+        var _fKel = document.getElementById('kelurahan');
+        var _fKec = document.getElementById('kecamatan');
+        var _fKota = document.getElementById('kota');
+        var _fProp = document.getElementById('propensi');
+        var _defAl = 'ALAMAT KONSUMEN';
+        if (_fAlamat && !_fAlamat.value.trim()) _fAlamat.value = _defAl;
+        if (_fKel && !_fKel.value.trim()) _fKel.value = 'KELURAHAN';
+        if (_fKec && !_fKec.value.trim()) _fKec.value = 'KECAMATAN';
+        if (_fKota && !_fKota.value.trim()) _fKota.value = 'KOTA';
+        if (_fProp && !_fProp.value.trim()) _fProp.value = 'PROPINSI';
+      } catch (_addr) {}
+    } catch (_eBig) {
+      console.warn('[ensureValidasi] warning:', _eBig.message);
+    }
+  }
+
+  // ---------- 1) Sync Field UI baru dari Field Lama (read-only) ----------
+  // Menyelaraskan dari field lama ke UI.
+  function syncDariFieldLamaKeUI() {
+    try {
+      // Tanggal: value lama YYYY-MM-DD → MM/DD/YYYY
+      if (ui.tanggal && old.date) {
+        ui.tanggal.textContent = _fmtTanggalMMDDYYYY(old.date.value);
+      }
+      // Nomor
+      if (ui.nomor && old.invoice) {
+        ui.nomor.textContent = String(old.invoice.value || 'INV-xxxxxxx-xxx');
+      }
+      // Diskon: baca text option yang terpilih
+      if (ui.diskon && old.discount) {
+        var sel = old.discount;
+        var txt = '0%';
+        if (sel.options && sel.options[sel.selectedIndex])
+          txt = String(sel.options[sel.selectedIndex].text || '0%').trim();
+        // Jika user peserta (value 0%) → tambahkan label "Non Member"
+        if (txt === '0%' || txt === '0') txt = '0% (Non Member)';
+        ui.diskon.textContent = txt;
+      }
+      // By Pengiriman: dari option yang terpilih atau shippingCost span
+      if (ui.byKirim) {
+        var byVal = 50000; // Default sesuai spec: 50.000
+        if (old.shippingCost) {
+          byVal = _parseIDR(old.shippingCost.textContent || old.shippingCost.innerText);
+        }
+        if (
+          old.shipping &&
+          old.shipping.options &&
+          old.shipping.options[old.shipping.selectedIndex]
+        ) {
+          // Jika option terpilih punya nilai numerik, gunakan itu
+          var optVal = parseFloat(old.shipping.value);
+          if (!isNaN(optVal) && optVal > 0) byVal = optVal;
+        }
+        ui.byKirim.textContent = _fmtIDR(byVal);
+      }
+      // Pajak: Selalu 0
+      if (ui.pajak) ui.pajak.textContent = 'Rp 0';
+      // Voucher: dari voucherInfo + voucherAmount
+      if (ui.voucher) {
+        var vAmt = 0;
+        if (old.voucherAmt) vAmt = parseFloat(old.voucherAmt.value || '0') || 0;
+        if (old.totalPrice) {
+          // Fallback: dari span voucherCost di summaryDetails
+          try {
+            var s = document.getElementById('voucherCost');
+            if (s) {
+              var p = _parseIDR(s.textContent || s.innerText);
+              if (!vAmt && p > 0) vAmt = p;
+            }
+          } catch (e) {}
+        }
+        ui.voucher.textContent = _fmtIDR(vAmt);
+        if (ui.voucherDesc) {
+          var desc = '';
+          if (old.voucherInfo) {
+            var rawInfo = String(old.voucherInfo.value || '').trim();
+            // Hanya lampirkan deskripsi jika bukan angka / format rupiah
+            if (rawInfo && !/^[Rp0-9\.\s,]+$/.test(rawInfo)) {
+              desc = rawInfo;
+            }
+          }
+          ui.voucherDesc.textContent = desc ? '(' + desc + ')' : '';
+        }
+      }
+      // Total Harga: dari totalPrice span (auto di update JS lama)
+      if (ui.totalHarga && old.totalPrice) {
+        var t = _parseIDR(old.totalPrice.textContent || old.totalPrice.innerText);
+        // Jika totalPrice 0, hitung manual (ketika addItem belum dipanggil)
+        if (!t) {
+          try {
+            var _tbody = document.querySelector('#orderTable tbody');
+            if (_tbody && _tbody.rows && _tbody.rows.length) {
+              var _tfootTotalHarga = document.getElementById('totalHarga');
+              if (_tfootTotalHarga)
+                t = _parseIDR(
+                  _tfootTotalHarga.textContent || _tfootTotalHarga.innerText
+                );
+            }
+          } catch (e) {}
+        }
+        ui.totalHarga.textContent = _fmtIDR(t);
+      }
+    } catch (err) {
+      console.warn('[pesanProduk-sederhana] syncDariFieldLamaKeUI error:', err.message);
+    }
+  }
+
+  // ---------- 2) Copy option dari product select lama ke UI baru ----------
+  var _lastOptionLen = 0;
+  // Menyelaraskan option produk.
+  function syncOptionProduk() {
+    if (!ui.namaProduk || !old.product) return;
+    try {
+      // Panjang option lama berubah? copy ulang
+      if (old.product.options.length === _lastOptionLen) {
+        // Sama panjang, cuma sync value
+        if (old.product.value && ui.namaProduk.value !== old.product.value) {
+          ui.namaProduk.value = old.product.value;
+        }
+        return;
+      }
+      var selectedVal = old.product.value || ui.namaProduk.value;
+      // Simpan default placeholder
+      var placeholderOption =
+        ui.namaProduk.options[0] && ui.namaProduk.options[0].value === ''
+          ? ui.namaProduk.options[0].outerHTML
+          : '<option value="">Pilih Nama Produk</option>';
+      // Copy dari old.product
+      var html = placeholderOption;
+      for (var i = 0; i < old.product.options.length; i++) {
+        var o = old.product.options[i];
+        if (!String(o.value || '').trim()) continue;
+        html +=
+          '<option value="' +
+          String(o.value).replace(/"/g, '&quot;') +
+          '">' +
+          String(o.textContent || o.text).replace(/</g, '&lt;') +
+          '</option>';
+      }
+      ui.namaProduk.innerHTML = html;
+      _lastOptionLen = old.product.options.length;
+      // Set value yang terpilih
+      if (selectedVal) ui.namaProduk.value = selectedVal;
+    } catch (e) {
+      console.warn('[pesanProduk-sederhana] syncOptionProduk error:', e.message);
+    }
+  }
+
+  // ---------- 2b) MutationObserver: pantai perubahan <option> di old.product (loadOptions Promise) -> auto sync UI ----------
+  try {
+    if (old.product && typeof MutationObserver !== 'undefined') {
+      // Menyelaraskan opt.
+      var _syncOpt = function () {
+        try {
+          syncOptionProduk();
+          syncDariFieldLamaKeUI();
+          if (old.product && old.product.value) _recalcDebounced_();
+        } catch (_eo) {}
+      };
+      var _prodObs = new MutationObserver(function (mutations) {
+        var needResync = false;
+        for (var i = 0; i < mutations.length; i++) {
+          var m = mutations[i];
+          if (
+            m.type === 'childList' &&
+            (m.addedNodes.length > 0 || m.removedNodes.length > 0)
+          ) {
+            needResync = true;
+            break;
+          }
+          if (m.type === 'attributes' && m.attributeName === 'value') {
+            needResync = true;
+            break;
+          }
+        }
+        if (needResync) _syncOpt();
+      });
+      _prodObs.observe(old.product, {
+        childList: true,
+        subtree: false,
+        attributes: true,
+        attributeFilter: ['value']
+      });
+      // 1x fallback (jika loadOptions resolve SANGAT cepat sebelum observer attach)
+      setTimeout(_syncOpt, 150);
+      setTimeout(_syncOpt, 600);
+    }
+  } catch (eObs) {
+    console.warn('[pesanProduk-sederhana] observer produk warning:', eObs.message);
+  }
+
+  // ---------- 3) Saat UI baru berubah (produk/jumlah) -> sync ke field lama & trigger change ----------
+  if (ui.namaProduk && old.product) {
+    ui.namaProduk.addEventListener('change', /* Menangani peristiwa change saat dipicu pengguna atau halaman. */ function () {
+      try {
+        if (old.product.value !== ui.namaProduk.value) {
+          old.product.value = ui.namaProduk.value;
+          try {
+            var ev;
+            if (typeof Event === 'function')
+              ev = new Event('change', { bubbles: true });
+            else {
+              ev = document.createEvent('Event');
+              ev.initEvent('change', true, true);
+            }
+            old.product.dispatchEvent(ev);
+          } catch (e) {}
+        }
+      } finally {
+        syncDariFieldLamaKeUI();
+        _recalcSegera_(); // → INSTAN hitung lokal (jika cache ada)
+      }
+    });
+  }
+  if (ui.jumlah && old.quantity) {
+    if (old.quantity.value && parseInt(old.quantity.value, 10) >= 1) {
+      ui.jumlah.value = String(Math.max(1, parseInt(old.quantity.value, 10) || 1));
+    }
+    ui.jumlah.addEventListener('input', /* Menangani peristiwa input saat dipicu pengguna atau halaman. */ function () {
+      var v = parseInt(ui.jumlah.value, 10);
+      if (isNaN(v) || v < 1) v = 1;
+      if (v > 99) v = 99;
+      if (old.quantity.value !== String(v)) old.quantity.value = String(v);
+      syncDariFieldLamaKeUI();
+      _recalcSegera_(); // → INSTAN (keystroke jumlah)
+    });
+    ui.jumlah.addEventListener('change', /* Menangani peristiwa change saat dipicu pengguna atau halaman. */ function () {
+      var v = parseInt(ui.jumlah.value, 10);
+      if (isNaN(v) || v < 1) {
+        v = 1;
+        ui.jumlah.value = '1';
+      }
+      if (v > 99) {
+        v = 99;
+        ui.jumlah.value = String(v);
+      }
+      old.quantity.value = String(v);
+      try {
+        var ev;
+        if (typeof Event === 'function') ev = new Event('change', { bubbles: true });
+        else {
+          ev = document.createEvent('Event');
+          ev.initEvent('change', true, true);
+        }
+        old.quantity.dispatchEvent(ev);
+      } catch (e) {}
+      syncDariFieldLamaKeUI();
+      _recalcSegera_(); // → INSTAN (jumlah selesai diubah)
+    });
+  }
+  // --- 3b) Listener Diskon & By Kirim berubah dari JS asli (JSONP selesai load, dll) ---
+  if (old.discount) {
+    old.discount.addEventListener('change', function () {
+      syncDariFieldLamaKeUI();
+      _recalcSegera_(); // → INSTAN (diskon berubah → harga berubah)
+    });
+  }
+  if (old.shipping) {
+    old.shipping.addEventListener('change', function () {
+      syncDariFieldLamaKeUI();
+      _recalcSegera_(); // → INSTAN (ongkir berubah → total berubah)
+    });
+  }
+  // --- 3c) Listener Voucher berubah (updateTotals mengisi voucherAmount / voucherInfo) ---
+  if (old.voucherAmt) {
+    old.voucherAmt.addEventListener('change', function () {
+      syncDariFieldLamaKeUI();
+    });
+    old.voucherAmt.addEventListener('input', function () {
+      syncDariFieldLamaKeUI();
+    });
+  }
+
+  // ---------- 4) Polling sinkronisasi periodik (setiap 300ms) ----------
+  //   → catch perubahan yang JS lama lakukan (diskon option, voucher, harga otomatis)
+  var _lastReadyForRecalc = false;
+  // Memperbarui _lastReadyForRecalc saat memproses polling.
+  function _polling() {
+    try {
+      syncOptionProduk();
+    } catch (_) {}
+    try {
+      syncDariFieldLamaKeUI();
+    } catch (_) {}
+    // Trigger recalc PERTAMA KALI ketika semua field required sudah terisi (JSONP selesai load options)
+    try {
+      var nowReady = _isReadyForRecalc_();
+      if (nowReady && !_lastReadyForRecalc) {
+        _lastReadyForRecalc = true;
+        _recalcSegera_(); // → INSTAN (pakai cache jika sudah ada)
+      } else if (!nowReady) {
+        _lastReadyForRecalc = false;
+      }
+    } catch (_) {}
+  }
+  setInterval(_polling, 300);
+  setTimeout(_polling, 150);
+  setTimeout(_polling, 700);
+  setTimeout(_polling, 1500);
+  // Pastikan recalc juga dijalankan setelah 2 detik (jika JSONP lambat)
+  setTimeout(function () {
+    try {
+      _recalcSegera_();
+    } catch (_) {}
+  }, 2000);
+  setTimeout(function () {
+    try {
+      _recalcSegera_();
+    } catch (_) {}
+  }, 3500);
+
+  // ---------- 5a) Handler SUBMIT BUTTON (Langkah 1: addItem + prefill + munculkan Data Personal) ----------
+  //    Hasil akhir: section "Data Personal & Pengiriman" MUNCUL + Checkout button tersedia
+  //    (BELUM redirect, user harus isi/cek data lalu klik CHECKOUT)
+  if (ui.submitBtn) {
+    ui.submitBtn.addEventListener('click', /* Menangani peristiwa click saat dipicu pengguna atau halaman. */ async function () {
+      if (ui.submitSpin) ui.submitSpin.style.display = 'inline-block';
+      if (ui.submitBtn) ui.submitBtn.disabled = true;
+
+      try {
+        // ---- a) Validasi dasar -----
+        if (!old.product || !old.product.value) {
+          if (typeof showNotification === 'function')
+            showNotification(
+              'warning',
+              'PERHATIAN : Pilih dahulu Nama Produk yang tersedia'
+            );
+          if (ui.submitSpin) ui.submitSpin.style.display = 'none';
+          if (ui.submitBtn) ui.submitBtn.disabled = false;
+          return;
+        }
         var qty = 0;
         if (old.quantity) qty = parseInt(old.quantity.value, 10) || 0;
-        if (qty < 1) return false;
-        if (!old.discount || !old.discount.value) return false;
-        if (!old.shipping || !old.shipping.value) return false;
-        return true;
-    }
-    // ---------- CACHE PRODUK (untuk hitung harga LOKAL TANPA JSONP) ----------
-    //    Key   = normalize(NoStok)
-    //    Value = {NoStok,NamaProduk,Kategori,HargaEceran,Member25,SC35,SB42,SPV50,VP}
-    //    Diisi dari: (a) loadOptions jsPesanProduk.js jika backend TabelHarga return field lengkap,
-    //                (b) setiap addItem() resolve getProductDetails — intersep via _interceptAddItemCache_()
-    var _PRODUK_CACHE_ = (window.__PRODUK_CACHE__ = window.__PRODUK_CACHE__ || new Map());
-    function _normKey_(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/[‐‑‒–—−]/g,'-'); }
-    function _cacheSetProduk_(data) {
-        if (!data) return;
-        try {
-            var k = _normKey_(data.NoStok || data.noStok);
-            if (!k) return;
-            var entry = {
-                NoStok:       String(data.NoStok       || data.noStok      || '').trim(),
-                NamaProduk:   String(data.NamaProduk   || data.namaProduk  || data.name || '').trim(),
-                Kategori:     String(data.Kategori     || data.kategori    || '').trim(),
-                HargaEceran:  Number(data.HargaEceran  || data.hargaEceran || data.price || 0) || 0,
-                Member25:     Number(data.Member25     || data.member25    || 0) || 0,
-                SC35:         Number(data.SC35         || data.sc35        || 0) || 0,
-                SB42:         Number(data.SB42         || data.sb42        || 0) || 0,
-                SPV50:        Number(data.SPV50        || data.spv50       || 0) || 0,
-                VP:           Number(data.VP           || data.vp          || 0) || 0
-            };
-            _PRODUK_CACHE_.set(k, entry);
-            window.__PRODUK_CACHE__.set(k, entry);
-        } catch(_ce){}
-    }
-    function _cacheGetProduk_(noStok) { try { return _PRODUK_CACHE_.get(_normKey_(noStok)) || null; } catch(_){ return null; } }
-    function _cacheIsiDariLoadOptionsIfAny_() {
-        try {
-            var pSel = document.getElementById('product');
-            if (!pSel || !pSel.options || pSel.options.length < 2) return;
-            // Jika loadOptions mengembalikan __lastLoadedProdukListAll (yang kita set dibawah)
-            var all = window.__LAST_LOADED_PRODUK_LISTALL__;
-            if (Array.isArray(all)) {
-                all.forEach(function(p){ _cacheSetProduk_(p); });
-            }
-        } catch(_i){}
-    }
-    // Intersep global window.addItem agar setiap kali JSONP resolve, cache diisi otomatis
-    (function _interceptAddItemCache_(){
-        try {
-            if (typeof window._original_addItem === 'function') return; // sudah di-intersep
-            if (typeof window.addItem !== 'function') {
-                // belum ready, coba lagi nanti
-                setTimeout(_interceptAddItemCache_, 200);
-                return;
-            }
-            window._original_addItem = window.addItem;
-            window.addItem = function(){
-                try { _cacheIsiDariLoadOptionsIfAny_(); } catch(_){}
-                var res = window._original_addItem.apply(this, arguments);
-                // Kita intersep fetchJsonpEstihtools juga agar setiap resolve getProductDetails cache diisi
-                return res;
-            };
-            if (typeof window.fetchJsonpEstihtools === 'function' && typeof window._original_fetchJsonpEstihtools !== 'function') {
-                window._original_fetchJsonpEstihtools = window.fetchJsonpEstihtools;
-                window.fetchJsonpEstihtools = function(action, params){
-                    var p = window._original_fetchJsonpEstihtools.apply(this, arguments);
-                    if (p && typeof p.then === 'function' && String(action || '').toLowerCase() === 'getproductdetails') {
-                        p.then(function(data){ try { _cacheSetProduk_(data); } catch(_c){} return data; });
-                    }
-                    // Bonus: intercept getProducts → masukkan semua produk ke cache
-                    if (p && typeof p.then === 'function' && String(action || '').toLowerCase() === 'getproducts') {
-                        p.then(function(data){
-                            try {
-                                var arr = Array.isArray(data) ? data : (data && Array.isArray(data.data) ? data.data : []);
-                                if (Array.isArray(arr)) {
-                                    window.__LAST_LOADED_PRODUK_LISTALL__ = arr;
-                                    arr.forEach(function(p){ _cacheSetProduk_(p); });
-                                }
-                            } catch(_c){}
-                            return data;
-                        });
-                    }
-                    return p;
-                };
-            }
-        } catch(_ie){}
-    })();
-
-    function _priceAfterDiscount_(prodData, mDiscount) {
-        if (!prodData) return 0;
-        switch (String(mDiscount || '').trim()) {
-            case '0%':  return Number(prodData.HargaEceran) || 0;
-            case '25%': return Number(prodData.Member25)    || 0;
-            case '35%': return Number(prodData.SC35)        || 0;
-            case '42%': return Number(prodData.SB42)        || 0;
-            case '50%': return Number(prodData.SPV50)       || 0;
-            default:    return Number(prodData.HargaEceran) || 0;
+        if (qty < 1) {
+          if (typeof showNotification === 'function')
+            showNotification('warning', 'PERHATIAN : Jumlah minimal 1 (satu) Paket');
+          if (ui.submitSpin) ui.submitSpin.style.display = 'none';
+          if (ui.submitBtn) ui.submitBtn.disabled = false;
+          return;
         }
-    }
-    function _formatRupiah_(n) {
-        if (typeof formatCurrency === 'function') return formatCurrency(n);
-        n = Number(n) || 0;
-        return 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
-    // Hitung harga SECARA LOKAL + inject orderTable TANPA PERLU JSONP (INSTAN 10ms)
-    function _recalcLokalInstan_(syncNow) {
-        try {
-            if (!_isReadyForRecalc_()) { syncDariFieldLamaKeUI(); return false; }
-            var noStokVal = old.product ? String(old.product.value || '').trim() : '';
-            if (!noStokVal) return false;
-            var prodData = _cacheGetProduk_(noStokVal);
-            if (!prodData) {
-                console.log('[recalcLokal] cache MISS utk NoStok='+noStokVal+' → fallback addItem JSONP');
-                return false; // cache miss → biar _recalcTotalViaExistingFormula_ fallback ke addItem()
-            }
-            var qty = parseInt((old.quantity ? old.quantity.value : '1'), 10) || 1;
-            if (qty < 1) qty = 1;
-            var mDiscount  = (old.discount  ? old.discount.value  : '0%')  || '0%';
-            var mKirim     = Number((old.shipping ? old.shipping.value : 0)) || 0;
-            var priceAfter = _priceAfterDiscount_(prodData, mDiscount);
-            var hargaEcer  = Number(prodData.HargaEceran) || 0;
-            var diskonNom  = Math.max(0, hargaEcer - priceAfter);
-            var hargaTotal = priceAfter * qty;
-            var vpPerItem  = Number(prodData.VP) || 0;
-            var vpTotal    = vpPerItem * qty;
-            // Dapatkan nama produk dari options <select> (fallback dari cache)
-            var namaProd = '';
-            try {
-                if (old.product && old.product.options && old.product.selectedIndex >= 0) {
-                    namaProd = String(old.product.options[old.product.selectedIndex].textContent || old.product.options[old.product.selectedIndex].text || '').trim();
-                }
-            } catch(_np){}
-            if (!namaProd) namaProd = String(prodData.NamaProduk || noStokVal);
-            // Dapatkan label diskon
-            var discLabel = 'Diskon';
-            try {
-                if (old.discount && old.discount.options && old.discount.selectedIndex >= 0) {
-                    discLabel = 'Diskon ' + String(old.discount.options[old.discount.selectedIndex].textContent || old.discount.options[old.discount.selectedIndex].text || '').trim();
-                }
-            } catch(_dl){}
-            // Bersihkan tbody lama → inject 1 row persis seperti addItem() buat
-            _clearOrderTableBody_();
-            var mTableBody = document.querySelector('#orderTable tbody');
-            if (!mTableBody) return false;
-            var trHtml = '' +
-                '<tr data-kategori="'+String(prodData.Kategori||'').replace(/"/g,'&quot;')+'" '+
-                    'data-vp-asli="'+vpPerItem+'" '+
-                    'data-harga-setelah-diskon="'+priceAfter+'">'+
-                    '<td>1</td>'+
-                    '<td>'+String(noStokVal).replace(/</g,'&lt;')+'</td>'+
-                    '<td>'+String(namaProd).replace(/</g,'&lt;')+'</td>'+
-                    '<td>'+_formatRupiah_(hargaEcer)+'</td>'+
-                    '<td>'+_formatRupiah_(diskonNom)+'</td>'+
-                    '<td><input type="number" value="'+qty+'" min="1" max="999" class="qty-input" style="width:60px"></td>'+
-                    '<td data-vp-nilai="'+vpTotal+'">'+_formatRupiah_(vpTotal)+'</td>'+
-                    '<td data-harga-nilai="'+hargaTotal+'">'+_formatRupiah_(hargaTotal)+'</td>'+
-                    '<td class="text-center"><span class="delete-icon" onclick="deleteItem(this)"><i class="fas fa-times"></i></span></td>'+
-                '</tr>';
-            mTableBody.insertAdjacentHTML('beforeend', trHtml);
-            var thDiskon = document.querySelector('#orderTable th:nth-child(5)');
-            if (thDiskon) thDiskon.textContent = discLabel;
-            // Update submitButton & callAPI & saveOrder (partial, karena addItem JSONP asli tidak dipanggil)
-            try {
-                var sbtn = document.getElementById('submitButton');
-                if (sbtn) sbtn.disabled = false;
-            } catch(_sb){}
-            try { if (typeof disableFields === 'function') disableFields(); } catch(_df){}
-            // Update total + UI card
-            if (typeof updateTotals === 'function') updateTotals();
-            if (typeof collectOrderData === 'function' && typeof callAPI === 'function') {
-                try { callAPI('saveOrder', collectOrderData(), 'POST'); } catch(_so){}
-            }
-            if (syncNow !== false) {
-                try { syncDariFieldLamaKeUI(); } catch(_e){}
-            }
-            // Listener qty input di orderTable (sync ke old.quantity + recalc lagi INSTAN)
-            try {
-                var qtyInp = mTableBody.querySelector('input.qty-input');
-                if (qtyInp && !qtyInp._syncAttached) {
-                    qtyInp._syncAttached = true;
-                    qtyInp.addEventListener('input', function(){
-                        var v = parseInt(qtyInp.value, 10);
-                        if (isNaN(v) || v < 1) v = 1; if (v > 999) v = 999;
-                        qtyInp.value = String(v);
-                        if (old.quantity && old.quantity.value !== String(v)) { old.quantity.value = String(v); if (ui.jumlah) ui.jumlah.value = String(v); }
-                        _recalcLokalInstan_();
-                    });
-                }
-            } catch(_qi){}
-            console.log('[recalcLokal] CACHE HIT → INSTAN update selesai ('+namaProd+' x'+qty+' = '+_formatRupiah_(hargaTotal)+')');
-            return true;
-        } catch (e) {
-            console.warn('[recalcLokal] error:', e.message);
-            return false;
+        if (!old.discount || !old.discount.value) {
+          if (typeof showNotification === 'function')
+            showNotification(
+              'warning',
+              'PERHATIAN : Diskon belum tersedia. Silakan refresh halaman.'
+            );
         }
-    }
+        if (!old.shipping || !old.shipping.value) {
+          if (typeof showNotification === 'function')
+            showNotification(
+              'warning',
+              'PERHATIAN : Biaya Pengiriman belum tersedia. Silakan refresh halaman.'
+            );
+        }
 
-    function _recalcTotalViaExistingFormula_(syncNow) {
-        try {
-            if (!_isReadyForRecalc_()) {
-                syncDariFieldLamaKeUI();
-                return;
-            }
-            // PRIORITAS: HITUNG LOKAL DARI CACHE → INSTAN
-            try { _cacheIsiDariLoadOptionsIfAny_(); } catch(_){}
-            if (_recalcLokalInstan_(syncNow)) {
-                return; // BERHASIL secara lokal, TIDAK PERLU panggil addItem() JSONP (hemat 1-3 detik)
-            }
-            // FALLBACK: cache MISS → pakai addItem() + JSONP (asli)
-            if (typeof addItem !== 'function') return;
-            _clearOrderTableBody_();
+        // ---- b) addItem() -> tambahkan ke orderTable (hidden) + polling sampai row ada -----
+        if (typeof addItem === 'function') {
+          try {
+            var tb = document.querySelector('#orderTable tbody');
+            if (tb) tb.innerHTML = '';
+            var tj = document.getElementById('totalJumlah');
+            if (tj) tj.textContent = '0';
+            var tvp = document.getElementById('totalVP');
+            if (tvp) tvp.textContent = '0,00';
+            var th = document.getElementById('totalHarga');
+            if (th) th.textContent = '0,00';
+          } catch (_e) {}
+          try {
             addItem();
-            if (syncNow !== false) {
-                setTimeout(function(){ try { syncDariFieldLamaKeUI(); } catch(_e){} }, 120);
-            }
-        } catch(e) {
-            console.warn('[recalc] warning:', e.message);
-            try { syncDariFieldLamaKeUI(); } catch(_e){}
-        }
-    }
-    function _recalcDebounced_() {
-        if (_recalcDebounceTimer) clearTimeout(_recalcDebounceTimer);
-        _recalcDebounceTimer = setTimeout(function(){
-            _recalcDebounceTimer = null;
-            _recalcTotalViaExistingFormula_();
-        }, 220); // dikurangi dari 400 → 220 agar lebih responsif
-    }
-    // Eager: trigger hitung lokal SEGERA ketika ada input/change (tanpa nunggu debounce)
-    function _recalcSegera_() {
-        try { _cacheIsiDariLoadOptionsIfAny_(); } catch(_){}
-        try {
-            if (_recalcLokalInstan_()) return;
-        } catch(_l){}
-        _recalcDebounced_();
-    }
-    // ---------- Helper tambahan: Pastikan 4 field required (nama/hp sponsor & konsumen) VALID agar validateForm tidak block ----------
-    //    (Prefill dari localStorage / lastOrderData, atau pakai dummy default yang LOLOS regex pattern validateForm).
-    //    Tidak merubah JS asli — hanya mengisi value hidden field sebelum panggil validateForm().
-    function _getLs_(k, def) { try { var v = localStorage.getItem(k); return (v != null && String(v).trim() !== '') ? String(v).trim() : (def || ''); } catch(_) { return (def || ''); } }
-    function _sToUpperMinLen_(s, minLen, maxLen, fallback) {
-        var r = String(s || '').trim().toUpperCase().replace(/[^A-Z\s]/g, '');
-        if (r.length < minLen) r = String(fallback || '').toUpperCase();
-        if (r.length > maxLen) r = r.substring(0, maxLen);
-        return r;
-    }
-    function _sDigitOnlyMinLen_(s, minLen, maxLen, fallback) {
-        var r = String(s || '').trim().replace(/\D/g, '');
-        if (r.length < minLen) r = String(fallback || '').replace(/\D/g, '');
-        if (r.length > maxLen) r = r.substring(0, maxLen);
-        return r;
-    }
-    function _ensureValidasiDataPersonalTetapLolos_() {
-        try {
-            // Ambil namaSponsor dari localStorage.xxx sesuai yang dipakai jsPesanProduk / atau lastOrderData.
-            var dfNamaSponsor   = _getLs_('namaSponsor') || _getLs_('sponsorName')   || 'SPONSOR BERATIDEAL';
-            var dfHpSponsor     = _getLs_('hpSponsor')   || _getLs_('sponsorPhone')  || '08114499640';
-            var dfNamaKonsumen  = _getLs_('namaKonsumen')|| _getLs_('consumerName')  || _getLs_('namaLengkap') || _getLs_('userName') || 'KONSUMEN BERATIDEAL';
-            var dfHpKonsumen    = _getLs_('hpKonsumen')  || _getLs_('consumerPhone') || _getLs_('noHp') || dfHpSponsor;
-            // Fallback tambahan: dari lastOrderData (jika ada)
-            try {
-                var lod = localStorage.getItem('lastOrderData');
-                if (lod) {
-                    var j = JSON.parse(lod);
-                    if (j && typeof j === 'object') {
-                        if (j.sponsorName)  dfNamaSponsor  = j.sponsorName;
-                        if (j.sponsorPhone) dfHpSponsor    = j.sponsorPhone;
-                        if (j.consumerName) dfNamaKonsumen = j.consumerName;
-                        if (j.consumerPhone) dfHpKonsumen  = j.consumerPhone;
-                    }
-                }
-            } catch(_lod) {}
-            // Set value hidden field, VALIDASI LOLOS regex jsPesanProduk.js:
-            //   namaSponsor : ^[A-Z\s]{3,30}$
-            //   hpSponsor   : ^[0-9]{10,14}$
-            var ns = document.getElementById('namaSponsor');
-            if (ns && !ns.value.trim()) ns.value = _sToUpperMinLen_(dfNamaSponsor, 3, 30, 'SPONSOR BERATIDEAL');
-            var hs = document.getElementById('hpSponsor');
-            if (hs && !hs.value.trim()) hs.value = _sDigitOnlyMinLen_(dfHpSponsor, 10, 14, '08114499640');
-            var nk = document.getElementById('namaKonsumen');
-            if (nk && !nk.value.trim()) nk.value = _sToUpperMinLen_(dfNamaKonsumen, 3, 30, 'KONSUMEN BERATIDEAL');
-            var hk = document.getElementById('hpKonsumen');
-            if (hk && !hk.value.trim()) hk.value = _sDigitOnlyMinLen_(dfHpKonsumen, 10, 14, hs ? hs.value : '081234567890');
-            // Opsional: Isi juga alamat dll (meskipun validateForm tidak cek, agar backend sheet dapat data)
-            try {
-                var _fAlamat  = document.getElementById('alamat');
-                var _fKel     = document.getElementById('kelurahan');
-                var _fKec     = document.getElementById('kecamatan');
-                var _fKota    = document.getElementById('kota');
-                var _fProp    = document.getElementById('propensi');
-                var _defAl    = 'ALAMAT KONSUMEN';
-                if (_fAlamat && !_fAlamat.value.trim()) _fAlamat.value = _defAl;
-                if (_fKel && !_fKel.value.trim())       _fKel.value    = 'KELURAHAN';
-                if (_fKec && !_fKec.value.trim())       _fKec.value    = 'KECAMATAN';
-                if (_fKota && !_fKota.value.trim())     _fKota.value   = 'KOTA';
-                if (_fProp && !_fProp.value.trim())     _fProp.value   = 'PROPINSI';
-            } catch(_addr) {}
-        } catch(_eBig) { console.warn('[ensureValidasi] warning:', _eBig.message); }
-    }
-
-    // ---------- 1) Sync Field UI baru dari Field Lama (read-only) ----------
-    function syncDariFieldLamaKeUI() {
-        try {
-            // Tanggal: value lama YYYY-MM-DD → MM/DD/YYYY
-            if (ui.tanggal && old.date) {
-                ui.tanggal.textContent = _fmtTanggalMMDDYYYY(old.date.value);
-            }
-            // Nomor
-            if (ui.nomor && old.invoice) {
-                ui.nomor.textContent = String(old.invoice.value || 'INV-xxxxxxx-xxx');
-            }
-            // Diskon: baca text option yang terpilih
-            if (ui.diskon && old.discount) {
-                var sel = old.discount;
-                var txt = '0%';
-                if (sel.options && sel.options[sel.selectedIndex]) txt = String(sel.options[sel.selectedIndex].text || '0%').trim();
-                // Jika user peserta (value 0%) → tambahkan label "Non Member"
-                if (txt === '0%' || txt === '0') txt = '0% (Non Member)';
-                ui.diskon.textContent = txt;
-            }
-            // By Pengiriman: dari option yang terpilih atau shippingCost span
-            if (ui.byKirim) {
-                var byVal = 50000; // Default sesuai spec: 50.000
-                if (old.shippingCost) {
-                    byVal = _parseIDR(old.shippingCost.textContent || old.shippingCost.innerText);
-                }
-                if (old.shipping && old.shipping.options && old.shipping.options[old.shipping.selectedIndex]) {
-                    // Jika option terpilih punya nilai numerik, gunakan itu
-                    var optVal = parseFloat(old.shipping.value);
-                    if (!isNaN(optVal) && optVal > 0) byVal = optVal;
-                }
-                ui.byKirim.textContent = _fmtIDR(byVal);
-            }
-            // Pajak: Selalu 0
-            if (ui.pajak) ui.pajak.textContent = 'Rp 0';
-            // Voucher: dari voucherInfo + voucherAmount
-            if (ui.voucher) {
-                var vAmt = 0;
-                if (old.voucherAmt) vAmt = parseFloat(old.voucherAmt.value || '0') || 0;
-                if (old.totalPrice) {
-                    // Fallback: dari span voucherCost di summaryDetails
-                    try {
-                        var s = document.getElementById('voucherCost');
-                        if (s) {
-                            var p = _parseIDR(s.textContent || s.innerText);
-                            if (!vAmt && p > 0) vAmt = p;
-                        }
-                    } catch(e) {}
-                }
-                ui.voucher.textContent = _fmtIDR(vAmt);
-                if (ui.voucherDesc) {
-                    var desc = '';
-                    if (old.voucherInfo) {
-                        var rawInfo = String(old.voucherInfo.value || '').trim();
-                        // Hanya lampirkan deskripsi jika bukan angka / format rupiah
-                        if (rawInfo && !/^[Rp0-9\.\s,]+$/.test(rawInfo)) {
-                            desc = rawInfo;
-                        }
-                    }
-                    ui.voucherDesc.textContent = desc ? '(' + desc + ')' : '';
-                }
-            }
-            // Total Harga: dari totalPrice span (auto di update JS lama)
-            if (ui.totalHarga && old.totalPrice) {
-                var t = _parseIDR(old.totalPrice.textContent || old.totalPrice.innerText);
-                // Jika totalPrice 0, hitung manual (ketika addItem belum dipanggil)
-                if (!t) {
-                    try {
-                        var _tbody = document.querySelector('#orderTable tbody');
-                        if (_tbody && _tbody.rows && _tbody.rows.length) {
-                            var _tfootTotalHarga = document.getElementById('totalHarga');
-                            if (_tfootTotalHarga) t = _parseIDR(_tfootTotalHarga.textContent || _tfootTotalHarga.innerText);
-                        }
-                    } catch(e) {}
-                }
-                ui.totalHarga.textContent = _fmtIDR(t);
-            }
-        } catch (err) {
-            console.warn('[pesanProduk-sederhana] syncDariFieldLamaKeUI error:', err.message);
-        }
-    }
-
-    // ---------- 2) Copy option dari product select lama ke UI baru ----------
-    var _lastOptionLen = 0;
-    function syncOptionProduk() {
-        if (!ui.namaProduk || !old.product) return;
-        try {
-            // Panjang option lama berubah? copy ulang
-            if (old.product.options.length === _lastOptionLen) {
-                // Sama panjang, cuma sync value
-                if (old.product.value && ui.namaProduk.value !== old.product.value) {
-                    ui.namaProduk.value = old.product.value;
-                }
-                return;
-            }
-            var selectedVal = old.product.value || ui.namaProduk.value;
-            // Simpan default placeholder
-            var placeholderOption = (ui.namaProduk.options[0] && ui.namaProduk.options[0].value === '') 
-                ? ui.namaProduk.options[0].outerHTML 
-                : '<option value="">Pilih Nama Produk</option>';
-            // Copy dari old.product
-            var html = placeholderOption;
-            for (var i = 0; i < old.product.options.length; i++) {
-                var o = old.product.options[i];
-                if (!String(o.value || '').trim()) continue;
-                html += '<option value="' + String(o.value).replace(/"/g, '&quot;') + '">' + String(o.textContent || o.text).replace(/</g, '&lt;') + '</option>';
-            }
-            ui.namaProduk.innerHTML = html;
-            _lastOptionLen = old.product.options.length;
-            // Set value yang terpilih
-            if (selectedVal) ui.namaProduk.value = selectedVal;
-        } catch (e) {
-            console.warn('[pesanProduk-sederhana] syncOptionProduk error:', e.message);
-        }
-    }
-
-    // ---------- 2b) MutationObserver: pantai perubahan <option> di old.product (loadOptions Promise) -> auto sync UI ----------
-    try {
-        if (old.product && typeof MutationObserver !== 'undefined') {
-            var _syncOpt = function(){ try { syncOptionProduk(); syncDariFieldLamaKeUI(); if (old.product && old.product.value) _recalcDebounced_(); } catch(_eo){} };
-            var _prodObs = new MutationObserver(function(mutations){
-                var needResync = false;
-                for (var i = 0; i < mutations.length; i++) {
-                    var m = mutations[i];
-                    if (m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0)) { needResync = true; break; }
-                    if (m.type === 'attributes' && m.attributeName === 'value') { needResync = true; break; }
-                }
-                if (needResync) _syncOpt();
+          } catch (_addErr) {
+            console.warn(
+              '[submit-step1] addItem exception (dilanjutkan):',
+              _addErr.message
+            );
+          }
+          var _pmax = 5000,
+            _pint = 150,
+            _pd = 0,
+            _rf = false;
+          while (_pd < _pmax) {
+            await new Promise(function (r) {
+              setTimeout(r, _pint);
             });
-            _prodObs.observe(old.product, { childList: true, subtree: false, attributes: true, attributeFilter: ['value'] });
-            // 1x fallback (jika loadOptions resolve SANGAT cepat sebelum observer attach)
-            setTimeout(_syncOpt, 150);
-            setTimeout(_syncOpt, 600);
-        }
-    } catch(eObs) { console.warn('[pesanProduk-sederhana] observer produk warning:', eObs.message); }
-
-    // ---------- 3) Saat UI baru berubah (produk/jumlah) -> sync ke field lama & trigger change ----------
-    if (ui.namaProduk && old.product) {
-        ui.namaProduk.addEventListener('change', function() {
+            _pd += _pint;
             try {
-                if (old.product.value !== ui.namaProduk.value) {
-                    old.product.value = ui.namaProduk.value;
-                    try {
-                        var ev;
-                        if (typeof Event === 'function') ev = new Event('change', { bubbles: true });
-                        else { ev = document.createEvent('Event'); ev.initEvent('change', true, true); }
-                        old.product.dispatchEvent(ev);
-                    } catch(e) {}
-                }
-            } finally {
-                syncDariFieldLamaKeUI();
-                _recalcSegera_(); // → INSTAN hitung lokal (jika cache ada)
-            }
-        });
-    }
-    if (ui.jumlah && old.quantity) {
-        if (old.quantity.value && parseInt(old.quantity.value, 10) >= 1) {
-            ui.jumlah.value = String(Math.max(1, parseInt(old.quantity.value, 10) || 1));
+              var _tb2 = document.querySelector('#orderTable tbody');
+              if (_tb2 && _tb2.rows && _tb2.rows.length > 0) {
+                _rf = true;
+                break;
+              }
+            } catch (_ch) {}
+          }
+          if (!_rf) {
+            console.warn(
+              '[submit-step1] addItem polling timeout — tetap lanjut ke tampilkan data personal.'
+            );
+          }
         }
-        ui.jumlah.addEventListener('input', function() {
-            var v = parseInt(ui.jumlah.value, 10);
-            if (isNaN(v) || v < 1) v = 1;
-            if (v > 99) v = 99;
-            if (old.quantity.value !== String(v)) old.quantity.value = String(v);
-            syncDariFieldLamaKeUI();
-            _recalcSegera_(); // → INSTAN (keystroke jumlah)
-        });
-        ui.jumlah.addEventListener('change', function() {
-            var v = parseInt(ui.jumlah.value, 10);
-            if (isNaN(v) || v < 1) { v = 1; ui.jumlah.value = '1'; }
-            if (v > 99) { v = 99; ui.jumlah.value = String(v); }
-            old.quantity.value = String(v);
-            try {
-                var ev;
-                if (typeof Event === 'function') ev = new Event('change', { bubbles: true });
-                else { ev = document.createEvent('Event'); ev.initEvent('change', true, true); }
-                old.quantity.dispatchEvent(ev);
-            } catch(e) {}
-            syncDariFieldLamaKeUI();
-            _recalcSegera_(); // → INSTAN (jumlah selesai diubah)
-        });
-    }
-    // --- 3b) Listener Diskon & By Kirim berubah dari JS asli (JSONP selesai load, dll) ---
-    if (old.discount) {
-        old.discount.addEventListener('change', function() {
-            syncDariFieldLamaKeUI();
-            _recalcSegera_(); // → INSTAN (diskon berubah → harga berubah)
-        });
-    }
-    if (old.shipping) {
-        old.shipping.addEventListener('change', function() {
-            syncDariFieldLamaKeUI();
-            _recalcSegera_(); // → INSTAN (ongkir berubah → total berubah)
-        });
-    }
-    // --- 3c) Listener Voucher berubah (updateTotals mengisi voucherAmount / voucherInfo) ---
-    if (old.voucherAmt) {
-        old.voucherAmt.addEventListener('change', function() { syncDariFieldLamaKeUI(); });
-        old.voucherAmt.addEventListener('input',  function() { syncDariFieldLamaKeUI(); });
-    }
 
-    // ---------- 4) Polling sinkronisasi periodik (setiap 300ms) ----------
-    //   → catch perubahan yang JS lama lakukan (diskon option, voucher, harga otomatis)
-    var _lastReadyForRecalc = false;
-    function _polling() {
-        try { syncOptionProduk(); } catch(_) {}
-        try { syncDariFieldLamaKeUI(); } catch(_) {}
-        // Trigger recalc PERTAMA KALI ketika semua field required sudah terisi (JSONP selesai load options)
+        // ---- c) PANGGIL submitForm() asli -> disable field produk, kirimButton visible, prefillDataKonsumen -----
+        if (typeof submitForm === 'function') {
+          try {
+            await submitForm();
+          } catch (_sfErr) {
+            console.warn('[submit-step1] submitForm exception:', _sfErr.message);
+          }
+          // Force hide section lama (inputanSection / dataProdukSection / dll) — KITA PAKAI UI BARU
+          // Menyembunyikan lama.
+          var _hideOld = function () {
+            try {
+              if (old.inputanSect) old.inputanSect.style.display = 'none !important';
+              if (old.dataProdukS) old.dataProdukS.style.display = 'none !important';
+              if (old.invoiceSect) old.invoiceSect.style.display = 'none !important';
+              if (old.orderSum) old.orderSum.style.display = 'none !important';
+            } catch (_) {}
+          };
+          setTimeout(_hideOld, 10);
+          setTimeout(_hideOld, 100);
+          setTimeout(_hideOld, 500);
+        } else {
+          // Fallback: set manual disabled state produk agar user tidak ubah-ubah lagi
+          try {
+            if (ui.namaProduk) ui.namaProduk.disabled = true;
+            if (ui.jumlah) ui.jumlah.disabled = true;
+            if (old.product) old.product.disabled = true;
+            if (old.quantity) old.quantity.disabled = true;
+          } catch (_) {}
+          // Tetap coba prefill
+          if (typeof prefillDataKonsumen === 'function') {
+            try {
+              await prefillDataKonsumen({ force: false });
+            } catch (_p) {}
+          }
+        }
+
+        // ---- d) Prefill tambahan (jika prefill di submitForm kurang) + copy hidden → visible -----
+        _ensureValidasiDataPersonalTetapLolos_();
+        _copyHiddenToVisible_();
+
+        // ---- e) Hide kartu "Data Pesanan Produk" → HANYA tampilkan kartu "Data Personal & Pengiriman" -----
+        if (ui.dataPesananContainer) {
+          ui.dataPesananContainer.style.display = 'none';
+        }
+        // ---- f) MUNCULKAN section "Data Personal & Pengiriman" + scroll ke sana -----
+        if (ui.dataPersonalContainer) {
+          ui.dataPersonalContainer.style.display = 'block';
+          try {
+            ui.dataPersonalContainer.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          } catch (_s) {}
+        }
+
+        if (typeof showNotification === 'function') {
+          try {
+            showNotification(
+              'success',
+              'Silakan cek / lengkapi Data Personal & Pengiriman, lalu klik CHECKOUT.',
+              3500
+            );
+          } catch (_n) {}
+        }
+      } catch (errMain) {
+        console.error('[submit-step1] error:', errMain);
+        // Meskipun error: hide kartu pesanan, munculkan data personal (tetap lanjut)
         try {
-            var nowReady = _isReadyForRecalc_();
-            if (nowReady && !_lastReadyForRecalc) {
-                _lastReadyForRecalc = true;
-                _recalcSegera_(); // → INSTAN (pakai cache jika sudah ada)
-            } else if (!nowReady) {
-                _lastReadyForRecalc = false;
-            }
-        } catch(_) {}
-    }
-    setInterval(_polling, 300);
-    setTimeout(_polling, 150);
-    setTimeout(_polling, 700);
-    setTimeout(_polling, 1500);
-    // Pastikan recalc juga dijalankan setelah 2 detik (jika JSONP lambat)
-    setTimeout(function(){ try { _recalcSegera_(); } catch(_){} }, 2000);
-    setTimeout(function(){ try { _recalcSegera_(); } catch(_){} }, 3500);
+          if (ui.dataPesananContainer) ui.dataPesananContainer.style.display = 'none';
+        } catch (_hp) {}
+        try {
+          _ensureValidasiDataPersonalTetapLolos_();
+          _copyHiddenToVisible_();
+          if (ui.dataPersonalContainer)
+            ui.dataPersonalContainer.style.display = 'block';
+        } catch (_f) {}
+        if (typeof showNotification === 'function') {
+          try {
+            showNotification(
+              'warning',
+              'Silakan cek data, lalu klik CHECKOUT untuk lanjut.',
+              2500
+            );
+          } catch (_n) {}
+        }
+      } finally {
+        // SUBMIT step selesai: spinner off, tombol submit tetap disabled (produk tidak boleh diubah)
+        setTimeout(function () {
+          try {
+            if (ui.submitSpin) ui.submitSpin.style.display = 'none';
+          } catch (_) {}
+        }, 400);
+      }
+    });
+  }
 
-    // ---------- 5a) Handler SUBMIT BUTTON (Langkah 1: addItem + prefill + munculkan Data Personal) ----------
-    //    Hasil akhir: section "Data Personal & Pengiriman" MUNCUL + Checkout button tersedia
-    //    (BELUM redirect, user harus isi/cek data lalu klik CHECKOUT)
-    if (ui.submitBtn) {
-        ui.submitBtn.addEventListener('click', async function() {
-            if (ui.submitSpin) ui.submitSpin.style.display = 'inline-block';
-            if (ui.submitBtn) ui.submitBtn.disabled = true;
+  // ---------- 5b) Handler CHECKOUT BUTTON (Langkah 2: validate + simpanData + redirect frmKonfirmasi.html) ----------
+  if (ui.checkoutBtn) {
+    ui.checkoutBtn.addEventListener('click', /* Menangani peristiwa click saat dipicu pengguna atau halaman. */ async function () {
+      if (ui.checkoutSpin) ui.checkoutSpin.style.display = 'inline-block';
+      if (ui.checkoutBtn) ui.checkoutBtn.disabled = true;
 
+      // ============ FALLBACK REDIRECT SAFETY ============
+      //   Jika apapun gagal, user PASTI pindah ke frmKonfirmasi.html dalam 4 detik
+      var _fallbackInv = '';
+      try {
+        _fallbackInv = String(old.invoice ? old.invoice.value || '' : '');
+      } catch (_eI) {
+        _fallbackInv = '';
+      }
+      var _fallbackT = setTimeout(/* Menjalankan langkah berikut setelah jeda. */ function () {
+        try {
+          var _h = 'frmKonfirmasi.html';
+          try {
+            var _ii = String(old.invoice ? old.invoice.value || '' : '');
+            if (_ii) _h += '?noPesanan=' + encodeURIComponent(_ii);
+          } catch (_) {}
+          try {
+            window.location.href = _h;
+          } catch (_er) {
             try {
-                // ---- a) Validasi dasar -----
-                if (!old.product || !old.product.value) {
-                    if (typeof showNotification === 'function') showNotification('warning', 'PERHATIAN : Pilih dahulu Nama Produk yang tersedia');
-                    if (ui.submitSpin) ui.submitSpin.style.display = 'none';
-                    if (ui.submitBtn) ui.submitBtn.disabled = false;
-                    return;
-                }
-                var qty = 0;
-                if (old.quantity) qty = parseInt(old.quantity.value, 10) || 0;
-                if (qty < 1) {
-                    if (typeof showNotification === 'function') showNotification('warning', 'PERHATIAN : Jumlah minimal 1 (satu) Paket');
-                    if (ui.submitSpin) ui.submitSpin.style.display = 'none';
-                    if (ui.submitBtn) ui.submitBtn.disabled = false;
-                    return;
-                }
-                if (!old.discount || !old.discount.value) {
-                    if (typeof showNotification === 'function') showNotification('warning', 'PERHATIAN : Diskon belum tersedia. Silakan refresh halaman.');
-                }
-                if (!old.shipping || !old.shipping.value) {
-                    if (typeof showNotification === 'function') showNotification('warning', 'PERHATIAN : Biaya Pengiriman belum tersedia. Silakan refresh halaman.');
-                }
+              window.location.replace(_h);
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }, 4000);
 
-                // ---- b) addItem() -> tambahkan ke orderTable (hidden) + polling sampai row ada -----
-                if (typeof addItem === 'function') {
-                    try {
-                        var tb = document.querySelector('#orderTable tbody');
-                        if (tb) tb.innerHTML = '';
-                        var tj = document.getElementById('totalJumlah'); if (tj) tj.textContent = '0';
-                        var tvp = document.getElementById('totalVP'); if (tvp) tvp.textContent = '0,00';
-                        var th = document.getElementById('totalHarga'); if (th) th.textContent = '0,00';
-                    } catch(_e) {}
-                    try { addItem(); } catch(_addErr) {
-                        console.warn('[submit-step1] addItem exception (dilanjutkan):', _addErr.message);
-                    }
-                    var _pmax = 5000, _pint = 150, _pd = 0, _rf = false;
-                    while (_pd < _pmax) {
-                        await new Promise(function(r){ setTimeout(r, _pint); });
-                        _pd += _pint;
-                        try {
-                            var _tb2 = document.querySelector('#orderTable tbody');
-                            if (_tb2 && _tb2.rows && _tb2.rows.length > 0) { _rf = true; break; }
-                        } catch(_ch) {}
-                    }
-                    if (!_rf) {
-                        console.warn('[submit-step1] addItem polling timeout — tetap lanjut ke tampilkan data personal.');
-                    }
-                }
+      try {
+        // ---- a) Pastikan UI visible tercopy ke hidden (terakhir sebelum validate) -----
+        _copyVisibleToHidden_();
+        // Safety guard: jika ada field required yang masih kosong, isi default
+        _ensureValidasiDataPersonalTetapLolos_();
+        // Copy lg setelah guard mengisi
+        _copyHiddenToVisible_();
+        _copyVisibleToHidden_();
 
-                // ---- c) PANGGIL submitForm() asli -> disable field produk, kirimButton visible, prefillDataKonsumen -----
-                if (typeof submitForm === 'function') {
-                    try { await submitForm(); } catch(_sfErr) {
-                        console.warn('[submit-step1] submitForm exception:', _sfErr.message);
-                    }
-                    // Force hide section lama (inputanSection / dataProdukSection / dll) — KITA PAKAI UI BARU
-                    var _hideOld = function() {
-                        try {
-                            if (old.inputanSect) old.inputanSect.style.display = 'none !important';
-                            if (old.dataProdukS) old.dataProdukS.style.display = 'none !important';
-                            if (old.invoiceSect) old.invoiceSect.style.display = 'none !important';
-                            if (old.orderSum)   old.orderSum.style.display   = 'none !important';
-                        } catch(_) {}
-                    };
-                    setTimeout(_hideOld, 10);
-                    setTimeout(_hideOld, 100);
-                    setTimeout(_hideOld, 500);
-                } else {
-                    // Fallback: set manual disabled state produk agar user tidak ubah-ubah lagi
-                    try {
-                        if (ui.namaProduk) ui.namaProduk.disabled = true;
-                        if (ui.jumlah) ui.jumlah.disabled = true;
-                        if (old.product) old.product.disabled = true;
-                        if (old.quantity) old.quantity.disabled = true;
-                    } catch(_) {}
-                    // Tetap coba prefill
-                    if (typeof prefillDataKonsumen === 'function') {
-                        try { await prefillDataKonsumen({ force: false }); } catch(_p){}
-                    }
-                }
-
-                // ---- d) Prefill tambahan (jika prefill di submitForm kurang) + copy hidden → visible -----
-                _ensureValidasiDataPersonalTetapLolos_();
-                _copyHiddenToVisible_();
-
-                // ---- e) Hide kartu "Data Pesanan Produk" → HANYA tampilkan kartu "Data Personal & Pengiriman" -----
-                if (ui.dataPesananContainer) {
-                    ui.dataPesananContainer.style.display = 'none';
-                }
-                // ---- f) MUNCULKAN section "Data Personal & Pengiriman" + scroll ke sana -----
-                if (ui.dataPersonalContainer) {
-                    ui.dataPersonalContainer.style.display = 'block';
-                    try {
-                        ui.dataPersonalContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    } catch(_s) {}
-                }
-
-                if (typeof showNotification === 'function') {
-                    try { showNotification('success', 'Silakan cek / lengkapi Data Personal & Pengiriman, lalu klik CHECKOUT.', 3500); } catch(_n){}
-                }
-
-            } catch(errMain) {
-                console.error('[submit-step1] error:', errMain);
-                // Meskipun error: hide kartu pesanan, munculkan data personal (tetap lanjut)
-                try {
-                    if (ui.dataPesananContainer) ui.dataPesananContainer.style.display = 'none';
-                } catch(_hp) {}
-                try {
-                    _ensureValidasiDataPersonalTetapLolos_();
-                    _copyHiddenToVisible_();
-                    if (ui.dataPersonalContainer) ui.dataPersonalContainer.style.display = 'block';
-                } catch(_f) {}
-                if (typeof showNotification === 'function') {
-                    try { showNotification('warning', 'Silakan cek data, lalu klik CHECKOUT untuk lanjut.', 2500); } catch(_n){}
-                }
-            } finally {
-                // SUBMIT step selesai: spinner off, tombol submit tetap disabled (produk tidak boleh diubah)
-                setTimeout(function() {
-                    try {
-                        if (ui.submitSpin) ui.submitSpin.style.display = 'none';
-                    } catch(_) {}
-                }, 400);
-            }
-        });
-    }
-
-    // ---------- 5b) Handler CHECKOUT BUTTON (Langkah 2: validate + simpanData + redirect frmKonfirmasi.html) ----------
-    if (ui.checkoutBtn) {
-        ui.checkoutBtn.addEventListener('click', async function() {
-            if (ui.checkoutSpin) ui.checkoutSpin.style.display = 'inline-block';
-            if (ui.checkoutBtn) ui.checkoutBtn.disabled = true;
-
-            // ============ FALLBACK REDIRECT SAFETY ============
-            //   Jika apapun gagal, user PASTI pindah ke frmKonfirmasi.html dalam 4 detik
-            var _fallbackInv = '';
-            try { _fallbackInv = String(old.invoice ? (old.invoice.value || '') : ''); } catch(_eI){ _fallbackInv=''; }
-            var _fallbackT = setTimeout(function() {
-                try {
-                    var _h = 'frmKonfirmasi.html';
-                    try {
-                        var _ii = String(old.invoice ? (old.invoice.value || '') : '');
-                        if (_ii) _h += '?noPesanan=' + encodeURIComponent(_ii);
-                    } catch(_){}
-                    try { window.location.href = _h; }
-                    catch(_er){ try { window.location.replace(_h); } catch(_){} }
-                } catch(_){}
-            }, 4000);
-
+        // ---- b) Validasi Form (menggunakan JS asli validateForm) -----
+        //   Kalau gagal, beri notifikasi dan TIDAK lanjut simpanData
+        var _valid = true;
+        if (typeof validateForm === 'function') {
+          try {
+            _valid = validateForm();
+          } catch (_v) {
+            _valid = true;
+            console.warn('validateForm exception:', _v.message);
+          }
+        }
+        if (!_valid) {
+          // User perlu cek field — berikan pesan, tetap berikan opsi klik lagi
+          if (typeof showNotification === 'function') {
             try {
-                // ---- a) Pastikan UI visible tercopy ke hidden (terakhir sebelum validate) -----
-                _copyVisibleToHidden_();
-                // Safety guard: jika ada field required yang masih kosong, isi default
-                _ensureValidasiDataPersonalTetapLolos_();
-                // Copy lg setelah guard mengisi
-                _copyHiddenToVisible_();
-                _copyVisibleToHidden_();
+              showNotification(
+                'warning',
+                'Periksa kembali field Data Personal & Pengiriman yang belum terisi dengan benar.',
+                3000
+              );
+            } catch (_n) {}
+          }
+          if (ui.checkoutSpin) ui.checkoutSpin.style.display = 'none';
+          if (ui.checkoutBtn) ui.checkoutBtn.disabled = false;
+          clearTimeout(_fallbackT);
+          return;
+        }
 
-                // ---- b) Validasi Form (menggunakan JS asli validateForm) -----
-                //   Kalau gagal, beri notifikasi dan TIDAK lanjut simpanData
-                var _valid = true;
-                if (typeof validateForm === 'function') {
-                    try { _valid = validateForm(); } catch(_v) { _valid = true; console.warn('validateForm exception:', _v.message); }
-                }
-                if (!_valid) {
-                    // User perlu cek field — berikan pesan, tetap berikan opsi klik lagi
-                    if (typeof showNotification === 'function') {
-                        try { showNotification('warning', 'Periksa kembali field Data Personal & Pengiriman yang belum terisi dengan benar.', 3000); } catch(_n){}
-                    }
-                    if (ui.checkoutSpin) ui.checkoutSpin.style.display = 'none';
-                    if (ui.checkoutBtn) ui.checkoutBtn.disabled = false;
-                    clearTimeout(_fallbackT);
-                    return;
-                }
-
-                // ---- c) PANGGIL simpanData() -> kirim ke sheet + redirect internal ke frmKonfirmasi -----
-                if (typeof showNotification === 'function') {
-                    try { showNotification('info', 'Memproses pesanan & mengarahkan ke Form Konfirmasi Pembayaran...', 3500); } catch(_n){}
-                }
-                if (typeof simpanData === 'function') {
-                    // simpanData() sendiri akan redirect via window.location.href sukses atau timeout internal 1200ms
-                    try { simpanData(); } catch(_sdErr) {
-                        console.error('simpanData throw — fallback redirect aktif:', _sdErr);
-                    }
-                } else {
-                    console.warn('[checkout] simpanData() tidak tersedia — fallback redirect.');
-                    // Manual redirect jika simpanData tidak ada
-                    var _href2 = 'frmKonfirmasi.html';
-                    if (_fallbackInv) _href2 += '?noPesanan=' + encodeURIComponent(_fallbackInv);
-                    setTimeout(function(){
-                        try { window.location.href = _href2; } catch(_){}
-                    }, 600);
-                }
-
-            } catch(errMain) {
-                console.error('[checkout-step2] error:', errMain);
-                if (typeof showNotification === 'function') {
-                    try { showNotification('warning', 'Memproses... mengarahkan ke Form Konfirmasi...', 2000); } catch(_n){}
-                }
-                // Fallback manual redirect (timer 4dtk juga tetap berjalan)
-                var _href3 = 'frmKonfirmasi.html';
-                try {
-                    var _i3 = String(old.invoice ? (old.invoice.value || '') : '');
-                    if (_i3) _href3 += '?noPesanan=' + encodeURIComponent(_i3);
-                } catch(_){}
-                setTimeout(function(){
-                    try { window.location.href = _href3; } catch(_){ try { window.location.replace(_href3); } catch(_){} }
-                }, 700);
-            } finally {
-                // Tidak re-enable tombol checkout (biar disabled kalau redirect masih berjalan)
-            }
-        });
-    }
-
+        // ---- c) PANGGIL simpanData() -> kirim ke sheet + redirect internal ke frmKonfirmasi -----
+        if (typeof showNotification === 'function') {
+          try {
+            showNotification(
+              'info',
+              'Memproses pesanan & mengarahkan ke Form Konfirmasi Pembayaran...',
+              3500
+            );
+          } catch (_n) {}
+        }
+        if (typeof simpanData === 'function') {
+          // simpanData() sendiri akan redirect via window.location.href sukses atau timeout internal 1200ms
+          try {
+            simpanData();
+          } catch (_sdErr) {
+            console.error('simpanData throw — fallback redirect aktif:', _sdErr);
+          }
+        } else {
+          console.warn('[checkout] simpanData() tidak tersedia — fallback redirect.');
+          // Manual redirect jika simpanData tidak ada
+          var _href2 = 'frmKonfirmasi.html';
+          if (_fallbackInv) _href2 += '?noPesanan=' + encodeURIComponent(_fallbackInv);
+          setTimeout(function () {
+            try {
+              window.location.href = _href2;
+            } catch (_) {}
+          }, 600);
+        }
+      } catch (errMain) {
+        console.error('[checkout-step2] error:', errMain);
+        if (typeof showNotification === 'function') {
+          try {
+            showNotification(
+              'warning',
+              'Memproses... mengarahkan ke Form Konfirmasi...',
+              2000
+            );
+          } catch (_n) {}
+        }
+        // Fallback manual redirect (timer 4dtk juga tetap berjalan)
+        var _href3 = 'frmKonfirmasi.html';
+        try {
+          var _i3 = String(old.invoice ? old.invoice.value || '' : '');
+          if (_i3) _href3 += '?noPesanan=' + encodeURIComponent(_i3);
+        } catch (_) {}
+        setTimeout(/* Menjalankan langkah berikut setelah jeda. */ function () {
+          try {
+            window.location.href = _href3;
+          } catch (_) {
+            try {
+              window.location.replace(_href3);
+            } catch (_) {}
+          }
+        }, 700);
+      } finally {
+        // Tidak re-enable tombol checkout (biar disabled kalau redirect masih berjalan)
+      }
+    });
+  }
 })();
-</script>
+
+  </script>
 </body>
 </html>

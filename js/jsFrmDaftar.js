@@ -1,14 +1,19 @@
-/****************************  
-* Deklarasi variabel global *
-*****************************/
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
+/****************************
+ * Deklarasi variabel global *
+ *****************************/
 let currentStep = 1;
+// Menyeragamkan referral slug.
 function normalizeReferralSlug(value) {
-  const slug = String(value || '').trim().toLowerCase();
+  const slug = String(value || '')
+    .trim()
+    .toLowerCase();
   return /^[a-z0-9_-]{2,40}$/.test(slug) ? slug : '';
 }
 
 // Nilai ?ref= bisa berupa slug ("klikdisini") atau URL lengkap
 // ("https://beratidealku.com/?ref=klikdisini") -> ambil slug-nya.
+// Mengambil kode referral dari nilai atau tautan masukan.
 function extractSlugFromReferralValue(value) {
   const raw = String(value || '').trim();
   if (!raw) return '';
@@ -20,6 +25,7 @@ function extractSlugFromReferralValue(value) {
     return match[1];
   }
 }
+// Mengambil referral slug dari location.
 function getReferralSlugFromLocation() {
   if (!window || !window.location || !window.location.search) return '';
   const params = new URLSearchParams(window.location.search);
@@ -29,8 +35,9 @@ function getReferralSlugFromLocation() {
 // Sponsor default dipakai jika user masuk TANPA link referral (?ref=...)
 const DEFAULT_SPONSOR_NAME = 'HESTY HUSAIN';
 const DEFAULT_SPONSOR_PHONE = '81241318600';
+// Meminta referral berdasarkan slug.
 function fetchReferralBySlug(slug) {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const cleanSlug = normalizeReferralSlug(slug);
     if (!cleanSlug || !URL_dbReferral) {
       resolve({
@@ -41,19 +48,24 @@ function fetchReferralBySlug(slug) {
     }
     const callbackName = `cb_referral_slug_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
     const script = document.createElement('script');
+    // Membersihkan sumber daya setelah proses selesai.
     const cleanup = () => {
       delete window[callbackName];
       if (script.parentNode) {
         script.parentNode.removeChild(script);
       }
     };
+    // Menangani respons JSONP dari layanan yang dipanggil.
     window[callbackName] = function (response) {
       cleanup();
-      resolve(response || {
-        status: 'error',
-        message: 'Respons server referral kosong.'
-      });
+      resolve(
+        response || {
+          status: 'error',
+          message: 'Respons server referral kosong.'
+        }
+      );
     };
+    // Menangani kegagalan pemuatan atau permintaan.
     script.onerror = function () {
       cleanup();
       resolve({
@@ -65,12 +77,17 @@ function fetchReferralBySlug(slug) {
     document.body.appendChild(script);
   });
 }
+// Menerapkan sponsor ke formulir.
 function applySponsorToForm(name, phone, lockFields) {
   const sponsorEl = document.getElementById('mSponsor');
   const sponsorPhoneEl = document.getElementById('mHpSponsor');
   if (!sponsorEl || !sponsorPhoneEl) return;
   if (name) sponsorEl.value = String(name).toUpperCase().substring(0, 40);
-  if (phone) sponsorPhoneEl.value = String(phone).replace(/\D/g, '').replace(/^0+/, '').substring(0, 14);
+  if (phone)
+    sponsorPhoneEl.value = String(phone)
+      .replace(/\D/g, '')
+      .replace(/^0+/, '')
+      .substring(0, 14);
   if (lockFields) {
     sponsorEl.readOnly = true;
     sponsorPhoneEl.readOnly = true;
@@ -82,7 +99,7 @@ function applySponsorToForm(name, phone, lockFields) {
 // *********************************************
 // Memanggail data inputan ke dalam form daftar
 // *********************************************
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', /* Menangani peristiwa DOMContentLoaded saat dipicu pengguna atau halaman. */ function () {
   // Set tanggal dan nomor pesanan
   document.getElementById('tanggal').value = new Date().toLocaleDateString('id-ID');
   document.getElementById('nomorPesanan').value = generateNoPesanan();
@@ -113,30 +130,39 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 /**********************************
-* Event listener untuk submit form
-***********************************/
+ * Event listener untuk submit form
+ ***********************************/
 const form = document.getElementById('formDaftar');
 if (form) {
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    submitForm();
-  }, false); // Gunakan capture false
+  form.addEventListener(
+    'submit',
+    function (e) {
+      e.preventDefault();
+      submitForm();
+    },
+    false
+  ); // Gunakan capture false
 }
 
 /************************************
-* Event listener untuk download QRIS
-*************************************/
+ * Event listener untuk download QRIS
+ *************************************/
 const downloadBtn = document.getElementById('btnDownloadQR');
 if (downloadBtn) {
-  downloadBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-    downloadQRIS(e);
-  }, false); // Gunakan capture false
+  downloadBtn.addEventListener(
+    'click',
+    function (e) {
+      e.preventDefault();
+      downloadQRIS(e);
+    },
+    false
+  ); // Gunakan capture false
 }
 
 /*******************************************
-* Fungsi untuk berpindah ke step berikutnya
-*******************************************/
+ * Fungsi untuk berpindah ke step berikutnya
+ *******************************************/
+// Melanjutkan formulir ke langkah berikutnya.
 function nextStep(step) {
   if (validateStep(step)) {
     document.querySelector(`#step-${step}`).classList.remove('active');
@@ -150,8 +176,9 @@ function nextStep(step) {
 }
 
 /*****************************************
-* Fungsi untuk kembali ke step sebelumnya
-* ***************************************/
+ * Fungsi untuk kembali ke step sebelumnya
+ * ***************************************/
+// Kembali ke langkah sebelumnya.
 function prevStep() {
   document.querySelector(`#step-${currentStep}`).classList.remove('active');
   document.querySelector(`#step-${currentStep - 1}`).classList.add('active');
@@ -160,18 +187,20 @@ function prevStep() {
 }
 
 /**********************************
-* Fungsi untuk update progress bar
-**********************************/
+ * Fungsi untuk update progress bar
+ **********************************/
+// Menyesuaikan indikator kemajuan dengan langkah formulir saat ini.
 function updateProgressBar(step) {
-  const percentage = step / 3 * 100;
+  const percentage = (step / 3) * 100;
   const progressBar = document.getElementById('progressBar');
   progressBar.style.width = `${percentage}%`;
   progressBar.textContent = `Step ${step} dari 3`;
 }
 
 /*****************************
-* Fungsi untuk validasi form
-*****************************/
+ * Fungsi untuk validasi form
+ *****************************/
+// Memeriksa kelengkapan langkah.
 function validateStep(step) {
   const msgBoxId = `msgBox${step}`;
   const msgBox = document.getElementById(msgBoxId);
@@ -196,8 +225,17 @@ function validateStep(step) {
 
   // Validasi Step 2
   if (step === 2) {
-    const requiredFields = ['nama', 'alamat', 'telp', 'email', 'kelurahan', 'kecamatan', 'kota', 'propinsi'];
-    requiredFields.forEach(field => {
+    const requiredFields = [
+      'nama',
+      'alamat',
+      'telp',
+      'email',
+      'kelurahan',
+      'kecamatan',
+      'kota',
+      'propinsi'
+    ];
+    requiredFields.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (field) => {
       const value = document.getElementById(field).value.trim();
       if (!value) {
         errors.push(`Field ${field} wajib diisi`);
@@ -219,8 +257,9 @@ function validateStep(step) {
 }
 
 /*****************************************
-* Fungsi untuk mengupdate data pembayaran
-******************************************/
+ * Fungsi untuk mengupdate data pembayaran
+ ******************************************/
+// Memperbarui pembayaran.
 function updatePembayaran() {
   // Deklarasi data pembayaran
   const method = document.getElementById('pembayaran').value;
@@ -237,7 +276,7 @@ function updatePembayaran() {
   acPenerima.value = '';
   nominal.value = '';
 
-  // Tampilkan data sesuai metode pembayaran 
+  // Tampilkan data sesuai metode pembayaran
   if (method === 'QR') {
     // Nonaktifkan tombol Sebelumnya setelah memilih pembayaran
     const prevBtn = document.querySelector('#step-3 .btn-secondary');
@@ -292,7 +331,8 @@ function updatePembayaran() {
 
   // Update nominal transfer
   if (method) {
-    const harga = parseInt(document.getElementById('harga').value.replace(/\D/g, '')) || 0;
+    const harga =
+      parseInt(document.getElementById('harga').value.replace(/\D/g, '')) || 0;
     const telp = document.getElementById('telp').value || '';
     const uniqueDigits = parseInt(telp.slice(-3)) || 0;
     const total = harga + uniqueDigits;
@@ -301,14 +341,16 @@ function updatePembayaran() {
 }
 
 /*******************************************************
-* Fungsi tombol downloadQRIS untuk mendownload file qris
-********************************************************/
+ * Fungsi tombol downloadQRIS untuk mendownload file qris
+ ********************************************************/
+// Mengunduh QRIS.
 function downloadQRIS(e) {
   e.preventDefault(); // Menghentikan event bubbling
   e.stopPropagation(); // Menghentikan propagasi event
 
   try {
-    const qrImageUrl = 'https://amihaji.github.io/beratideal/images/qris_club_kita.jpeg';
+    const qrImageUrl =
+      'https://amihaji.github.io/beratideal/images/qris_club_kita.jpeg';
     const link = document.createElement('a');
     link.href = qrImageUrl;
     link.download = 'qris_pembayaran.jpg';
@@ -335,8 +377,9 @@ function downloadQRIS(e) {
 }
 
 /************************************
-* Fungsi untuk mengambil nilai harga
-************************************/
+ * Fungsi untuk mengambil nilai harga
+ ************************************/
+// Mengambil harga program.
 function getHargaProgram(program) {
   const prices = {
     'Turun Berat Badan': 600001,
@@ -347,19 +390,21 @@ function getHargaProgram(program) {
 }
 
 /***********************************************
-* Fungsi Untuk mengsubmit data dari form inputan
-************************************************/
+ * Fungsi Untuk mengsubmit data dari form inputan
+ ************************************************/
+// Mengirim isian formulir untuk diproses.
 async function submitForm() {
   const submitBtn = document.getElementById('btnSubmit');
   const msgBox3 = document.getElementById('msgBox3') || document.createElement('div');
   if (!validateStep(3)) return false;
   const refs64 = new URLSearchParams(location.search).getAll('ref');
   if (refs64.length && (refs64.length !== 1 || !getReferralSlugFromLocation())) {
-    document.getElementById('msgBox3').textContent = 'Periksa kembali tautan referral Anda.';
+    document.getElementById('msgBox3').textContent =
+      'Periksa kembali tautan referral Anda.';
     return false;
   }
-  const sponsorInputValue = document.getElementById("mSponsor").value;
-  const sponsorPhoneInputValue = document.getElementById("mHpSponsor").value;
+  const sponsorInputValue = document.getElementById('mSponsor').value;
+  const sponsorPhoneInputValue = document.getElementById('mHpSponsor').value;
   const formData = {
     tglDaftar: document.getElementById('tanggal').value,
     noPesanan: document.getElementById('nomorPesanan').value,
@@ -391,7 +436,10 @@ async function submitForm() {
       },
       body: new URLSearchParams(formData)
     });
-    if (!response.ok || (await response.text()).trim() !== 'OK') throw new Error('Periksa status pendaftaran dan kode referral sebelum mengulang.');
+    if (!response.ok || (await response.text()).trim() !== 'OK')
+      throw new Error(
+        'Periksa status pendaftaran dan kode referral sebelum mengulang.'
+      );
     submitBtn.innerHTML = '<i class="fas fa-check"></i> Berhasil Terkirim';
     msgBox3.innerHTML = '<div class="msg-success">Data berhasil dikirim!</div>';
 
@@ -410,8 +458,9 @@ async function submitForm() {
 }
 
 /**********************************
-* Fungsi untuk generate No Pesanan
-**********************************/
+ * Fungsi untuk generate No Pesanan
+ **********************************/
+// Menyusun nomor pesanan baru.
 function generateNoPesanan() {
   const now = new Date();
   const dd = String(now.getDate()).padStart(2, '0');

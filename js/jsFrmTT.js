@@ -1,158 +1,189 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // ***************************************************
 // FORM TANDA TERIMA PRODUK - KHUSUS PEMESANAN PRODUK BERATIDEAL
 // Target API: URL_dbEstihtools action=tandaTerimaProduk
 // ***************************************************
-document.addEventListener('DOMContentLoaded', function () {
-    const params    = new URLSearchParams(window.location.search);
-    const noPesanan = params.get("noPesanan");
-    const submitBtn = document.getElementById('btnSubmit');
+document.addEventListener('DOMContentLoaded', /* Menangani peristiwa DOMContentLoaded saat dipicu pengguna atau halaman. */ function() {
+  const params = new URLSearchParams(window.location.search);
+  const noPesanan = params.get("noPesanan");
+  const submitBtn = document.getElementById('btnSubmit');
 
-    document.getElementById('tanggalTerima').value = new Date().toLocaleDateString('id-ID');
+  document.getElementById('tanggalTerima').value = new Date().toLocaleDateString('id-ID');
 
-    if (!noPesanan) {
-      tampilPesan('error', '❌ Data tidak ditemukan. Silakan gunakan link yang benar.');
-      return;
-    }
+  if (!noPesanan) {
+    tampilPesan('error', '❌ Data tidak ditemukan. Silakan gunakan link yang benar.');
+    return;
+  }
 
-    // SUMBER KEBENARAN: Ambil mapping kategori -> nama paket LENGKAP dari sheet TabelHarga
-    // via backend action getPaketProdukByKategori. Jika request gagal / timeout,
-    // pakai FALLBACK_MAP saja sebagai safety net (bukan sumber utama).
-    loadPaketMapFromTabelHarga_()
-      .catch(function(){ return null; })
-      .then(function(paketCtx){
-        const paketMap = (paketCtx && paketCtx.mapPaket) ? paketCtx.mapPaket : null;
-        const aliasKat = (paketCtx && paketCtx.aliasKategori) ? paketCtx.aliasKategori : null;
+  // SUMBER KEBENARAN: Ambil mapping kategori -> nama paket LENGKAP dari sheet TabelHarga
+  // via backend action getPaketProdukByKategori. Jika request gagal / timeout,
+  // pakai FALLBACK_MAP saja sebagai safety net (bukan sumber utama).
+  loadPaketMapFromTabelHarga_()
+    .catch(function() {
+      return null;
+    })
+    .then(/* Mengolah hasil setelah proses asinkron berhasil. */ function(paketCtx) {
+      const paketMap = (paketCtx && paketCtx.mapPaket) ? paketCtx.mapPaket : null;
+      const aliasKat = (paketCtx && paketCtx.aliasKategori) ? paketCtx.aliasKategori :
+        null;
 
-        // PRIORITAS 1: Prefill dari URL query params (dikirim via WA/Email)
-        //              100% work tanpa perlu request server (JSONP)
-        prefillFromQueryParams(params)
-          .then(orderData => {
-            if (orderData && orderData._prefilled) {
-              applyOrderData(orderData, paketMap, aliasKat);
-              console.log('✅ Prefill dari URL query params sukses');
+      // PRIORITAS 1: Prefill dari URL query params (dikirim via WA/Email)
+      //              100% work tanpa perlu request server (JSONP)
+      prefillFromQueryParams(params)
+        .then(/* Mengolah hasil setelah proses asinkron berhasil. */ orderData => {
+          if (orderData && orderData._prefilled) {
+            applyOrderData(orderData, paketMap, aliasKat);
+            console.log('✅ Prefill dari URL query params sukses');
 
-              // Fallback: jika items (kolom K DataPesanan) tidak terbawa di URL,
-              // ambil dari backend agar Detail Produk tetap terisi.
-              const hasItems = !!(orderData.items && orderData.items.length);
-              if (!hasItems) {
-                prefillOrderData(noPesanan)
-                  .then(orderData2 => {
-                    if (orderData2 && orderData2.items && orderData2.items.length) {
-                      const merged = Object.assign({}, orderData, {
-                        items: orderData2.items,
-                        kategoriPesanan: orderData2.kategoriPesanan || orderData.kategoriPesanan
-                      });
-                      applyOrderData(merged, paketMap, aliasKat);
-                    }
-                  })
-                  .catch(() => {});
-              }
-            } else {
-              // PRIORITAS 2: localStorage
-              // PRIORITAS 3: JSONP getDataPesananByInvoice
+            // Fallback: jika items (kolom K DataPesanan) tidak terbawa di URL,
+            // ambil dari backend agar Detail Produk tetap terisi.
+            const hasItems = !!(orderData.items && orderData.items.length);
+            if (!hasItems) {
               prefillOrderData(noPesanan)
-                .then(orderData2 => applyOrderData(orderData2, paketMap, aliasKat))
-                .catch(err => {
-                  console.error('prefill order error:', err);
-                  applyOrderData({ noPesanan: noPesanan }, paketMap, aliasKat);
-                  tampilPesan('warning', '⚠️ Data pesanan tidak dimuat otomatis. Anda tetap bisa submit bukti terima.');
-                });
+                .then(/* Mengolah hasil setelah proses asinkron berhasil. */ orderData2 => {
+                  if (orderData2 && orderData2.items && orderData2.items.length) {
+                    const merged = Object.assign({}, orderData, {
+                      items: orderData2.items,
+                      kategoriPesanan: orderData2.kategoriPesanan || orderData
+                        .kategoriPesanan
+                    });
+                    applyOrderData(merged, paketMap, aliasKat);
+                  }
+                })
+                .catch(() => {});
             }
-          })
-          .catch(err => {
-            console.error('prefill query params error:', err);
+          } else {
+            // PRIORITAS 2: localStorage
+            // PRIORITAS 3: JSONP getDataPesananByInvoice
             prefillOrderData(noPesanan)
               .then(orderData2 => applyOrderData(orderData2, paketMap, aliasKat))
-              .catch(() => applyOrderData({ noPesanan: noPesanan }, paketMap, aliasKat));
-          });
-      });
-
-    // Preview gambar bukti produk
-    document.getElementById("buktiProduk").addEventListener("change", function () {
-      const file = this.files[0];
-      const preview = document.getElementById("preview");
-      preview.innerHTML = "";
-      if (file && file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          preview.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded border" style="max-height:250px;" alt="Preview">`;
-        };
-        reader.readAsDataURL(file);
-      }
+              .catch(/* Menangani kesalahan dari proses sebelumnya. */ err => {
+                console.error('prefill order error:', err);
+                applyOrderData({
+                  noPesanan: noPesanan
+                }, paketMap, aliasKat);
+                tampilPesan('warning',
+                  '⚠️ Data pesanan tidak dimuat otomatis. Anda tetap bisa submit bukti terima.'
+                  );
+              });
+          }
+        })
+        .catch(/* Menangani kesalahan dari proses sebelumnya. */ err => {
+          console.error('prefill query params error:', err);
+          prefillOrderData(noPesanan)
+            .then(orderData2 => applyOrderData(orderData2, paketMap, aliasKat))
+            .catch(() => applyOrderData({
+              noPesanan: noPesanan
+            }, paketMap, aliasKat));
+        });
     });
 
-    // Submit form
-    const form = document.getElementById("formTandaTerima");
-    if (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
+  // Preview gambar bukti produk
+  document.getElementById("buktiProduk").addEventListener("change", /* Menangani peristiwa change saat dipicu pengguna atau halaman. */ function() {
+    const file = this.files[0];
+    const preview = document.getElementById("preview");
+    preview.innerHTML = "";
+    if (file && file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      // Menangani selesainya pemuatan.
+      reader.onload = function(e) {
+        preview.innerHTML =
+          `<img src="${e.target.result}" class="img-fluid rounded border" style="max-height:250px;" alt="Preview">`;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
 
-        const buktiProduk = document.getElementById("buktiProduk").files[0];
-        const pernyataan  = document.getElementById("pernyataan").checked;
+  // Submit form
+  const form = document.getElementById("formTandaTerima");
+  if (form) {
+    form.addEventListener("submit", /* Menangani peristiwa submit saat dipicu pengguna atau halaman. */ function(e) {
+      e.preventDefault();
 
-        if (!buktiProduk) {
-          tampilPesan('error', 'Silakan upload foto produk yang diterima.');
-          return;
-        }
-        if (!pernyataan) {
-          tampilPesan('error', 'Silakan centang pernyataan bahwa produk telah diterima dengan baik.');
-          return;
-        }
+      const buktiProduk = document.getElementById("buktiProduk").files[0];
+      const pernyataan = document.getElementById("pernyataan").checked;
 
-        const reader  = new FileReader();
-        reader.onload = function(e) {
-          const base64Data = e.target.result.split(',')[1];
-          const formData = new URLSearchParams();
-          formData.append("action", "tandaTerimaProduk");
-          formData.append("fileProduk", base64Data);
-          formData.append("noPesanan", noPesanan);
-          formData.append("tanggalTerima", document.getElementById('tanggalTerima').value);
-          formData.append("namaKonsumen", document.getElementById('nama').value || "");
-          formData.append("namaSponsor",  document.getElementById('namaSponsor').value || "");
+      if (!buktiProduk) {
+        tampilPesan('error', 'Silakan upload foto produk yang diterima.');
+        return;
+      }
+      if (!pernyataan) {
+        tampilPesan('error',
+          'Silakan centang pernyataan bahwa produk telah diterima dengan baik.');
+        return;
+      }
 
-          submitBtn.disabled  = true;
-          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+      const reader = new FileReader();
+      // Menangani selesainya pemuatan.
+      reader.onload = function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        const formData = new URLSearchParams();
+        formData.append("action", "tandaTerimaProduk");
+        formData.append("fileProduk", base64Data);
+        formData.append("noPesanan", noPesanan);
+        formData.append("tanggalTerima", document.getElementById('tanggalTerima')
+          .value);
+        formData.append("namaKonsumen", document.getElementById('nama').value || "");
+        formData.append("namaSponsor", document.getElementById('namaSponsor')
+          .value || "");
 
-          fetch(URL_dbEstihtools, {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+
+        fetch(URL_dbEstihtools, {
             method: "POST",
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded'
+            },
             body: formData
           })
-          .then(response => response.json().catch(() => ({ success: true, message: 'Terkirim' })))
-          .then(res => {
+          .then(response => response.json().catch(() => ({
+            success: true,
+            message: 'Terkirim'
+          })))
+          .then(/* Mengolah hasil setelah proses asinkron berhasil. */ res => {
             if (res && res.success !== false) {
-              submitBtn.innerHTML = '<i class="fas fa-check"></i> Berhasil Terkirim';
-              tampilPesan('success', '✅ Tanda terima produk berhasil dikirim. Terima kasih!');
+              submitBtn.innerHTML =
+                '<i class="fas fa-check"></i> Berhasil Terkirim';
+              tampilPesan('success',
+                '✅ Tanda terima produk berhasil dikirim. Terima kasih!');
               setTimeout(function() {
                 window.location.href = 'index.html';
               }, 3000);
             } else {
-              tampilPesan('error', res.message || '❌ Gagal mengirim tanda terima.');
-              submitBtn.disabled  = false;
-              submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Tanda Terima Produk';
+              tampilPesan('error', res.message ||
+              '❌ Gagal mengirim tanda terima.');
+              submitBtn.disabled = false;
+              submitBtn.innerHTML =
+                '<i class="fas fa-paper-plane"></i> Submit Tanda Terima Produk';
             }
           })
-          .catch(error => {
+          .catch(/* Menangani kesalahan dari proses sebelumnya. */ error => {
             console.error('Error:', error);
             tampilPesan('error', '❌ Gagal koneksi ke server: ' + error.message);
-            submitBtn.disabled  = false;
-            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Tanda Terima Produk';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML =
+              '<i class="fas fa-paper-plane"></i> Submit Tanda Terima Produk';
           });
-        };
-        reader.readAsDataURL(buktiProduk);
-      });
-    }
+      };
+      reader.readAsDataURL(buktiProduk);
+    });
+  }
 });
 
 // ============================================================
 // Prefill dari URL query params (prioritas tertinggi)
 // Data dikirim via WA/Email link dengan encode base64 untuk items
 // ============================================================
+// Menentukan prefill dari query params melalui params.get().
 function prefillFromQueryParams(params) {
   return new Promise((resolve) => {
     try {
       const noPesanan = params.get('noPesanan') || '';
-      if (!noPesanan) { resolve({}); return; }
+      if (!noPesanan) {
+        resolve({});
+        return;
+      }
 
       const orderData = {
         _prefilled: true,
@@ -195,14 +226,14 @@ function prefillFromQueryParams(params) {
       }
 
       // Jika field apapun terisi (nama OR items OR namaSponsor), anggap URL prefill valid.
-      const hasAnyField = Boolean(orderData.namaKonsumen
-        || (orderData.items && orderData.items.length)
-        || orderData.namaSponsor
-        || orderData.alamat
-        || orderData.kota);
+      const hasAnyField = Boolean(orderData.namaKonsumen ||
+        (orderData.items && orderData.items.length) ||
+        orderData.namaSponsor ||
+        orderData.alamat ||
+        orderData.kota);
       console.log('🔎 prefillFromQueryParams: noPesanan=', noPesanan,
-                  'namaKonsumen=', orderData.namaKonsumen,
-                  'items.length=', (orderData.items||[]).length);
+        'namaKonsumen=', orderData.namaKonsumen,
+        'items.length=', (orderData.items || []).length);
       if (hasAnyField) {
         resolve(orderData);
       } else {
@@ -221,24 +252,34 @@ function prefillFromQueryParams(params) {
 // Menggunakan JSONP pattern (sama dengan getDataPesananByInvoice).
 // Mengembalikan { mapPaket, aliasKategori } atau throw error jika timeout/gagal.
 // ============================================================
+// Memuat paket map dari tabel harga.
 function loadPaketMapFromTabelHarga_() {
   return new Promise(function(resolve, reject) {
     try {
       const cbName = 'cb_paketmap_' + Date.now();
       const script = document.createElement('script');
-      const url = URL_dbEstihtools
-        + '?action=getPaketProdukByKategori'
-        + '&callback=' + cbName;
-      const timeoutId = setTimeout(function() {
-        try { document.head.removeChild(script); } catch (e) {}
-        try { delete window[cbName]; } catch (e) {}
+      const url = URL_dbEstihtools +
+        '?action=getPaketProdukByKategori' +
+        '&callback=' + cbName;
+      const timeoutId = setTimeout(/* Menjalankan langkah berikut setelah jeda. */ function() {
+        try {
+          document.head.removeChild(script);
+        } catch (e) {}
+        try {
+          delete window[cbName];
+        } catch (e) {}
         reject(new Error('timeout getPaketProdukByKategori'));
       }, 4000);
 
+      // Menangani respons JSONP dari layanan yang dipanggil.
       window[cbName] = function(resp) {
         clearTimeout(timeoutId);
-        try { document.head.removeChild(script); } catch (e) {}
-        try { delete window[cbName]; } catch (e) {}
+        try {
+          document.head.removeChild(script);
+        } catch (e) {}
+        try {
+          delete window[cbName];
+        } catch (e) {}
         if (!resp || resp.status === 'error') {
           reject(new Error((resp && resp.message) || 'gagal getPaketProdukByKategori'));
           return;
@@ -249,10 +290,15 @@ function loadPaketMapFromTabelHarga_() {
         });
       };
       script.src = url;
+      // Menangani kegagalan pemuatan atau permintaan.
       script.onerror = function() {
         clearTimeout(timeoutId);
-        try { document.head.removeChild(script); } catch (e) {}
-        try { delete window[cbName]; } catch (e) {}
+        try {
+          document.head.removeChild(script);
+        } catch (e) {}
+        try {
+          delete window[cbName];
+        } catch (e) {}
         reject(new Error('onerror getPaketProdukByKategori'));
       };
       document.head.appendChild(script);
@@ -266,6 +312,7 @@ function loadPaketMapFromTabelHarga_() {
 // Prefill order: coba dari localStorage.lastOrderData (jika noPesanan cocok)
 // fallback: JSONP URL_dbEstihtools action=getDataPesananByInvoice
 // ============================================================
+// Menentukan prefill pesanan data melalui localStorage.getItem().
 function prefillOrderData(noPesanan) {
   return new Promise((resolve) => {
     try {
@@ -277,28 +324,38 @@ function prefillOrderData(noPesanan) {
           return;
         }
       }
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      /* ignore */ }
 
     try {
       const cbName = 'cb_tt_' + Date.now();
       const script = document.createElement('script');
-      const url = URL_dbEstihtools
-        + '?action=getDataPesananByInvoice'
-        + '&invoice=' + encodeURIComponent(noPesanan)
-        + '&callback=' + cbName;
+      const url = URL_dbEstihtools +
+        '?action=getDataPesananByInvoice' +
+        '&invoice=' + encodeURIComponent(noPesanan) +
+        '&callback=' + cbName;
 
-      const timeoutId = setTimeout(() => {
-        try { document.head.removeChild(script); } catch (e) {}
+      const timeoutId = setTimeout(/* Menjalankan langkah berikut setelah jeda. */ () => {
+        try {
+          document.head.removeChild(script);
+        } catch (e) {}
         delete window[cbName];
-        resolve({ noPesanan: noPesanan });
+        resolve({
+          noPesanan: noPesanan
+        });
       }, 5000);
 
+      // Menangani respons JSONP dari layanan yang dipanggil.
       window[cbName] = function(resp) {
         clearTimeout(timeoutId);
-        try { document.head.removeChild(script); } catch (e) {}
+        try {
+          document.head.removeChild(script);
+        } catch (e) {}
         delete window[cbName];
         if (!resp || resp.status === 'error') {
-          resolve({ noPesanan: noPesanan });
+          resolve({
+            noPesanan: noPesanan
+          });
           return;
         }
         resolve({
@@ -320,25 +377,35 @@ function prefillOrderData(noPesanan) {
         });
       };
       script.src = url;
+      // Menangani kegagalan pemuatan atau permintaan.
       script.onerror = function() {
         clearTimeout(timeoutId);
-        try { document.head.removeChild(script); } catch (e) {}
+        try {
+          document.head.removeChild(script);
+        } catch (e) {}
         delete window[cbName];
-        resolve({ noPesanan: noPesanan });
+        resolve({
+          noPesanan: noPesanan
+        });
       };
       document.head.appendChild(script);
     } catch (err) {
-      resolve({ noPesanan: noPesanan });
+      resolve({
+        noPesanan: noPesanan
+      });
     }
   });
 }
 
+// Menerapkan pesanan data.
 function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabelHarga) {
   document.getElementById('nomorPesanan').value = orderData.noPesanan || "";
-  document.getElementById('nama').value         = orderData.namaKonsumen || "";
-  document.getElementById('namaSponsor').value  = orderData.namaSponsor  || "";
+  document.getElementById('nama').value = orderData.namaKonsumen || "";
+  document.getElementById('namaSponsor').value = orderData.namaSponsor || "";
 
-  const alamatLengkap = [orderData.alamat, orderData.kelurahan, orderData.kecamatan, orderData.kota, orderData.propensi]
+  const alamatLengkap = [orderData.alamat, orderData.kelurahan, orderData.kecamatan, orderData
+      .kota, orderData.propensi
+    ]
     .filter(Boolean).join(', ');
   const alamatEl = document.getElementById('alamat');
   if (alamatEl) alamatEl.value = alamatLengkap;
@@ -347,6 +414,7 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
   if (!detailEl) return;
 
   // Helper: dapatkan nama dari satu item dengan semua kemungkinan field (case insensitive)
+  // Mengambil barang nama.
   function getItemName(it) {
     if (!it) return '';
     if (typeof it === 'string') return it.trim();
@@ -364,6 +432,8 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
       ''
     ).trim();
   }
+
+  // Mengambil barang kategori.
   function getItemKategori(it) {
     if (!it || typeof it !== 'object') return '';
     return String(
@@ -375,6 +445,8 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
       ''
     ).trim().toLowerCase();
   }
+
+  // Mengambil barang qty.
   function getItemQty(it) {
     if (!it || typeof it !== 'object') return 0;
     return (
@@ -388,47 +460,72 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
   }
 
   console.log('🔎 applyOrderData: orderData=', orderData,
-              'paketMapFromTabelHarga=', paketMapFromTabelHarga,
-              'aliasKategoriFromTabelHarga=', aliasKategoriFromTabelHarga);
+    'paketMapFromTabelHarga=', paketMapFromTabelHarga,
+    'aliasKategoriFromTabelHarga=', aliasKategoriFromTabelHarga);
 
   // Normalisasi items: ambil setidaknya nama (bisa dari banyak sumber field)
   const normalized = (orderData.items || [])
-    .map(function(it) { return { nama: getItemName(it), kategori: getItemKategori(it), qty: getItemQty(it) }; })
-    .filter(function(it) { return it.nama || it.kategori; });
+    .map(function(it) {
+      return {
+        nama: getItemName(it),
+        kategori: getItemKategori(it),
+        qty: getItemQty(it)
+      };
+    })
+    .filter(function(it) {
+      return it.nama || it.kategori;
+    });
 
   // SUMBER KEBENARAN: PAKET MAP DARI SHEET TabelHarga (via getPaketProdukByKategori)
   // Fallback HANYA jika request sheet TabelHarga gagal.
   const FALLBACK_MAP = {
-    lansia:  "Paket Manula (Formula 1, PP3, Multivitamin, Herbalifeline, Tas Produk)",
-    dewasa:  "Paket Usia Dewasa (Formula 1, PP3, Aloe Vera, Teh NRG, Tas Produk)",
-    remaja:  "Paket Usia Remaja (Formula 1, PP3, Aloe Vera, Teh NRG, Tas Produk)",
+    lansia: "Paket Manula (Formula 1, PP3, Multivitamin, Herbalifeline, Tas Produk)",
+    dewasa: "Paket Usia Dewasa (Formula 1, PP3, Aloe Vera, Teh NRG, Tas Produk)",
+    remaja: "Paket Usia Remaja (Formula 1, PP3, Aloe Vera, Teh NRG, Tas Produk)",
     sarapan: "Paket Start Now Pack ( F1, Aloe Vera, Teh Concentrate, Tas Produk)",
-    naikbb:  "Paket Muscle Gain (RS Pro24, Formula 1, PP3, Aloe Vera, Teh Concentrate, Mixed Viber, Tas Produk)",
+    naikbb: "Paket Muscle Gain (RS Pro24, Formula 1, PP3, Aloe Vera, Teh Concentrate, Mixed Viber, Tas Produk)",
     turunbb: "Paket Weight Losss (Formula 1, PP3, Aloe Vera, Teh Concentrate, Mixed Fiber, Cell U Loss, Tas Produk)"
   };
   const FALLBACK_ALIAS = {
-    'manula':'lansia','usiadewasa':'dewasa','usiaremaja':'remaja',
-    'startnow':'sarapan','startnowpack':'sarapan','musclegain':'naikbb',
-    'weightloss':'turunbb','weightlosss':'turunbb','naikbb':'naikbb','turunbb':'turunbb',
-    'lansia':'lansia','dewasa':'dewasa','remaja':'remaja','sarapan':'sarapan',
-    'usia dewasa':'dewasa','usia remaja':'remaja','start now':'sarapan',
-    'start now pack':'sarapan','muscle gain':'naikbb','weight loss':'turunbb',
-    'weight losss':'turunbb','naik bb':'naikbb','turun bb':'turunbb'
+    'manula': 'lansia',
+    'usiadewasa': 'dewasa',
+    'usiaremaja': 'remaja',
+    'startnow': 'sarapan',
+    'startnowpack': 'sarapan',
+    'musclegain': 'naikbb',
+    'weightloss': 'turunbb',
+    'weightlosss': 'turunbb',
+    'naikbb': 'naikbb',
+    'turunbb': 'turunbb',
+    'lansia': 'lansia',
+    'dewasa': 'dewasa',
+    'remaja': 'remaja',
+    'sarapan': 'sarapan',
+    'usia dewasa': 'dewasa',
+    'usia remaja': 'remaja',
+    'start now': 'sarapan',
+    'start now pack': 'sarapan',
+    'muscle gain': 'naikbb',
+    'weight loss': 'turunbb',
+    'weight losss': 'turunbb',
+    'naik bb': 'naikbb',
+    'turun bb': 'turunbb'
   };
-  const PAKET_MAP = Object.assign(
-    {},
+  const PAKET_MAP = Object.assign({},
     FALLBACK_MAP,
-    (paketMapFromTabelHarga && typeof paketMapFromTabelHarga === 'object') ? paketMapFromTabelHarga : {}
+    (paketMapFromTabelHarga && typeof paketMapFromTabelHarga === 'object') ?
+    paketMapFromTabelHarga : {}
   );
   // Alias gabungan: alias dari sheet TabelHarga diutamakan (override fallback alias)
-  const ALIAS_KAT = Object.assign(
-    {},
+  const ALIAS_KAT = Object.assign({},
     FALLBACK_ALIAS,
-    (aliasKategoriFromTabelHarga && typeof aliasKategoriFromTabelHarga === 'object') ? aliasKategoriFromTabelHarga : {}
+    (aliasKategoriFromTabelHarga && typeof aliasKategoriFromTabelHarga === 'object') ?
+    aliasKategoriFromTabelHarga : {}
   );
 
   // Normalizer kategori: persis sama dengan backend normalizeKat_
   // trim lowercase -> hapus spasi -> lookup alias
+  // Menyeragamkan kat.
   function normalizeKat_(k) {
     var raw = String(k || '').trim().toLowerCase();
     if (!raw) return '';
@@ -466,13 +563,15 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
   }
 
   console.log('🔎 applyOrderData: kategoriPesanan=', orderData.kategoriPesanan,
-              'resolvedPaket=', resolvedPaket,
-              'normalized=', normalized);
+    'resolvedPaket=', resolvedPaket,
+    'normalized=', normalized);
 
   // PRIORITAS: tampilkan hanya produk yang dipilih (kedua alur)
   const daftarProdukDipilih = normalized
-    .filter(function(it){ return it.nama; })
-    .map(function(it){
+    .filter(function(it) {
+      return it.nama;
+    })
+    .map(function(it) {
       const qty = it.qty || 0;
       return qty > 1 ? (it.nama + ' x' + qty) : it.nama;
     });
@@ -489,14 +588,15 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
 
   // Fallback: items tidak punya nama, coba ambil nama paket dari kategori item-level
   let kategoriDariItems = [];
-  normalized.forEach(function(it){
+  normalized.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ function(it) {
     if (!it.kategori) return;
     const resolved = normalizeKat_(it.kategori);
-    if (resolved && !kategoriDariItems.includes(resolved)) kategoriDariItems.push(resolved);
+    if (resolved && !kategoriDariItems.includes(resolved)) kategoriDariItems.push(
+    resolved);
   });
 
   const resolvedPaketList = [];
-  kategoriDariItems.forEach(function(k){
+  kategoriDariItems.forEach(function(k) {
     if (PAKET_MAP[k]) {
       if (!resolvedPaketList.includes(PAKET_MAP[k])) resolvedPaketList.push(PAKET_MAP[k]);
     }
@@ -509,29 +609,36 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
 
   // Fallback: items normalized kosong TAPI orderData.items asli punya data -> coba langsung
   if (orderData.items && orderData.items.length && orderData.items.map) {
-    const langsung = orderData.items.map(function(it){
+    const langsung = orderData.items.map(function(it) {
       if (typeof it === 'string') return it.trim();
       return '';
     }).filter(Boolean);
-    if (langsung.length) { detailEl.value = langsung.join('\n'); return; }
+    if (langsung.length) {
+      detailEl.value = langsung.join('\n');
+      return;
+    }
   }
 
   // Fallback: ambil semua nilai string dari object items asli
   const rawItems = orderData.items || [];
   if (rawItems.length) {
-    const namaMentah = rawItems.map(function(x){
+    const namaMentah = rawItems.map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ function(x) {
       if (!x) return '';
       if (typeof x === 'string') return x.trim();
       var vals = [];
       for (var k in x) {
         if (Object.prototype.hasOwnProperty.call(x, k)) {
           var v = x[k];
-          if (typeof v === 'string' && v.trim().length > 1 && !v.startsWith('http')) vals.push(v.trim());
+          if (typeof v === 'string' && v.trim().length > 1 && !v.startsWith('http')) vals
+            .push(v.trim());
         }
       }
       return vals.join(' ');
     }).filter(Boolean);
-    if (namaMentah.length) { detailEl.value = namaMentah.join('\n'); return; }
+    if (namaMentah.length) {
+      detailEl.value = namaMentah.join('\n');
+      return;
+    }
   }
 
   // Fallback terakhir: placeholder
@@ -539,6 +646,7 @@ function applyOrderData(orderData, paketMapFromTabelHarga, aliasKategoriFromTabe
   console.warn('⚠️ Detail Produk tidak bisa diisi otomatis. orderData:', orderData);
 }
 
+// Memperbarui msg.innerHTML saat memproses tampil pesan.
 function tampilPesan(tipe, pesan) {
   const msg = document.getElementById("formMessage");
   if (!msg) return;

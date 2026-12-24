@@ -1,3 +1,4 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*******************************************
 APLIKASI BERATIDEAL
 Database :  dbWETools (SurveyData dan DataWE)
@@ -11,37 +12,37 @@ FOLLOWUP WE :
 *******************************************/
 
 // ********* Deklarasi  Public **********
-const userID     = localStorage.getItem('userID') || '';
-const userToken  = localStorage.getItem('userToken') || '';
-const userLevel  = localStorage.getItem('userLevel') || 'User';
+const userID = localStorage.getItem('userID') || '';
+const userToken = localStorage.getItem('userToken') || '';
+const userLevel = localStorage.getItem('userLevel') || 'User';
 // ******************************************************
 
-// Defenisikan semua constanta 
-const editModal            = new bootstrap.Modal(document.getElementById('weEditModal'));
-const viewModal            = new bootstrap.Modal(document.getElementById('weViewModal'));
+// Defenisikan semua constanta
+const editModal = new bootstrap.Modal(document.getElementById('weEditModal'));
+const viewModal = new bootstrap.Modal(document.getElementById('weViewModal'));
 let viewModalScrollSyncing = false;
 
 // PERBAIKAN: Semua ID menggunakan prefix "we" sesuai HTML
-const startFollowUpButton  = document.getElementById('weStartFollowUpButton');
+const startFollowUpButton = document.getElementById('weStartFollowUpButton');
 const cancelFollowUpButton = document.getElementById('weCancelFollowUpButton');
-const sendWaButton         = document.getElementById('weSendWaButton');
-const normalToolbar        = document.getElementById('weNormalToolbar');
-const followUpToolbar      = document.getElementById('weFollowUpToolbar');
-const followUpMessageBox   = document.getElementById('weFollowUpMessageBox');
-const filterNamaInput      = document.getElementById('weFilterNama');
-const filterButton         = document.getElementById('weFilterButton');
-const checkAllCheckbox     = document.getElementById('weCheckAll');
-const waMessageInput       = document.getElementById('weWaMessage');
-const waProgressContainer  = document.getElementById('waProgressContainer');
-const waProgressBar        = document.getElementById('waProgressBar');
-const saveChangesButtonEl  = document.getElementById('weSaveChangesButton');
-const exportButtonEl       = document.getElementById('weExportButton');
-const weEditFieldTooltips  = {
-    editNama: 'Nama prospek.',
-    editNomorHp: 'Nomor WhatsApp prospek.',
-    editEmail: 'Email prospek.',
-    editSponsor: 'Nama sponsor.',
-    editHpSponsor: 'Nomor WhatsApp sponsor.'
+const sendWaButton = document.getElementById('weSendWaButton');
+const normalToolbar = document.getElementById('weNormalToolbar');
+const followUpToolbar = document.getElementById('weFollowUpToolbar');
+const followUpMessageBox = document.getElementById('weFollowUpMessageBox');
+const filterNamaInput = document.getElementById('weFilterNama');
+const filterButton = document.getElementById('weFilterButton');
+const checkAllCheckbox = document.getElementById('weCheckAll');
+const waMessageInput = document.getElementById('weWaMessage');
+const waProgressContainer = document.getElementById('waProgressContainer');
+const waProgressBar = document.getElementById('waProgressBar');
+const saveChangesButtonEl = document.getElementById('weSaveChangesButton');
+const exportButtonEl = document.getElementById('weExportButton');
+const weEditFieldTooltips = {
+  editNama: 'Nama prospek.',
+  editNomorHp: 'Nomor WhatsApp prospek.',
+  editEmail: 'Email prospek.',
+  editSponsor: 'Nama sponsor.',
+  editHpSponsor: 'Nomor WhatsApp sponsor.'
 };
 
 // ============================================================
@@ -49,161 +50,177 @@ const weEditFieldTooltips  = {
 // ============================================================
 const filterButtonEl = document.getElementById('weFilterButton');
 if (filterButtonEl) {
-    // Hapus event listener lama dengan clone
-    const newFilterButton = filterButtonEl.cloneNode(true);
-    filterButtonEl.parentNode.replaceChild(newFilterButton, filterButtonEl);
-    
-    // Pasang event listener baru
-    newFilterButton.addEventListener('click', function(e) {
-        e.preventDefault();
-        loadWeTableData();
-    });
-    console.log('Filter button WE initialized');
+  // Hapus event listener lama dengan clone
+  const newFilterButton = filterButtonEl.cloneNode(true);
+  filterButtonEl.parentNode.replaceChild(newFilterButton, filterButtonEl);
+
+  // Pasang event listener baru
+  newFilterButton.addEventListener('click', function (e) {
+    e.preventDefault();
+    loadWeTableData();
+  });
+  console.log('Filter button WE initialized');
 }
 
 const filterNamaEl = document.getElementById('weFilterNama');
 if (filterNamaEl) {
-    // Hapus event listener lama dengan clone
-    const newFilterInput = filterNamaEl.cloneNode(true);
-    filterNamaEl.parentNode.replaceChild(newFilterInput, filterNamaEl);
-    
-    // Pasang event listener baru
-    newFilterInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            loadWeTableData();
-        }
-    });
-    console.log('Filter input WE initialized');
+  // Hapus event listener lama dengan clone
+  const newFilterInput = filterNamaEl.cloneNode(true);
+  filterNamaEl.parentNode.replaceChild(newFilterInput, filterNamaEl);
+
+  // Pasang event listener baru
+  newFilterInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      loadWeTableData();
+    }
+  });
+  console.log('Filter input WE initialized');
 }
 
 //const saveChangesButtonEl = document.getElementById('weSaveChangesButton');
 if (saveChangesButtonEl) {
-    const newSaveBtn = saveChangesButtonEl.cloneNode(true);
-    saveChangesButtonEl.parentNode.replaceChild(newSaveBtn, saveChangesButtonEl);
-    newSaveBtn.addEventListener('click', saveChanges);
+  const newSaveBtn = saveChangesButtonEl.cloneNode(true);
+  saveChangesButtonEl.parentNode.replaceChild(newSaveBtn, saveChangesButtonEl);
+  newSaveBtn.addEventListener('click', saveChanges);
 }
 
-// const exportButtonEl = document.getElementById('weExportButton'); 
+// const exportButtonEl = document.getElementById('weExportButton');
 if (exportButtonEl) {
-    const newExportBtn = exportButtonEl.cloneNode(true);
-    exportButtonEl.parentNode.replaceChild(newExportBtn, exportButtonEl);
-    newExportBtn.addEventListener('click', exportToExcel);
+  const newExportBtn = exportButtonEl.cloneNode(true);
+  exportButtonEl.parentNode.replaceChild(newExportBtn, exportButtonEl);
+  newExportBtn.addEventListener('click', exportToExcel);
 }
 
+// Mengatur ulang wa progres.
 function resetWaProgress() {
-    if (!waProgressContainer || !waProgressBar) return;
-    waProgressContainer.style.display = 'none';
-    waProgressBar.style.width = '0%';
-    waProgressBar.textContent = '0%';
-    waProgressBar.setAttribute('aria-valuenow', '0');
+  if (!waProgressContainer || !waProgressBar) return;
+  waProgressContainer.style.display = 'none';
+  waProgressBar.style.width = '0%';
+  waProgressBar.textContent = '0%';
+  waProgressBar.setAttribute('aria-valuenow', '0');
 }
 
+// Mengatur follow up mode.
 function setFollowUpMode(isActive, options = {}) {
-    const { clearMessage = false, clearSelection = false, keepProgress = false } = options;
+  const {
+    clearMessage = false,
+    clearSelection = false,
+    keepProgress = false
+  } = options;
 
-    if (filterNamaInput) filterNamaInput.disabled = isActive;
-    if (filterButton) filterButton.disabled = isActive;
+  if (filterNamaInput) filterNamaInput.disabled = isActive;
+  if (filterButton) filterButton.disabled = isActive;
 
-    if (normalToolbar) normalToolbar.classList.toggle('sembunyikan', isActive);
-    if (followUpToolbar) followUpToolbar.classList.toggle('sembunyikan', !isActive);
-    if (followUpMessageBox) followUpMessageBox.style.display = isActive ? 'block' : 'none';
+  if (normalToolbar) normalToolbar.classList.toggle('sembunyikan', isActive);
+  if (followUpToolbar) followUpToolbar.classList.toggle('sembunyikan', !isActive);
+  if (followUpMessageBox)
+    followUpMessageBox.style.display = isActive ? 'block' : 'none';
 
-    document.querySelectorAll('.rowCheckbox').forEach((cb) => {
-        cb.classList.toggle('d-none', !isActive);
-        if (!isActive && clearSelection) cb.checked = false;
-    });
+  document.querySelectorAll('.rowCheckbox').forEach((cb) => {
+    cb.classList.toggle('d-none', !isActive);
+    if (!isActive && clearSelection) cb.checked = false;
+  });
 
-    document.querySelectorAll('.action-icon').forEach((icon) => {
-        icon.classList.toggle('disabled-action', isActive);
-    });
+  document.querySelectorAll('.action-icon').forEach((icon) => {
+    icon.classList.toggle('disabled-action', isActive);
+  });
 
-    if (!isActive) {
-        if (clearMessage && waMessageInput) waMessageInput.value = '';
-        if (clearSelection && checkAllCheckbox) checkAllCheckbox.checked = false;
-        if (!keepProgress) resetWaProgress();
-    }
+  if (!isActive) {
+    if (clearMessage && waMessageInput) waMessageInput.value = '';
+    if (clearSelection && checkAllCheckbox) checkAllCheckbox.checked = false;
+    if (!keepProgress) resetWaProgress();
+  }
 }
 
 // **************************************
-// Aktif dan Non Aktifkan Event Listener 
+// Aktif dan Non Aktifkan Event Listener
 // **************************************
 if (startFollowUpButton) {
-    startFollowUpButton.addEventListener('click', () => {
-        setFollowUpMode(true);
-    });
+  startFollowUpButton.addEventListener('click', () => {
+    setFollowUpMode(true);
+  });
 }
 
 // *************************************
 // Aktif dan Non Aktifkan Event Listener
-// ************************************* 
+// *************************************
 if (cancelFollowUpButton) {
-    cancelFollowUpButton.addEventListener('click', () => {
-        setFollowUpMode(false, { clearMessage: true, clearSelection: true });
-    });
+  cancelFollowUpButton.addEventListener('click', () => {
+    setFollowUpMode(false, { clearMessage: true, clearSelection: true });
+  });
 }
 
 // ****************
 // Check semuanya
 // ****************
 if (checkAllCheckbox) {
-    checkAllCheckbox.addEventListener('change', function() {
-        const isChecked = this.checked;
-        document.querySelectorAll('.rowCheckbox').forEach(cb => cb.checked = isChecked);
-    });
+  checkAllCheckbox.addEventListener('change', function () {
+    const isChecked = this.checked;
+    document.querySelectorAll('.rowCheckbox').forEach((cb) => (cb.checked = isChecked));
+  });
 }
 
 // ********************
 // Tampilkan spinner
 // ********************
+// Menampilkan loading.
 function showLoading(show) {
-    const overlay = document.getElementById('weLoadingOverlay');
-    if (!overlay) return;
-    overlay.style.display = show ? 'flex' : 'none';
+  const overlay = document.getElementById('weLoadingOverlay');
+  if (!overlay) return;
+  overlay.style.display = show ? 'flex' : 'none';
 }
 
+// Menyeragamkan follow up wekeyword.
 function normalizeFollowUpWEKeyword(value) {
-    return String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  return String(value || '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
 }
 
+// Menyaring follow up werecords berdasarkan nama.
 function filterFollowUpWERecordsByName(rows, keyword) {
-    const normalizedKeyword = normalizeFollowUpWEKeyword(keyword);
-    if (!Array.isArray(rows)) return [];
-    if (!normalizedKeyword) return rows;
+  const normalizedKeyword = normalizeFollowUpWEKeyword(keyword);
+  if (!Array.isArray(rows)) return [];
+  if (!normalizedKeyword) return rows;
 
-    return rows.filter((row) => {
-        const nama = normalizeFollowUpWEKeyword(row[2]);
-        return nama.includes(normalizedKeyword);
-    });
+  return rows.filter((row) => {
+    const nama = normalizeFollowUpWEKeyword(row[2]);
+    return nama.includes(normalizedKeyword);
+  });
 }
 
+// Menampilkan follow up wetable baris.
 function renderFollowUpWETableRows(rows, emptyMessage) {
-    const tableBody = document.getElementById('weTableBody') || document.getElementById('weDataTableBody');
-     if (!tableBody) return;
+  const tableBody =
+    document.getElementById('weTableBody') ||
+    document.getElementById('weDataTableBody');
+  if (!tableBody) return;
 
-    tableBody.innerHTML = '';
+  tableBody.innerHTML = '';
 
-    if (!rows.length) {
-        tableBody.innerHTML = `<tr><td colspan="8">${emptyMessage}</td></tr>`;
-        return;
-    }
+  if (!rows.length) {
+    tableBody.innerHTML = `<tr><td colspan="8">${emptyMessage}</td></tr>`;
+    return;
+  }
 
-    rows.forEach((row) => {
-        const tr        = document.createElement('tr');
-        const rowIndex  = row[0];
-        const tgl       = formatTanggal(row[1]);
-        const nama      = row[2] || '';
-        const hp        = row[3] || '';
-        const email     = row[4] || '';
-        const sponsor   = row[29] || '';
-        const hpSponsor = row[30] || '';
-        const safeNama      = String(nama).replace(/'/g, "\\'");
-        const safeHp        = String(hp).replace(/'/g, "\\'");
-        const safeEmail     = String(email).replace(/'/g, "\\'");
-        const safeSponsor   = String(sponsor).replace(/'/g, "\\'");
-        const safeHpSponsor = String(hpSponsor).replace(/'/g, "\\'");
+  rows.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (row) => {
+    const tr = document.createElement('tr');
+    const rowIndex = row[0];
+    const tgl = formatTanggal(row[1]);
+    const nama = row[2] || '';
+    const hp = row[3] || '';
+    const email = row[4] || '';
+    const sponsor = row[29] || '';
+    const hpSponsor = row[30] || '';
+    const safeNama = String(nama).replace(/'/g, "\\'");
+    const safeHp = String(hp).replace(/'/g, "\\'");
+    const safeEmail = String(email).replace(/'/g, "\\'");
+    const safeSponsor = String(sponsor).replace(/'/g, "\\'");
+    const safeHpSponsor = String(hpSponsor).replace(/'/g, "\\'");
 
-        tr.innerHTML = `
+    tr.innerHTML = `
             <td><input type="checkbox" class="rowCheckbox d-none"></td>
             <td>${tgl}</td>
             <td>${nama}</td>
@@ -225,308 +242,351 @@ function renderFollowUpWETableRows(rows, emptyMessage) {
                     title="Hapus"><i class="fas fa-trash"></i></a>
             </td>
         `;
-        tableBody.appendChild(tr);
-    });
+    tableBody.appendChild(tr);
+  });
 }
 
+// Memproses cleanup follow up wejsonp dengan memanggil document.body.contains().
 function cleanupFollowUpWEJsonp(script, callbackName) {
-    delete window[callbackName];
-    if (script && document.body.contains(script)) {
-        document.body.removeChild(script);
-    }
+  delete window[callbackName];
+  if (script && document.body.contains(script)) {
+    document.body.removeChild(script);
+  }
 }
 
+// Mengirim follow up warequest.
 function sendFollowUpWARequest(target, message) {
-    return new Promise((resolve) => {
-        const callbackName = 'send_wa_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const script = document.createElement('script');
+  return new Promise((resolve) => {
+    const callbackName =
+      'send_wa_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
 
-        script.onerror = () => {
-            cleanupFollowUpWEJsonp(script, callbackName);
-            resolve({ status: 'error', message: 'Gagal menghubungi server FollowUp WA.' });
-        };
+    // Menangani kegagalan pemuatan atau permintaan.
+    script.onerror = () => {
+      cleanupFollowUpWEJsonp(script, callbackName);
+      resolve({ status: 'error', message: 'Gagal menghubungi server FollowUp WA.' });
+    };
 
-        window[callbackName] = (response) => {
-            cleanupFollowUpWEJsonp(script, callbackName);
-            resolve(response || { status: 'error', message: 'Respons server FollowUp WA kosong.' });
-        };
+    // Menangani respons JSONP dari layanan yang dipanggil.
+    window[callbackName] = (response) => {
+      cleanupFollowUpWEJsonp(script, callbackName);
+      resolve(
+        response || { status: 'error', message: 'Respons server FollowUp WA kosong.' }
+      );
+    };
 
-        script.src = `${URL_dbWETools}?action=sendFollowUpWA&target=${encodeURIComponent(target)}&message=${encodeURIComponent(message)}&callback=${callbackName}`;
-        document.body.appendChild(script);
-    });
+    script.src = `${URL_dbWETools}?action=sendFollowUpWA&target=${encodeURIComponent(target)}&message=${encodeURIComponent(message)}&callback=${callbackName}`;
+    document.body.appendChild(script);
+  });
 }
 
 // ************************
-// Tampilkan Tabel Data  
+// Tampilkan Tabel Data
 // ************************
+// Memuat we tabel data.
 function loadWeTableData() {
-    showLoading(true);
-    // Gunakan ID yang benar dari HTML (weFilterNama)
-    const filterInput = document.getElementById('weFilterNama');
-    const filterValue = filterInput ? filterInput.value.trim() : '';
-    console.log('loadWeTableData - filterValue:', filterValue);
-    
-    const callbackName = 'data_cb_' + Date.now();
-    const script = document.createElement('script');
-    script.src = `${URL_dbWETools}?action=getDataWE&filter=${encodeURIComponent(filterValue)}&callback=${callbackName}`;
-   
-    script.onerror = () => {
-        cleanupFollowUpWEJsonp(script, callbackName);
-        showPesan('error', 'ERROR : Gagal mengambil data prospek WE.');
-        showLoading(false);
-    };
+  showLoading(true);
+  // Gunakan ID yang benar dari HTML (weFilterNama)
+  const filterInput = document.getElementById('weFilterNama');
+  const filterValue = filterInput ? filterInput.value.trim() : '';
+  console.log('loadWeTableData - filterValue:', filterValue);
 
-    window[callbackName] = (response) => {
-        console.log('Response dari server:', response);
-        if (response.status === 'success') {
-            const filteredRows = filterFollowUpWERecordsByName(response.data, filterValue);
+  const callbackName = 'data_cb_' + Date.now();
+  const script = document.createElement('script');
+  script.src = `${URL_dbWETools}?action=getDataWE&filter=${encodeURIComponent(filterValue)}&callback=${callbackName}`;
 
-            if (response.data.length === 0) {
-                renderFollowUpWETableRows([], 'Tidak ada data prospek WE.');
-            } else if (filteredRows.length === 0) {
-                renderFollowUpWETableRows([], 'Data dengan nama tersebut tidak ditemukan.');
-                showPesan('warning', 'PERHATIAN : Data dengan nama tersebut tidak ditemukan.');
-            } else {
-                renderFollowUpWETableRows(filteredRows, 'Tidak ada data prospek WE.');
-            }
-        } else {
-            showPesan('warning', " ERROR : " + response.message);
-        }
-        cleanupFollowUpWEJsonp(script, callbackName);
-        showLoading(false);
-    };
-    document.body.appendChild(script);
+  // Menangani kegagalan pemuatan atau permintaan.
+  script.onerror = () => {
+    cleanupFollowUpWEJsonp(script, callbackName);
+    showPesan('error', 'ERROR : Gagal mengambil data prospek WE.');
+    showLoading(false);
+  };
+
+  // Menangani respons JSONP dari layanan yang dipanggil.
+  window[callbackName] = (response) => {
+    console.log('Response dari server:', response);
+    if (response.status === 'success') {
+      const filteredRows = filterFollowUpWERecordsByName(response.data, filterValue);
+
+      if (response.data.length === 0) {
+        renderFollowUpWETableRows([], 'Tidak ada data prospek WE.');
+      } else if (filteredRows.length === 0) {
+        renderFollowUpWETableRows([], 'Data dengan nama tersebut tidak ditemukan.');
+        showPesan('warning', 'PERHATIAN : Data dengan nama tersebut tidak ditemukan.');
+      } else {
+        renderFollowUpWETableRows(filteredRows, 'Tidak ada data prospek WE.');
+      }
+    } else {
+      showPesan('warning', ' ERROR : ' + response.message);
+    }
+    cleanupFollowUpWEJsonp(script, callbackName);
+    showLoading(false);
+  };
+  document.body.appendChild(script);
 }
 
 // ************************************
 // Kirim WA hanya ke record tercentang
 // ************************************
 if (sendWaButton) {
-    sendWaButton.addEventListener('click', () => {
-        const messageTemplate = waMessageInput ? waMessageInput.value.trim() : '';
-        if (!messageTemplate) {
-            showPesan('warning', " PERHATIAN : Silahkan isi pesan FollowUp");
-            return;
-        }
+  sendWaButton.addEventListener('click', /* Menangani peristiwa click saat dipicu pengguna atau halaman. */ () => {
+    const messageTemplate = waMessageInput ? waMessageInput.value.trim() : '';
+    if (!messageTemplate) {
+      showPesan('warning', ' PERHATIAN : Silahkan isi pesan FollowUp');
+      return;
+    }
 
-        const selectedRows = [];
-        document.querySelectorAll('.rowCheckbox').forEach((cb) => {
-            if (cb.checked) {
-                const tr = cb.closest('tr');
-                const nama = tr.children[2].textContent.trim();
-                const nomor = tr.children[3].textContent.trim();
-                const sponsor = tr.children[5].textContent.trim();
-                selectedRows.push({ nama, nomor, sponsor });
-            }
-        });
-
-        if (selectedRows.length === 0) {
-            showPesan('warning', " PERHATIAN : Pilih minimal satu record untuk mengirim pesan follow up");
-            return;
-        }
-
-        if (!waProgressContainer || !waProgressBar) return;
-        waProgressBar.style.width = '0%';
-        waProgressBar.textContent = `0 dari ${selectedRows.length}`;
-        waProgressBar.setAttribute('aria-valuenow', '0');
-        waProgressContainer.style.display = 'block';
-
-        if (filterNamaInput) filterNamaInput.disabled = true;
-        if (filterButton) filterButton.disabled = true;
-        sendWaButton.disabled = true;
-        if (cancelFollowUpButton) cancelFollowUpButton.disabled = true;
-
-        let completedCount = 0;
-        let failedCount = 0;
-        const failedRecipients = [];
-
-        selectedRows.forEach((row, index) => {
-            setTimeout(() => {
-                const message = messageTemplate.replace('{nama}', row.nama).replace('{sponsor}', row.sponsor);
-                sendFollowUpWARequest(row.nomor, message)
-                .then((response) => {
-                    if (!response || response.status !== 'success') {
-                        failedCount++;
-                        failedRecipients.push(`${row.nama} (${row.nomor})`);
-                        console.error('Gagal kirim FollowUp WA:', row, response);
-                    }
-                })
-                .finally(() => {
-                    completedCount++;
-                    const progress = Math.round((completedCount / selectedRows.length) * 100);
-                    waProgressBar.style.width = progress + '%';
-                    waProgressBar.textContent = `${completedCount} dari ${selectedRows.length}`;
-                    waProgressBar.setAttribute('aria-valuenow', String(progress));
-
-                    if (completedCount === selectedRows.length) {
-                        waProgressBar.style.width = '100%';
-                        waProgressBar.textContent = failedCount === 0
-                            ? '100%'
-                            : `Sukses ${selectedRows.length - failedCount}, Gagal ${failedCount}`;
-                        waProgressBar.setAttribute('aria-valuenow', '100');
-                        setTimeout(() => {
-                            sendWaButton.disabled = false;
-                            if (cancelFollowUpButton) cancelFollowUpButton.disabled = false;
-
-                            if (failedCount === 0) {
-                                showPesan('success', " BERHASIL : mengirim seluruh pesan WA");
-                                setFollowUpMode(false, { clearMessage: true, clearSelection: true });
-                                if (filterNamaInput) filterNamaInput.value = '';
-                            } else {
-                                showPesan('warning', ` PERHATIAN : ${failedCount} pesan WA gagal dikirim. Silahkan cek console browser.`, 5000);
-                                console.warn('Daftar FollowUp WA gagal:', failedRecipients);
-                            }
-                        }, 3000);
-                    }
-                });
-            }, index * 2500);
-        });
+    const selectedRows = [];
+    document.querySelectorAll('.rowCheckbox').forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (cb) => {
+      if (cb.checked) {
+        const tr = cb.closest('tr');
+        const nama = tr.children[2].textContent.trim();
+        const nomor = tr.children[3].textContent.trim();
+        const sponsor = tr.children[5].textContent.trim();
+        selectedRows.push({ nama, nomor, sponsor });
+      }
     });
+
+    if (selectedRows.length === 0) {
+      showPesan(
+        'warning',
+        ' PERHATIAN : Pilih minimal satu record untuk mengirim pesan follow up'
+      );
+      return;
+    }
+
+    if (!waProgressContainer || !waProgressBar) return;
+    waProgressBar.style.width = '0%';
+    waProgressBar.textContent = `0 dari ${selectedRows.length}`;
+    waProgressBar.setAttribute('aria-valuenow', '0');
+    waProgressContainer.style.display = 'block';
+
+    if (filterNamaInput) filterNamaInput.disabled = true;
+    if (filterButton) filterButton.disabled = true;
+    sendWaButton.disabled = true;
+    if (cancelFollowUpButton) cancelFollowUpButton.disabled = true;
+
+    let completedCount = 0;
+    let failedCount = 0;
+    const failedRecipients = [];
+
+    selectedRows.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (row, index) => {
+      setTimeout(/* Menjalankan langkah berikut setelah jeda. */ () => {
+        const message = messageTemplate
+          .replace('{nama}', row.nama)
+          .replace('{sponsor}', row.sponsor);
+        sendFollowUpWARequest(row.nomor, message)
+          .then(/* Mengolah hasil setelah proses asinkron berhasil. */ (response) => {
+            if (!response || response.status !== 'success') {
+              failedCount++;
+              failedRecipients.push(`${row.nama} (${row.nomor})`);
+              console.error('Gagal kirim FollowUp WA:', row, response);
+            }
+          })
+          .finally(() => {
+            completedCount++;
+            const progress = Math.round((completedCount / selectedRows.length) * 100);
+            waProgressBar.style.width = progress + '%';
+            waProgressBar.textContent = `${completedCount} dari ${selectedRows.length}`;
+            waProgressBar.setAttribute('aria-valuenow', String(progress));
+
+            if (completedCount === selectedRows.length) {
+              waProgressBar.style.width = '100%';
+              waProgressBar.textContent =
+                failedCount === 0
+                  ? '100%'
+                  : `Sukses ${selectedRows.length - failedCount}, Gagal ${failedCount}`;
+              waProgressBar.setAttribute('aria-valuenow', '100');
+              setTimeout(/* Menjalankan langkah berikut setelah jeda. */ () => {
+                sendWaButton.disabled = false;
+                if (cancelFollowUpButton) cancelFollowUpButton.disabled = false;
+
+                if (failedCount === 0) {
+                  showPesan('success', ' BERHASIL : mengirim seluruh pesan WA');
+                  setFollowUpMode(false, { clearMessage: true, clearSelection: true });
+                  if (filterNamaInput) filterNamaInput.value = '';
+                } else {
+                  showPesan(
+                    'warning',
+                    ` PERHATIAN : ${failedCount} pesan WA gagal dikirim. Silahkan cek console browser.`,
+                    5000
+                  );
+                  console.warn('Daftar FollowUp WA gagal:', failedRecipients);
+                }
+              }, 3000);
+            }
+          });
+      }, index * 2500);
+    });
+  });
 }
 
 // ***************************
 // Fungsi untuk mengedit data
 // ***************************
+// Membuka edit dialog.
 function openEditModal(rowIndex, nama, hp, email, sponsor, hpSponsor) {
-    document.getElementById('editRowIndex').value = rowIndex;
-    document.getElementById('editNama').value = nama;
-    document.getElementById('editNomorHp').value = hp;
-    document.getElementById('editEmail').value = email;
-    document.getElementById('editSponsor').value = sponsor;
-    document.getElementById('editHpSponsor').value = hpSponsor;
-    editModal.show();
+  document.getElementById('editRowIndex').value = rowIndex;
+  document.getElementById('editNama').value = nama;
+  document.getElementById('editNomorHp').value = hp;
+  document.getElementById('editEmail').value = email;
+  document.getElementById('editSponsor').value = sponsor;
+  document.getElementById('editHpSponsor').value = hpSponsor;
+  editModal.show();
 }
 
 // ****************************************
 // Fungsi untuk menyimpan hasil pengeditan
 // ****************************************
+// Menyimpan perubahan.
 function saveChanges() {
-    showLoading(true);
-    const payload = {
-        action: 'editData',
-        userToken: userToken,  
-        rowIndex:  document.getElementById('editRowIndex').value,
-        nama:      document.getElementById('editNama').value,
-        nomorHp:   document.getElementById('editNomorHp').value,
-        email:     document.getElementById('editEmail').value,
-        sponsor:   document.getElementById('editSponsor').value,
-        hpSponsor: document.getElementById('editHpSponsor').value,
-    };
-    fetch(URL_dbWETools, {
-       method: 'POST', 
-       mode: 'no-cors', 
-       headers: {'Content-Type': 'text/plain'}, 
-       body: JSON.stringify(payload)
-    }).finally(() => {
-       setTimeout(() => {
-           editModal.hide();
-           setTimeout(loadWeTableData, 500);
-       }, 700);
-    });
-    showPesanEdit('success', " BERHASIL : menyimpan data");
+  showLoading(true);
+  const payload = {
+    action: 'editData',
+    userToken: userToken,
+    rowIndex: document.getElementById('editRowIndex').value,
+    nama: document.getElementById('editNama').value,
+    nomorHp: document.getElementById('editNomorHp').value,
+    email: document.getElementById('editEmail').value,
+    sponsor: document.getElementById('editSponsor').value,
+    hpSponsor: document.getElementById('editHpSponsor').value
+  };
+  fetch(URL_dbWETools, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload)
+  }).finally(() => {
+    setTimeout(() => {
+      editModal.hide();
+      setTimeout(loadWeTableData, 500);
+    }, 700);
+  });
+  showPesanEdit('success', ' BERHASIL : menyimpan data');
 }
 
 // *****************************
 // Fungsi untuk menghapus data
 // *****************************
+// Menghapus baris.
 async function deleteRow(rowIndex) {
-    const confirmed = await showConfirm(`Anda yakin ingin menghapus data baris ke-${rowIndex}?`, "Konfirmasi Hapus");
-    if (!confirmed) return;
-    showLoading(true);
-    const payload = { 
-        action: 'deleteData', 
-        userToken: userToken,  
-        rowIndex: rowIndex 
-    };
-    fetch(URL_dbWETools, {
-        method: 'POST', 
-        mode: 'no-cors', 
-        headers: {'Content-Type': 'text/plain'}, 
-        body: JSON.stringify(payload)
-    }).finally(() => {
-       setTimeout(loadWeTableData, 500);
-    });
-    showPesan('warning', " PERHATIAN : data berhasil dihapus");
+  const confirmed = await showConfirm(
+    `Anda yakin ingin menghapus data baris ke-${rowIndex}?`,
+    'Konfirmasi Hapus'
+  );
+  if (!confirmed) return;
+  showLoading(true);
+  const payload = {
+    action: 'deleteData',
+    userToken: userToken,
+    rowIndex: rowIndex
+  };
+  fetch(URL_dbWETools, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload)
+  }).finally(() => {
+    setTimeout(loadWeTableData, 500);
+  });
+  showPesan('warning', ' PERHATIAN : data berhasil dihapus');
 }
 
 // ************************************************
 // Fungsi untuk melihat data hasil evaluasi wetools
 // ************************************************
+// Memperbarui helper.style.display saat memproses setup view dialog horizontal scroll helper.
 function setupViewModalHorizontalScrollHelper() {
-    const content = document.querySelector('#viewModal .followupwe-view-content');
-    const helper = document.getElementById('viewModalScrollHelper');
-    const bottomScroll = document.getElementById('viewModalBottomScroll');
-    const bottomScrollInner = document.getElementById('viewModalBottomScrollInner');
+  const content = document.querySelector('#viewModal .followupwe-view-content');
+  const helper = document.getElementById('viewModalScrollHelper');
+  const bottomScroll = document.getElementById('viewModalBottomScroll');
+  const bottomScrollInner = document.getElementById('viewModalBottomScrollInner');
 
-    if (!helper || !bottomScroll || !bottomScrollInner) return;
-    if (!content) {
-        helper.style.display = 'none';
-        return;
-    }
+  if (!helper || !bottomScroll || !bottomScrollInner) return;
+  if (!content) {
+    helper.style.display = 'none';
+    return;
+  }
 
-    const isMobile = window.matchMedia('(max-width: 768px)').matches;
-    const hasHorizontalOverflow = content.scrollWidth > content.clientWidth + 1;
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const hasHorizontalOverflow = content.scrollWidth > content.clientWidth + 1;
 
-    bottomScrollInner.style.width = `${content.scrollWidth}px`;
-    helper.style.display = isMobile && hasHorizontalOverflow ? 'block' : 'none';
+  bottomScrollInner.style.width = `${content.scrollWidth}px`;
+  helper.style.display = isMobile && hasHorizontalOverflow ? 'block' : 'none';
 
-    if (!content.dataset.scrollSyncBound) {
-        content.addEventListener('scroll', () => {
-            if (viewModalScrollSyncing) return;
-            viewModalScrollSyncing = true;
-            bottomScroll.scrollLeft = content.scrollLeft;
-            requestAnimationFrame(() => { viewModalScrollSyncing = false; });
-        });
-        content.dataset.scrollSyncBound = 'true';
-    }
+  if (!content.dataset.scrollSyncBound) {
+    content.addEventListener('scroll', /* Menangani peristiwa scroll saat dipicu pengguna atau halaman. */ () => {
+      if (viewModalScrollSyncing) return;
+      viewModalScrollSyncing = true;
+      bottomScroll.scrollLeft = content.scrollLeft;
+      requestAnimationFrame(() => {
+        viewModalScrollSyncing = false;
+      });
+    });
+    content.dataset.scrollSyncBound = 'true';
+  }
 
-    if (!bottomScroll.dataset.scrollSyncBound) {
-        bottomScroll.addEventListener('scroll', () => {
-            const activeContent = document.querySelector('#viewModal .followupwe-view-content');
-            if (!activeContent || viewModalScrollSyncing) return;
-            viewModalScrollSyncing = true;
-            activeContent.scrollLeft = bottomScroll.scrollLeft;
-            requestAnimationFrame(() => { viewModalScrollSyncing = false; });
-        });
-        bottomScroll.dataset.scrollSyncBound = 'true';
-    }
+  if (!bottomScroll.dataset.scrollSyncBound) {
+    bottomScroll.addEventListener('scroll', /* Menangani peristiwa scroll saat dipicu pengguna atau halaman. */ () => {
+      const activeContent = document.querySelector(
+        '#viewModal .followupwe-view-content'
+      );
+      if (!activeContent || viewModalScrollSyncing) return;
+      viewModalScrollSyncing = true;
+      activeContent.scrollLeft = bottomScroll.scrollLeft;
+      requestAnimationFrame(() => {
+        viewModalScrollSyncing = false;
+      });
+    });
+    bottomScroll.dataset.scrollSyncBound = 'true';
+  }
 
-    bottomScroll.scrollLeft = content.scrollLeft;
+  bottomScroll.scrollLeft = content.scrollLeft;
 }
 
+// Memperbarui script.src saat memproses view record.
 function viewRecord(rowIndex) {
-    showLoading(true);
-    const callbackName = 'view_cb_' + Date.now();
-    const script       = document.createElement('script');
-    script.src         = `${URL_dbWETools}?action=getSingleRecord&rowIndex=${rowIndex}&userToken=${userToken}&callback=${callbackName}`;
+  showLoading(true);
+  const callbackName = 'view_cb_' + Date.now();
+  const script = document.createElement('script');
+  script.src = `${URL_dbWETools}?action=getSingleRecord&rowIndex=${rowIndex}&userToken=${userToken}&callback=${callbackName}`;
 
-    window[callbackName] = (response) => {
-        if (response.status === 'success') {
-            const data = response.data;
-            const viewBody = document.getElementById('viewModalBody');
+  // Menangani respons JSONP dari layanan yang dipanggil.
+  window[callbackName] = (response) => {
+    if (response.status === 'success') {
+      const data = response.data;
+      const viewBody = document.getElementById('viewModalBody');
 
-            const fungsionalHTML = (data.fungsional || []).map(item => `
+      const fungsionalHTML = (data.fungsional || [])
+        .map(
+          /* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (item) => `
                 <tr>
-                    <td>${item.label || "-"}</td>
-                    <td style="text-align:center;">${item.jawaban || "-"}</td>
-                </tr>`).join('');
+                    <td>${item.label || '-'}</td>
+                    <td style="text-align:center;">${item.jawaban || '-'}</td>
+                </tr>`
+        )
+        .join('');
 
-            const evaluasiHTML = (data.evaluasi || []).map(item => `
+      const evaluasiHTML = (data.evaluasi || [])
+        .map(
+          /* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (item) => `
                 <tr>
-                    <td class="followupwe-param-col">${item.param || "-"}</td>
-                    <td class="text-center followupwe-hasil-col">${item.hasil || "-"}</td>
-                    <td class="text-center followupwe-referensi-col">${item.ideal || "-"}</td>
-                    <td class="text-center followupwe-satuan-col">${item.satuan || "-"}</td>
-                    <td class="followupwe-keterangan-col" style="white-space:pre-line">${item.penjelasan || "-"}</td>
-                </tr>`).join('');
+                    <td class="followupwe-param-col">${item.param || '-'}</td>
+                    <td class="text-center followupwe-hasil-col">${item.hasil || '-'}</td>
+                    <td class="text-center followupwe-referensi-col">${item.ideal || '-'}</td>
+                    <td class="text-center followupwe-satuan-col">${item.satuan || '-'}</td>
+                    <td class="followupwe-keterangan-col" style="white-space:pre-line">${item.penjelasan || '-'}</td>
+                </tr>`
+        )
+        .join('');
 
-            viewBody.innerHTML = `
+      viewBody.innerHTML = `
                 <div class="followupwe-view-content">
                 <!-- DATA PROFILE -->
                 <h6 class="mt-4"><i class="fas fa-user me-2"></i>Data Profile</h6>
                 <table class="table table-bordered">
                     <tr><th style="background-color:#bfbfbf;">Tgl Survey</th>
-                        <td style="background-color:#bfbfbf;"><b>${data.tanggal || "-"}</b></td>
+                        <td style="background-color:#bfbfbf;"><b>${data.tanggal || '-'}</b></td>
                     </tr>
                     <tr><td>Nama</td><td>${data.nama}</td></tr>
                     <tr><td>No. HP</td><td>${data.hp}</td></tr>
@@ -583,122 +643,126 @@ function viewRecord(rowIndex) {
                     </tbody>
                 </table>
                 </div>`;
- 
-                viewModal.show();
-                setTimeout(setupViewModalHorizontalScrollHelper, 120);
-        } else {
-           showPesan('warning', " PERHATIAN : " + response.message);
-        }
-           showLoading(false);
-    };
-    document.body.appendChild(script);
+
+      viewModal.show();
+      setTimeout(setupViewModalHorizontalScrollHelper, 120);
+    } else {
+      showPesan('warning', ' PERHATIAN : ' + response.message);
+    }
+    showLoading(false);
+  };
+  document.body.appendChild(script);
 }
 
 // *************************************
 // Fungsi untuk mengexport data ke Excel
 // *************************************
+// Mengekspor ke excel.
 function exportToExcel() {
-    const table = document.querySelector(".table-box table");
-    let csv = [];
+  const table = document.querySelector('.table-box table');
+  let csv = [];
 
-    for (const row of table.rows) {
-        let rowData = [];
+  for (const row of table.rows) {
+    let rowData = [];
 
-        // Ambil sel dari index 1 sampai index ke-6 (lewatkan checkbox dan kolom aksi)
-        for (let i = 1; i <= 6; i++) {
-            rowData.push('"' + row.cells[i].innerText.replace(/"/g, '""') + '"');
-        }
-        csv.push(rowData.join(','));
+    // Ambil sel dari index 1 sampai index ke-6 (lewatkan checkbox dan kolom aksi)
+    for (let i = 1; i <= 6; i++) {
+      rowData.push('"' + row.cells[i].innerText.replace(/"/g, '""') + '"');
     }
+    csv.push(rowData.join(','));
+  }
 
-    const csvContent = "data:text/csv;charset=utf-8," + csv.join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "DataSurvey.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showPesan('success', " BERHASIL : mengekspor data");
+  const csvContent = 'data:text/csv;charset=utf-8,' + csv.join('\n');
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement('a');
+  link.setAttribute('href', encodedUri);
+  link.setAttribute('download', 'DataSurvey.csv');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showPesan('success', ' BERHASIL : mengekspor data');
 }
 
 // *****************************
 // Format penanggalan Indonesia
 // *****************************
+// Memformat tanggal.
 function formatTanggal(tanggalISO) {
-    if (!tanggalISO) return '';
-        
-    try {
-        const d = new Date(tanggalISO);
-        const hari = String(d.getDate()).padStart(2, '0');
-        const bulan = String(d.getMonth() + 1).padStart(2, '0');
-        const tahun = d.getFullYear();
-        return `${hari}-${bulan}-${tahun}`;
-    } catch (e) {
-        return tanggalISO;
-    }
+  if (!tanggalISO) return '';
+
+  try {
+    const d = new Date(tanggalISO);
+    const hari = String(d.getDate()).padStart(2, '0');
+    const bulan = String(d.getMonth() + 1).padStart(2, '0');
+    const tahun = d.getFullYear();
+    return `${hari}-${bulan}-${tahun}`;
+  } catch (e) {
+    return tanggalISO;
+  }
 }
 
 // ***************************
 // Inisialisasi UI FollowUp WE
 // **************************
+// Menyiapkan follow we UI.
 function initFollowWeUI() {
-    if (window.followWeUiInitialized) return;
-    window.followWeUiInitialized = true;
+  if (window.followWeUiInitialized) return;
+  window.followWeUiInitialized = true;
 
-    var viewModalEl = document.getElementById('weViewModal');
-    if (viewModalEl) {
-        viewModalEl.addEventListener('shown.bs.modal', function() {
-            setTimeout(setupViewModalHorizontalScrollHelper, 80);
-        });
-        viewModalEl.addEventListener('hidden.bs.modal', function() {
-            var helper = document.getElementById('viewModalScrollHelper');
-            if (helper) helper.style.display = 'none';
-        });
+  var viewModalEl = document.getElementById('weViewModal');
+  if (viewModalEl) {
+    viewModalEl.addEventListener('shown.bs.modal', function () {
+      setTimeout(setupViewModalHorizontalScrollHelper, 80);
+    });
+    viewModalEl.addEventListener('hidden.bs.modal', function () {
+      var helper = document.getElementById('viewModalScrollHelper');
+      if (helper) helper.style.display = 'none';
+    });
+  }
+
+  window.addEventListener('resize', function () {
+    if (document.getElementById('weViewModal')?.classList.contains('show')) {
+      setupViewModalHorizontalScrollHelper();
     }
+  });
 
-    window.addEventListener('resize', function() {
-        if (document.getElementById('weViewModal')?.classList.contains('show')) {
-            setupViewModalHorizontalScrollHelper();
-        }
+  var editModalEl = document.getElementById('weEditModal');
+  if (editModalEl) {
+    editModalEl.addEventListener('hidden.bs.modal', function () {
+      var box = document.getElementById('pesanNotifEditBox');
+      if (box) box.style.display = 'none';
     });
 
-    var editModalEl = document.getElementById('weEditModal');
-    if (editModalEl) {
-        editModalEl.addEventListener('hidden.bs.modal', function() {
-            var box = document.getElementById('pesanNotifEditBox');
-            if (box) box.style.display = 'none';
-        });
-        
-        // ===== PERBAIKAN: Inisialisasi Tooltip =====
-        editModalEl.addEventListener('shown.bs.modal', function() {
-            console.log('WE Edit Modal shown - panggil initModalTooltips');
-            if (typeof prepareManagedModalFieldTooltips === 'function') {
-                prepareManagedModalFieldTooltips(editModalEl, weEditFieldTooltips);
-            } else if (typeof initModalTooltips === 'function') {
-                initModalTooltips(editModalEl);
-            } else {
-                console.error('initModalTooltips tidak ditemukan!');
-            }
-        });
-    }
+    // ===== PERBAIKAN: Inisialisasi Tooltip =====
+    editModalEl.addEventListener('shown.bs.modal', function () {
+      console.log('WE Edit Modal shown - panggil initModalTooltips');
+      if (typeof prepareManagedModalFieldTooltips === 'function') {
+        prepareManagedModalFieldTooltips(editModalEl, weEditFieldTooltips);
+      } else if (typeof initModalTooltips === 'function') {
+        initModalTooltips(editModalEl);
+      } else {
+        console.error('initModalTooltips tidak ditemukan!');
+      }
+    });
+  }
 
-    console.log('FollowUp WE UI initialized');
+  console.log('FollowUp WE UI initialized');
 }
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFollowWeUI, { once: true });
+  document.addEventListener('DOMContentLoaded', initFollowWeUI, { once: true });
 } else {
-    initFollowWeUI();
+  initFollowWeUI();
 }
 
 // *****************************************
 // Pesan Notifikasi untuk FollowUp WE
 // *****************************************
+// Menampilkan pesan.
 function showPesan(type, message, duration = 3000) {
   const box = document.getElementById('pesanNotification');
   if (!box) return;
-  
+
   const icon = document.getElementById('pesanNotifIcon');
   const text = document.getElementById('pesanNotifText');
   if (!icon || !text) return;
@@ -717,10 +781,10 @@ function showPesan(type, message, duration = 3000) {
     box.classList.add('notification-warning');
     icon.classList.add('fas', 'fa-exclamation-circle');
   }
-  
+
   text.textContent = message;
   box.style.display = 'flex';
-  
+
   // Hapus timer sebelumnya jika ada
   if (box._timer) clearTimeout(box._timer);
   box._timer = setTimeout(() => {
@@ -729,10 +793,11 @@ function showPesan(type, message, duration = 3000) {
   }, duration);
 }
 
+// Menampilkan pesan edit.
 function showPesanEdit(type, message, duration = 2500) {
   const box = document.getElementById('pesanNotifEditBox');
   if (!box) return;
-  
+
   const icon = document.getElementById('pesanNotifEditIcon');
   const text = document.getElementById('pesanNotifEditText');
   if (!icon || !text) return;
@@ -753,7 +818,7 @@ function showPesanEdit(type, message, duration = 2500) {
 
   text.textContent = message;
   box.style.display = 'flex';
-  
+
   if (box._timer) clearTimeout(box._timer);
   box._timer = setTimeout(() => {
     box.style.display = 'none';

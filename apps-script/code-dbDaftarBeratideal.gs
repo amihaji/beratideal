@@ -1,3 +1,4 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*******************************************************
 /*               DEKLARASI GLOBAL                      *
 /*******************************************************/
@@ -14,6 +15,7 @@ const folderTANDATERIMA = DriveApp.getFolderById("1B2HIfleUBug0utiyE04LwW5MeWw0a
 /****************************************
 /* Fungsi untuk mengambil data di sheet *
 /****************************************/
+// Menangani permintaan HTTP GET yang masuk ke aplikasi web.
 function doGet(e) {
   const sheet = shDaftar;
   const action = e && e.parameter && e.parameter.action || '';
@@ -55,6 +57,8 @@ function doGet(e) {
   // fallback jika tidak ada parameter noPesanan
   return ContentService.createTextOutput("OK");
 }
+
+// Menyeragamkan tanggal teks.
 function normalizeDateText_(value) {
   if (!value) return '';
   const t = String(value).trim().replace(/\//g, '-').replace(/\./g, '-').replace(/\s+/g, '');
@@ -82,20 +86,24 @@ function normalizeDateText_(value) {
 /*****************************************************
 /* Fungsi untuk simpan data baru di sheet dan update *
 /*****************************************************/
+// Memproses data yang dikirim melalui HTTP POST.
 function doPost(e) {
-  if (e.parameter.action && !['tandaTerima', 'konfirmasiBayar', 'konfirmasiPembayaran'].includes(e.parameter.action)) return ContentService.createTextOutput('Ditolak');
+  if (e.parameter.action && !['tandaTerima', 'konfirmasiBayar', 'konfirmasiPembayaran']
+    .includes(e.parameter.action)) return ContentService.createTextOutput('Ditolak');
   const sheet = shDaftar;
 
   // ****************************************************
   //  1. HANDLE FORM TANDA TERIMA (Upload bukti produk) 
   // ****************************************************
-  if (e.parameter.noPesanan && e.parameter.fileProduk && e.parameter.action === "tandaTerima") {
+  if (e.parameter.noPesanan && e.parameter.fileProduk && e.parameter.action ===
+    "tandaTerima") {
     const noPesanan = e.parameter.noPesanan;
     const fileData = e.parameter.fileProduk;
 
     // Upload file ke Drive (gunakan folder TANDATERIMA)
     const folder = folderTANDATERIMA;
-    const blob = Utilities.newBlob(Utilities.base64Decode(fileData), "image/jpeg", "produk_" + noPesanan + ".jpg");
+    const blob = Utilities.newBlob(Utilities.base64Decode(fileData), "image/jpeg", "produk_" +
+      noPesanan + ".jpg");
     const file = folder.createFile(blob);
     const fileLink = file.getUrl();
 
@@ -137,7 +145,8 @@ function doPost(e) {
 
     // Upload file ke Drive (gunakan folder DATASTRUK)
     const folder = folderDATASTRUK;
-    const blob = Utilities.newBlob(Utilities.base64Decode(fileData), "image/jpeg", "bukti_" + noPesanan + ".jpg");
+    const blob = Utilities.newBlob(Utilities.base64Decode(fileData), "image/jpeg", "bukti_" +
+      noPesanan + ".jpg");
     const file = folder.createFile(blob);
     const fileLink = file.getUrl();
 
@@ -164,7 +173,8 @@ function doPost(e) {
         kirimLinkTandaTerimaKePeserta(noPesanan);
       } catch (error) {
         notifPesertaStatus = "NOT";
-        notifPesertaMessage = "Pembayaran berhasil dikonfirmasi, tetapi link tanda terima gagal dikirim ke WA peserta";
+        notifPesertaMessage =
+          "Pembayaran berhasil dikonfirmasi, tetapi link tanda terima gagal dikirim ke WA peserta";
       }
       return ContentService.createTextOutput(JSON.stringify({
         success: true,
@@ -186,35 +196,43 @@ function doPost(e) {
   // *******************************************
   // Jika tidak ada file dan tidak ada action → ini request dari formDaftar
   const data = Object.assign({}, e.parameter);
-  if (!data.noPesanan || !data.nama || Object.values(data).some(v => /^\s*=/.test(String(v)))) return ContentService.createTextOutput('INVALID');
+  if (!data.noPesanan || !data.nama || Object.values(data).some(v => /^\s*=/.test(String(v))))
+    return ContentService.createTextOutput('INVALID');
   let sponsorId = '';
   if (data.ref64) {
-    const matches = SpreadsheetApp.openById('1QBXPEYLNDYuu_dsoyTE6cgshLLq_fpNA7QNEWXXUuJc').getSheetByName('REFERRAL').getDataRange().getDisplayValues().slice(1).filter(r => r[19].trim().toLowerCase() === data.ref64.trim().toLowerCase() && r[23].trim().toUpperCase() === 'AKTIF');
-    if (matches.length !== 1 || !matches[0][2] || !matches[0][24]) return ContentService.createTextOutput('REF_INVALID');
+    const matches = SpreadsheetApp.openById('1QBXPEYLNDYuu_dsoyTE6cgshLLq_fpNA7QNEWXXUuJc')
+      .getSheetByName('REFERRAL').getDataRange().getDisplayValues().slice(1).filter(r => r[19]
+        .trim().toLowerCase() === data.ref64.trim().toLowerCase() && r[23].trim()
+      .toUpperCase() === 'AKTIF');
+    if (matches.length !== 1 || !matches[0][2] || !matches[0][24]) return ContentService
+      .createTextOutput('REF_INVALID');
     sponsorId = matches[0][2].trim().toLowerCase();
     data.mSponsor = matches[0][3];
     data.mHpSponsor = matches[0][6];
   }
-  if (sheet.getRange('AA1').getValue() !== 'SponsorID64' || shDataKonsumen.getRange('AA1').getValue() !== 'SponsorID64') return ContentService.createTextOutput('SETUP_REQUIRED');
-  const row = [new Date(), data.noPesanan, data.program, Number(data.harga), data.nama, data.alamat, data.telp, data.email, data.kelurahan, data.kecamatan, data.kota, data.propinsi, data.pembayaran, data.namaPenerima, data.acPenerima, Number(data.nominal), 'PENDING',
-  // Kolom Q - Status WA
-  'PENDING',
-  // Kolom R - Status Email
-  'PENDING',
-  // Kolom S - Tgl Bayar
-  'PENDING',
-  // Kolom T - Link Bukti Transfer
-  'PENDING',
-  // Kolom U - Status Bayar
-  'PENDING',
-  // Kolom V - Tgl Terima
-  'PENDING',
-  // Kolom W - Link Bukti Produk
-  'PENDING',
-  // Kolom X - Status Terima
-  data.mSponsor,
-  // Kolom y - Nama Sponsor "Hesty Husain"
-  data.mHpSponsor // Kolom z - tlp Sponsor  "81241318600" 
+  if (sheet.getRange('AA1').getValue() !== 'SponsorID64' || shDataKonsumen.getRange('AA1')
+    .getValue() !== 'SponsorID64') return ContentService.createTextOutput('SETUP_REQUIRED');
+  const row = [new Date(), data.noPesanan, data.program, Number(data.harga), data.nama, data
+    .alamat, data.telp, data.email, data.kelurahan, data.kecamatan, data.kota, data.propinsi,
+    data.pembayaran, data.namaPenerima, data.acPenerima, Number(data.nominal), 'PENDING',
+    // Kolom Q - Status WA
+    'PENDING',
+    // Kolom R - Status Email
+    'PENDING',
+    // Kolom S - Tgl Bayar
+    'PENDING',
+    // Kolom T - Link Bukti Transfer
+    'PENDING',
+    // Kolom U - Status Bayar
+    'PENDING',
+    // Kolom V - Tgl Terima
+    'PENDING',
+    // Kolom W - Link Bukti Produk
+    'PENDING',
+    // Kolom X - Status Terima
+    data.mSponsor,
+    // Kolom y - Nama Sponsor "Hesty Husain"
+    data.mHpSponsor // Kolom z - tlp Sponsor  "81241318600" 
   ];
   // Simpan Data Baru di Sheet Daftar
   row[26] = sponsorId;
@@ -222,37 +240,41 @@ function doPost(e) {
   lock64.waitLock(15000);
   let savedRow64;
   try {
-    if ([sheet, shDataKonsumen].some(s => s.getLastRow() > 1 && s.getRange(2, 2, s.getLastRow() - 1, 1).getDisplayValues().some(r => r[0] === data.noPesanan))) return ContentService.createTextOutput('DUPLICATE');
+    if ([sheet, shDataKonsumen].some(s => s.getLastRow() > 1 && s.getRange(2, 2, s
+      .getLastRow() - 1, 1).getDisplayValues().some(r => r[0] === data.noPesanan)))
+    return ContentService.createTextOutput('DUPLICATE');
     sheet.appendRow(row);
     savedRow64 = sheet.getLastRow();
 
     // Simpan Data Baru di Sheet DataKonsumen
     const dtKonsumen = shDataKonsumen;
-    const brs = [new Date(), data.noPesanan, data.program, Number(data.harga), data.nama, data.alamat, data.telp, data.email, data.kelurahan, data.kecamatan, data.kota, data.propinsi, '-',
-    // Kolom M - User ID
-    '-',
-    // Kolom N - Jenis Kelamin
-    '-',
-    // Kolom O - Tgl Lahir
-    '-',
-    // Kolom P - Testimoni
-    '-',
-    // Kolom Q - Feedback
-    '-',
-    // Kolom R - Download Sertifikat
-    '-',
-    // Kolom S - Produk
-    data.mSponsor,
-    // Kolom T - Nama Sponsor	"Hesty Husain"
-    data.mHpSponsor,
-    // Kolom U - HP Sponsor	  "81241318600" 
-    '-',
-    // Kolom V - Level Sponsor	
-    '-',
-    // Kolom W - Email Sponsor	
-    '-',
-    // Kolom X - Nama Coach
-    '-' // Kolom Y - WA Coach
+    const brs = [new Date(), data.noPesanan, data.program, Number(data.harga), data.nama, data
+      .alamat, data.telp, data.email, data.kelurahan, data.kecamatan, data.kota, data
+      .propinsi, '-',
+      // Kolom M - User ID
+      '-',
+      // Kolom N - Jenis Kelamin
+      '-',
+      // Kolom O - Tgl Lahir
+      '-',
+      // Kolom P - Testimoni
+      '-',
+      // Kolom Q - Feedback
+      '-',
+      // Kolom R - Download Sertifikat
+      '-',
+      // Kolom S - Produk
+      data.mSponsor,
+      // Kolom T - Nama Sponsor	"Hesty Husain"
+      data.mHpSponsor,
+      // Kolom U - HP Sponsor	  "81241318600" 
+      '-',
+      // Kolom V - Level Sponsor	
+      '-',
+      // Kolom W - Email Sponsor	
+      '-',
+      // Kolom X - Nama Coach
+      '-' // Kolom Y - WA Coach
     ];
     brs[25] = "";
     brs[26] = sponsorId;
@@ -281,6 +303,7 @@ function doPost(e) {
 /**********************************************************************
 /* Fungsi untuk kirim konfirmasi pembayaran ke Admin via WA dan Email *
 /**********************************************************************/
+// Mengirim konfirmasi admin.
 function kirimKonfirmasiAdmin(noPesanan, tglBayar, fileLink) {
   const sheet = shDaftar;
   const data = sheet.getDataRange().getValues();
@@ -295,7 +318,12 @@ function kirimKonfirmasiAdmin(noPesanan, tglBayar, fileLink) {
 
   // Kirim WA Konfirmasi Pembayaran ke Admin
   const nama = row[4];
-  const pesanWA = `*KONFIRMASI PEMBAYARAN*` + `\n-----------------------------------------------` + `\nNo Pesanan : ${noPesanan}` + `\nNama : ${nama}` + `\nTgl Bayar : ${Utilities.formatDate(tglBayar, Session.getScriptTimeZone(), "dd/MM/yyyy")}` + `\n\nBukti Struk : ${fileLink}` + `\n\n---------------------------------` + `\nMohon segera dicek !`;
+  const pesanWA = `*KONFIRMASI PEMBAYARAN*` +
+    `\n-----------------------------------------------` + `\nNo Pesanan : ${noPesanan}` +
+    `\nNama : ${nama}` +
+    `\nTgl Bayar : ${Utilities.formatDate(tglBayar, Session.getScriptTimeZone(), "dd/MM/yyyy")}` +
+    `\n\nBukti Struk : ${fileLink}` + `\n\n---------------------------------` +
+    `\nMohon segera dicek !`;
 
   // Kirim WA via Fonnte
   const TokenFonnte = PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
@@ -344,6 +372,7 @@ function kirimKonfirmasiAdmin(noPesanan, tglBayar, fileLink) {
 /*************************************
 /* Fungsi untuk kirim WA Pendaftaran *
 /*************************************/
+// Mengirim WA.
 function kirimWA(noOrder) {
   const sheet = shDaftar;
   const data = sheet.getDataRange().getValues();
@@ -363,13 +392,27 @@ function kirimWA(noOrder) {
   const row = data[baris];
   // Field yang warna abu-abu tidak terpakai, 
   // Jangan dihapus karna untuk mengetahui letak posisi kolom field yang isinya akan di ambil
-  const [tglDaftar, noPesanan, program, harga, nama, alamat, telp, email, kelurahan, kecamatan, kota, propinsi, pembayaran, namaPenerima, acPenerima, nominal, statusWA, statusEmail, tglBayar, linkBuktiTransfer, statusBayar] = row;
-  const tglDaftarFormatted = tglDaftar instanceof Date ? Utilities.formatDate(tglDaftar, Session.getScriptTimeZone(), "dd/MM/yyyy") : "Tanggal Tidak Diketahui";
+  const [tglDaftar, noPesanan, program, harga, nama, alamat, telp, email, kelurahan, kecamatan,
+    kota, propinsi, pembayaran, namaPenerima, acPenerima, nominal, statusWA, statusEmail,
+    tglBayar, linkBuktiTransfer, statusBayar
+  ] = row;
+  const tglDaftarFormatted = tglDaftar instanceof Date ? Utilities.formatDate(tglDaftar,
+    Session.getScriptTimeZone(), "dd/MM/yyyy") : "Tanggal Tidak Diketahui";
   const linkKonfirmasi = getLinkFormKonfirmasiBayar(noPesanan);
   const TokenFonnte = PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
   const url = "https://api.fonnte.com/send";
   const fTlpK = normalizeWhatsAppNumber(telp);
-  const fPesanWA = '*KONFIRMASI PENDAFTARAN*' + '\n---------------------------------------------' + '\nTgl Daftar : ' + tglDaftarFormatted + '\n\nTerima kasih,' + '\nKak ' + nama + '\nTelah mendaftar Kelas Online' + '\nFit Challenge https://www.beratidealku.com' + '\n\nSilahkan konfirmasi pembayaran di link ini 👇' + `\n${linkKonfirmasi}` + '\n\nUntuk info lebih lanjut silahkan menghubungi:' + '\nMember Independen' + '\nHesty Husain' + '\nWA: 081241318600' + '\nTerima kasih 🙏\n' + '\n---------------------------------------------' + '\n*Copyright by* : \nhttps://www.beratidealku.com \n' + '\n*Map Klub Nutrisi* : \nhttps://bit.ly/LokasiKlubKita \n' + '\n*Disclaimer* : Hasil yang dicapai setiap individu berbeda-beda';
+  const fPesanWA = '*KONFIRMASI PENDAFTARAN*' +
+    '\n---------------------------------------------' + '\nTgl Daftar : ' +
+    tglDaftarFormatted + '\n\nTerima kasih,' + '\nKak ' + nama +
+    '\nTelah mendaftar Kelas Online' + '\nFit Challenge https://www.beratidealku.com' +
+    '\n\nSilahkan konfirmasi pembayaran di link ini 👇' + `\n${linkKonfirmasi}` +
+    '\n\nUntuk info lebih lanjut silahkan menghubungi:' + '\nMember Independen' +
+    '\nHesty Husain' + '\nWA: 081241318600' + '\nTerima kasih 🙏\n' +
+    '\n---------------------------------------------' +
+    '\n*Copyright by* : \nhttps://www.beratidealku.com \n' +
+    '\n*Map Klub Nutrisi* : \nhttps://bit.ly/LokasiKlubKita \n' +
+    '\n*Disclaimer* : Hasil yang dicapai setiap individu berbeda-beda';
   const options_konsumen = {
     method: "post",
     headers: {
@@ -408,6 +451,7 @@ function kirimWA(noOrder) {
 /****************************************
 /* Fungsi untuk kirim email Pendaftaran *
 /****************************************/
+// Mengirim email.
 function kirimEmail(noOrder) {
   const sheet = shDaftar;
   const data = sheet.getDataRange().getValues();
@@ -427,8 +471,12 @@ function kirimEmail(noOrder) {
   const row = data[baris];
   // Field yang warna abu-abu tidak terpakai, 
   // Jangan dihapus karna untuk mengetahui letak posisi kolom field yang isinya akan di ambil
-  const [tglDaftar, noPesanan, program, harga, nama, alamat, telp, email, kelurahan, kecamatan, kota, propinsi, pembayaran, namaPenerima, acPenerima, nominal, statusWA, statusEmail, tglBayar, linkBuktiTransfer, statusBayar] = row;
-  const tglDaftarFormatted = tglDaftar instanceof Date ? Utilities.formatDate(tglDaftar, Session.getScriptTimeZone(), "dd/MM/yyyy") : "Tanggal Tidak Diketahui";
+  const [tglDaftar, noPesanan, program, harga, nama, alamat, telp, email, kelurahan, kecamatan,
+    kota, propinsi, pembayaran, namaPenerima, acPenerima, nominal, statusWA, statusEmail,
+    tglBayar, linkBuktiTransfer, statusBayar
+  ] = row;
+  const tglDaftarFormatted = tglDaftar instanceof Date ? Utilities.formatDate(tglDaftar,
+    Session.getScriptTimeZone(), "dd/MM/yyyy") : "Tanggal Tidak Diketahui";
   const linkKonfirmasi = getLinkFormKonfirmasiBayar(noPesanan);
   const subject = `Konfirmasi Pendaftaran - ${nama}`;
   const body = `
@@ -459,12 +507,17 @@ function kirimEmail(noOrder) {
 /********************************************
 /* Helper untuk link dan nomor WhatsApp     *
 /********************************************/
+// Mengambil tautan formulir konfirmasi bayar.
 function getLinkFormKonfirmasiBayar(noPesanan) {
   return `${PUBLIC_BASE_URL}/formKonfirmasiBayar.html?noPesanan=${encodeURIComponent(noPesanan)}`;
 }
+
+// Mengambil tautan formulir tanda terima.
 function getLinkFormTandaTerima(noPesanan) {
   return `${PUBLIC_BASE_URL}/formTandaTerima.html?noPesanan=${encodeURIComponent(noPesanan)}`;
 }
+
+// Menyeragamkan format nomor WhatsApp.
 function normalizeWhatsAppNumber(phone) {
   const rawPhone = String(phone || '').replace(/\D/g, '');
   if (!rawPhone) {
@@ -482,6 +535,7 @@ function normalizeWhatsAppNumber(phone) {
 /*****************************************
 /* Untuk upload file ke folder DATASTRUK *
 /*****************************************/
+// Mengunggah ke drive.
 function uploadToDrive(fileBlob) {
   const folder = folderDATASTRUK;
   const file = folder.createFile(fileBlob);
@@ -491,6 +545,7 @@ function uploadToDrive(fileBlob) {
 /**********************************************************************
 /* Fungsi untuk kirim konfirmasi tanda terima ke Admin via WA dan Email *
 /**********************************************************************/
+// Mengirim konfirmasi tanda terima.
 function kirimKonfirmasiTandaTerima(noPesanan, tglTerima, fileLink) {
   const sheet = shDaftar;
   const data = sheet.getDataRange().getValues();
@@ -505,7 +560,12 @@ function kirimKonfirmasiTandaTerima(noPesanan, tglTerima, fileLink) {
 
   // Kirim WA Konfirmasi Tanda Terima ke Admin
   const nama = row[4];
-  const pesanWA = `*KONFIRMASI TANDA TERIMA PRODUK*` + `\n-----------------------------------------------` + `\nNo Pesanan : ${noPesanan}` + `\nNama : ${nama}` + `\nTgl Terima : ${Utilities.formatDate(tglTerima, Session.getScriptTimeZone(), "dd/MM/yyyy")}` + `\n\nBukti Produk : ${fileLink}` + `\n\n---------------------------------` + `\nProduk telah diterima dengan baik!`;
+  const pesanWA = `*KONFIRMASI TANDA TERIMA PRODUK*` +
+    `\n-----------------------------------------------` + `\nNo Pesanan : ${noPesanan}` +
+    `\nNama : ${nama}` +
+    `\nTgl Terima : ${Utilities.formatDate(tglTerima, Session.getScriptTimeZone(), "dd/MM/yyyy")}` +
+    `\n\nBukti Produk : ${fileLink}` + `\n\n---------------------------------` +
+    `\nProduk telah diterima dengan baik!`;
 
   // Kirim WA via Fonnte
   const TokenFonnte = PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
@@ -554,6 +614,7 @@ function kirimKonfirmasiTandaTerima(noPesanan, tglTerima, fileLink) {
 /*************************************************************
 /* Kirim link form tanda terima otomatis ke WA peserta       *
 /*************************************************************/
+// Mengirim tautan tanda terima ke peserta.
 function kirimLinkTandaTerimaKePeserta(noPesanan) {
   const sheet = shDaftar;
   const data = sheet.getDataRange().getValues();
@@ -573,7 +634,12 @@ function kirimLinkTandaTerimaKePeserta(noPesanan) {
   const linkTandaTerima = getLinkFormTandaTerima(noPesanan);
   const TokenFonnte = PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
   const url = "https://api.fonnte.com/send";
-  const pesanWA = '*FORM TANDA TERIMA PRODUK*' + '\n---------------------------------------------' + '\nHalo Kak ' + nama + ',' + '\nNo Pesanan : ' + noPesanan + '\n\nPembayaran Anda telah kami terima.' + '\nJika produk sudah diterima, silakan isi form tanda terima melalui link berikut:' + `\n${linkTandaTerima}` + '\n\nTerima kasih.' + '\n---------------------------------------------' + '\nhttps://www.beratidealku.com';
+  const pesanWA = '*FORM TANDA TERIMA PRODUK*' +
+    '\n---------------------------------------------' + '\nHalo Kak ' + nama + ',' +
+    '\nNo Pesanan : ' + noPesanan + '\n\nPembayaran Anda telah kami terima.' +
+    '\nJika produk sudah diterima, silakan isi form tanda terima melalui link berikut:' +
+    `\n${linkTandaTerima}` + '\n\nTerima kasih.' +
+    '\n---------------------------------------------' + '\nhttps://www.beratidealku.com';
   const options = {
     method: "post",
     headers: {

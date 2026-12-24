@@ -16,209 +16,249 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice</title>
 
     <style>
-       /* Pengaturan CSS untuk footer dan halaman */
-         @page {
-            size: A4;
-            margin: 20mm 20mm 20mm 20mm;    /* margin Top Bottom */
-            
-            @bottom-left {
-                content: "Copyright (c) 2025, by: BERATIDEALKU - Allright Reserved";
-                color: white;
-                font-size: 10px;            /* Ukuran font */
-                font-weight: bold;
-                background-color: #007BFF;  /* Background biru */
-                padding: 3px 10px;          /* Padding vertikal */
-                border-radius: 0px;         /* Sudut baris lancip */ 
-                height: 20px;               /* Tinggi footer */
-            }
-            
-            @bottom-right {
-                content: "Halaman " counter(page);
-                color: white;
-                font-size: 10px;            /* Ukuran font */
-                font-weight: bold;
-                background-color: #007BFF;  /* Background biru */
-                padding: 3px 10px;          /* Padding vertikal */
-                border-radius: 0px;         /* Sudut baris lancip */ 
-                height: 20px;               /* Tinggi footer */
-            }
-        }
+/* Pengaturan CSS untuk footer dan halaman */
 
-        tfoot {
-            display: table-row-group;
-            page-break-inside: avoid;
-        }
-        /* Akhir Pengaturan Footer dan Halaman */
-        
-        /* Untuk memastikan warna benar exact */
-        @media print {
-            * {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-        }
+@page {
+  size: A4;
+  margin: 20mm 20mm 20mm 20mm;
+  /* margin Top Bottom */
+  @bottom-left {
+    content: "Copyright (c) 2025, by: BERATIDEALKU - Allright Reserved";
+    color: white;
+    font-size: 10px;
+    /* Ukuran font */
+    font-weight: bold;
+    background-color: #007BFF;
+    /* Background biru */
+    padding: 3px 10px;
+    /* Padding vertikal */
+    border-radius: 0px;
+    /* Sudut baris lancip */
+    height: 20px;
+    /* Tinggi footer */
+  }
+  @bottom-right {
+    content: "Halaman " counter(page);
+    color: white;
+    font-size: 10px;
+    /* Ukuran font */
+    font-weight: bold;
+    background-color: #007BFF;
+    /* Background biru */
+    padding: 3px 10px;
+    /* Padding vertikal */
+    border-radius: 0px;
+    /* Sudut baris lancip */
+    height: 20px;
+    /* Tinggi footer */
+  }
+}
 
-        /* Pengaturan secara umum */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
+tfoot {
+  display: table-row-group;
+  page-break-inside: avoid;
+}
 
-        /* Pengaturan Judul form */
-        .invoice-header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+/* Akhir Pengaturan Footer dan Halaman */
 
-        .invoice-header h1 {
-            margin: 0;
-            font-size: 20px;
-            color: #333;
-        }
+/* Untuk memastikan warna benar exact */
 
-       /* Pengaturan Invoice */
-        .invoice-details {
-            margin-bottom: 24px;
-            font-size: 10px;
-        }
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
 
-        .invoice-details p {
-            margin: 5px 0;
-        }
+/* Pengaturan secara umum */
 
-        /* Pengaturan Info Konsumen */  
-        .info-konsumen {
-            font-size: 10px;
-        }
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+}
 
-        .info-konsumen p {
-            margin: 0;
-        }
+/* Pengaturan Judul form */
 
-        /* Pengaturan Tabel */
-        table {
-            margin-top: 15px;
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-            font-size: 8px;
-        }
+.invoice-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
 
-        /* Pengaturan ketebalan garis tabel */
-        table, th, td {
-            border: 1px solid #000;
-        }
+.invoice-header h1 {
+  margin: 0;
+  font-size: 20px;
+  color: #333;
+}
 
-        /* Pengaturan Header Field Tabel */
-        th {
-            background-color: #007BFF;
-            color: #FFFFFF;
-            padding: 8px;
-            text-align: center;
-        }
+/* Pengaturan Invoice */
 
-        td {
-            padding: 8px;
-        }
-        
-        /* Mengatur lebar kolom tabel */
-        #orderTable th:nth-child(1),    /* Kolom "Item" */
+.invoice-details {
+  margin-bottom: 24px;
+  font-size: 10px;
+}
+
+.invoice-details p {
+  margin: 5px 0;
+}
+
+/* Pengaturan Info Konsumen */
+
+.info-konsumen {
+  font-size: 10px;
+}
+
+.info-konsumen p {
+  margin: 0;
+}
+
+/* Pengaturan Tabel */
+
+table {
+  margin-top: 15px;
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  font-size: 8px;
+}
+
+/* Pengaturan ketebalan garis tabel */
+
+table, th, td {
+  border: 1px solid #000;
+}
+
+/* Pengaturan Header Field Tabel */
+
+th {
+  background-color: #007BFF;
+  color: #FFFFFF;
+  padding: 8px;
+  text-align: center;
+}
+
+td {
+  padding: 8px;
+}
+
+/* Mengatur lebar kolom tabel */
+
+#orderTable th:nth-child(1),    /* Kolom "Item" */
         #orderTable td:nth-child(1) {
-            width: 6ch;                 /* 6 karakter */
-            max-width: 6ch;
-        }
+  width: 6ch;
+  /* 6 karakter */
+  max-width: 6ch;
+}
 
-        #orderTable th:nth-child(2),    /* Kolom "No Stok" */
+#orderTable th:nth-child(2),    /* Kolom "No Stok" */
         #orderTable td:nth-child(2) {
-            width: 10ch;                 /* 10 karakter */
-            max-width: 10ch;
-        }
+  width: 10ch;
+  /* 10 karakter */
+  max-width: 10ch;
+}
 
-        #orderTable th:nth-child(3),    /* Kolom "Nama Produk" */
+#orderTable th:nth-child(3),    /* Kolom "Nama Produk" */
         #orderTable td:nth-child(3) {
-            width: 20ch;                /* 20 karakter */
-            max-width: 20ch;
-        }
+  width: 20ch;
+  /* 20 karakter */
+  max-width: 20ch;
+}
 
-        #orderTable th:nth-child(4),    /* Kolom "Harga Eceran" */
+#orderTable th:nth-child(4),    /* Kolom "Harga Eceran" */
         #orderTable td:nth-child(4) {
-            width: 14ch;                /* 14 karakter */
-            max-width: 14ch;
-        }
+  width: 14ch;
+  /* 14 karakter */
+  max-width: 14ch;
+}
 
-        #orderTable th:nth-child(5),    /* Kolom "Diskon" */
+#orderTable th:nth-child(5),    /* Kolom "Diskon" */
         #orderTable td:nth-child(5) {
-            width: 14ch;                /* 14 karakter */
-            max-width: 14ch;
-        }
+  width: 14ch;
+  /* 14 karakter */
+  max-width: 14ch;
+}
 
-        #orderTable th:nth-child(6),    /* Kolom "Jumlah" */
+#orderTable th:nth-child(6),    /* Kolom "Jumlah" */
         #orderTable td:nth-child(6) {
-            width: 8ch;                /* 8 karakter */
-            max-width: 8ch;
-        }
+  width: 8ch;
+  /* 8 karakter */
+  max-width: 8ch;
+}
 
-        #orderTable th:nth-child(7),   /* Kolom "Tot VP" */
+#orderTable th:nth-child(7),   /* Kolom "Tot VP" */
         #orderTable td:nth-child(7) {
-            width: 10ch;               /* 10 karakter */
-            max-width: 10ch;
-        }
+  width: 10ch;
+  /* 10 karakter */
+  max-width: 10ch;
+}
 
-        #orderTable th:nth-child(8),  /* Kolom "Harga" */
+#orderTable th:nth-child(8),  /* Kolom "Harga" */
         #orderTable td:nth-child(8) {
-            width: 14ch;              /* 14 karakter */
-            max-width: 14ch;
-        }
-        /* akhir batas Mengatur Lebar kolom tabel */
+  width: 14ch;
+  /* 14 karakter */
+  max-width: 14ch;
+}
 
-        /* Pengaturan rata kiri data item */
-        td:nth-child(1),          /* Kolom Item */
+/* akhir batas Mengatur Lebar kolom tabel */
+
+/* Pengaturan rata kiri data item */
+
+td:nth-child(1),          /* Kolom Item */
         td:nth-child(2),          /* Kolom No Stok */  
-        td:nth-child(3) {         /* Kolom Nama Produk */
-            text-align: left;
-        }
+        td:nth-child(3) {
+  /* Kolom Nama Produk */
+  text-align: left;
+}
 
-        /* Pengaturan rata kanan data item */
-        td:nth-child(4),          /* Kolom Harga Eceran */
+/* Pengaturan rata kanan data item */
+
+td:nth-child(4),          /* Kolom Harga Eceran */
         td:nth-child(5),          /* Kolom Diskon */ 
         td:nth-child(6),          /* Kolom Jumlah */
         td:nth-child(7),          /* Kolom Tot VP */
-        td:nth-child(8) {         /* Kolom Harga */  
-            text-align: right;
-        }
+        td:nth-child(8) {
+  /* Kolom Harga */
+  text-align: right;
+}
 
-        /* Pengaturan Footer Tabel */
-        tfoot td {
-            background-color: #f2f2f2;  /* background warna abu-abu */
-            color: #000000;             /* tulisan hitam   */
-        }
+/* Pengaturan Footer Tabel */
 
-        .totals {
-            text-align: right;
-            margin-top: 3px;           /* Jarak baris totals ke tabel */
-            font-size: 8px;
-        }
+tfoot td {
+  background-color: #f2f2f2;
+  /* background warna abu-abu */
+  color: #000000;
+  /* tulisan hitam   */
+}
 
-        .totals p {
-            margin: 3px 9px;           /* Jarak Totals antar baris dan jarak sisi kanan */
-        }
+.totals {
+  text-align: right;
+  margin-top: 3px;
+  /* Jarak baris totals ke tabel */
+  font-size: 8px;
+}
 
-        /* Pengaturan Info distributor */
-        .distributor-info {
-            font-size: 10px;
-        }
+.totals p {
+  margin: 3px 9px;
+  /* Jarak Totals antar baris dan jarak sisi kanan */
+}
 
-        .distributor-info p {
-            margin: 0;
-        }
-    
-    /* Akhir pengaturan CSS */
-    </style>
+/* Pengaturan Info distributor */
+
+.distributor-info {
+  font-size: 10px;
+}
+
+.distributor-info p {
+  margin: 0;
+}
+
+/* Akhir pengaturan CSS */
+</style>
 
 </head>
 <body>

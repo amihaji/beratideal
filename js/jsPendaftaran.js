@@ -1,351 +1,395 @@
-(function() {
-    const userLevel = localStorage.getItem('userLevel') || 'User';
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
+(function () {
+  const userLevel = localStorage.getItem('userLevel') || 'User';
 
-    const fieldMap = [
-        ['tanggal', 'pendaftaranEditTanggal'],
-        ['noPesanan', 'pendaftaranEditNoPesanan'],
-        ['program', 'pendaftaranEditProgram'],
-        ['harga', 'pendaftaranEditHarga'],
-        ['nama', 'pendaftaranEditNama'],
-        ['alamat', 'pendaftaranEditAlamat'],
-        ['telp', 'pendaftaranEditTelp'],
-        ['email', 'pendaftaranEditEmail'],
-        ['kelurahan', 'pendaftaranEditKelurahan'],
-        ['kecamatan', 'pendaftaranEditKecamatan'],
-        ['kota', 'pendaftaranEditKota'],
-        ['propinsi', 'pendaftaranEditPropinsi'],
-        ['pembayaran', 'pendaftaranEditPembayaran'],
-        ['namaPenerima', 'pendaftaranEditNamaPenerima'],
-        ['acPenerima', 'pendaftaranEditAcPenerima'],
-        ['nominal', 'pendaftaranEditNominal'],
-        ['statusWa', 'pendaftaranEditStatusWa'],
-        ['statusEmail', 'pendaftaranEditStatusEmail'],
-        ['tglBayar', 'pendaftaranEditTglBayar'],
-        ['linkBuktiTransfer', 'pendaftaranEditLinkBuktiTransfer'],
-        ['statusBayar', 'pendaftaranEditStatusBayar'],
-        ['tglTerima', 'pendaftaranEditTglTerima'],
-        ['linkBuktiProduk', 'pendaftaranEditLinkBuktiProduk'],
-        ['statusTerima', 'pendaftaranEditStatusTerima'],
-        ['namaSponsor', 'pendaftaranEditNamaSponsor'],
-        ['hpSponsor', 'pendaftaranEditHpSponsor']
-    ];
+  const fieldMap = [
+    ['tanggal', 'pendaftaranEditTanggal'],
+    ['noPesanan', 'pendaftaranEditNoPesanan'],
+    ['program', 'pendaftaranEditProgram'],
+    ['harga', 'pendaftaranEditHarga'],
+    ['nama', 'pendaftaranEditNama'],
+    ['alamat', 'pendaftaranEditAlamat'],
+    ['telp', 'pendaftaranEditTelp'],
+    ['email', 'pendaftaranEditEmail'],
+    ['kelurahan', 'pendaftaranEditKelurahan'],
+    ['kecamatan', 'pendaftaranEditKecamatan'],
+    ['kota', 'pendaftaranEditKota'],
+    ['propinsi', 'pendaftaranEditPropinsi'],
+    ['pembayaran', 'pendaftaranEditPembayaran'],
+    ['namaPenerima', 'pendaftaranEditNamaPenerima'],
+    ['acPenerima', 'pendaftaranEditAcPenerima'],
+    ['nominal', 'pendaftaranEditNominal'],
+    ['statusWa', 'pendaftaranEditStatusWa'],
+    ['statusEmail', 'pendaftaranEditStatusEmail'],
+    ['tglBayar', 'pendaftaranEditTglBayar'],
+    ['linkBuktiTransfer', 'pendaftaranEditLinkBuktiTransfer'],
+    ['statusBayar', 'pendaftaranEditStatusBayar'],
+    ['tglTerima', 'pendaftaranEditTglTerima'],
+    ['linkBuktiProduk', 'pendaftaranEditLinkBuktiProduk'],
+    ['statusTerima', 'pendaftaranEditStatusTerima'],
+    ['namaSponsor', 'pendaftaranEditNamaSponsor'],
+    ['hpSponsor', 'pendaftaranEditHpSponsor']
+  ];
 
-    const editFieldTooltips = {
-        pendaftaranEditTanggal: 'Tanggal daftar.',
-        pendaftaranEditNoPesanan: 'Nomor pesanan.',
-        pendaftaranEditProgram: 'Nama program.',
-        pendaftaranEditHarga: 'Harga program.',
-        pendaftaranEditNama: 'Nama pendaftar.',
-        pendaftaranEditAlamat: 'Alamat pendaftar.',
-        pendaftaranEditTelp: 'Nomor telepon pendaftar.',
-        pendaftaranEditEmail: 'Email pendaftar.',
-        pendaftaranEditKelurahan: 'Kelurahan.',
-        pendaftaranEditKecamatan: 'Kecamatan.',
-        pendaftaranEditKota: 'Kota atau kabupaten.',
-        pendaftaranEditPropinsi: 'Propinsi.',
-        pendaftaranEditPembayaran: 'Metode pembayaran.',
-        pendaftaranEditNamaPenerima: 'Nama penerima rekening.',
-        pendaftaranEditAcPenerima: 'Nomor rekening penerima.',
-        pendaftaranEditNominal: 'Nominal transfer.',
-        pendaftaranEditStatusWa: 'Status pesan WA.',
-        pendaftaranEditStatusEmail: 'Status pesan email.',
-        pendaftaranEditTglBayar: 'Tanggal bayar.',
-        pendaftaranEditLinkBuktiTransfer: 'Link bukti transfer.',
-        pendaftaranEditStatusBayar: 'Status pembayaran.',
-        pendaftaranEditTglTerima: 'Tanggal terima produk.',
-        pendaftaranEditLinkBuktiProduk: 'Link bukti produk.',
-        pendaftaranEditStatusTerima: 'Status terima produk.',
-        pendaftaranEditNamaSponsor: 'Nama sponsor.',
-        pendaftaranEditHpSponsor: 'HP sponsor.'
-    };
+  const editFieldTooltips = {
+    pendaftaranEditTanggal: 'Tanggal daftar.',
+    pendaftaranEditNoPesanan: 'Nomor pesanan.',
+    pendaftaranEditProgram: 'Nama program.',
+    pendaftaranEditHarga: 'Harga program.',
+    pendaftaranEditNama: 'Nama pendaftar.',
+    pendaftaranEditAlamat: 'Alamat pendaftar.',
+    pendaftaranEditTelp: 'Nomor telepon pendaftar.',
+    pendaftaranEditEmail: 'Email pendaftar.',
+    pendaftaranEditKelurahan: 'Kelurahan.',
+    pendaftaranEditKecamatan: 'Kecamatan.',
+    pendaftaranEditKota: 'Kota atau kabupaten.',
+    pendaftaranEditPropinsi: 'Propinsi.',
+    pendaftaranEditPembayaran: 'Metode pembayaran.',
+    pendaftaranEditNamaPenerima: 'Nama penerima rekening.',
+    pendaftaranEditAcPenerima: 'Nomor rekening penerima.',
+    pendaftaranEditNominal: 'Nominal transfer.',
+    pendaftaranEditStatusWa: 'Status pesan WA.',
+    pendaftaranEditStatusEmail: 'Status pesan email.',
+    pendaftaranEditTglBayar: 'Tanggal bayar.',
+    pendaftaranEditLinkBuktiTransfer: 'Link bukti transfer.',
+    pendaftaranEditStatusBayar: 'Status pembayaran.',
+    pendaftaranEditTglTerima: 'Tanggal terima produk.',
+    pendaftaranEditLinkBuktiProduk: 'Link bukti produk.',
+    pendaftaranEditStatusTerima: 'Status terima produk.',
+    pendaftaranEditNamaSponsor: 'Nama sponsor.',
+    pendaftaranEditHpSponsor: 'HP sponsor.'
+  };
 
-    const lockedEditFieldIds = [
-        'pendaftaranEditTanggal',
-        'pendaftaranEditNoPesanan',
-        'pendaftaranEditProgram',
-        'pendaftaranEditHarga',
-        'pendaftaranEditNamaPenerima',
-        'pendaftaranEditAcPenerima',
-        'pendaftaranEditNominal'
-    ];
+  const lockedEditFieldIds = [
+    'pendaftaranEditTanggal',
+    'pendaftaranEditNoPesanan',
+    'pendaftaranEditProgram',
+    'pendaftaranEditHarga',
+    'pendaftaranEditNamaPenerima',
+    'pendaftaranEditAcPenerima',
+    'pendaftaranEditNominal'
+  ];
 
-    const elements = {
-        page: document.getElementById('pendaftaran-page'),
-        filterNama: document.getElementById('pendaftaranFilterNama'),
-        filterButton: document.getElementById('pendaftaranFilterButton'),
-        normalToolbar: document.getElementById('pendaftaranNormalToolbar'),
-        followUpToolbar: document.getElementById('pendaftaranFollowUpToolbar'),
-        startButton: document.getElementById('pendaftaranStartFollowUpButton'),
-        cancelButton: document.getElementById('pendaftaranCancelFollowUpButton'),
-        exportButton: document.getElementById('pendaftaranExportButton'),
-        sendWaButton: document.getElementById('pendaftaranSendWaButton'),
-        messageBox: document.getElementById('pendaftaranFollowUpMessageBox'),
-        waMessage: document.getElementById('pendaftaranWaMessage'),
-        progressContainer: document.getElementById('pendaftaranWaProgressContainer'),
-        progressBar: document.getElementById('pendaftaranWaProgressBar'),
-        checkAll: document.getElementById('pendaftaranCheckAll'),
-        table: document.getElementById('pendaftaranTable'),
-        tableBody: document.getElementById('pendaftaranTableBody'),
-        loadingOverlay: document.getElementById('pendaftaranLoadingOverlay'),
-        pesanBox: document.getElementById('pendaftaranPesanNotification'),
-        pesanIcon: document.getElementById('pendaftaranPesanNotifIcon'),
-        pesanText: document.getElementById('pendaftaranPesanNotifText'),
-        editModalEl: document.getElementById('pendaftaranEditModal'),
-        viewModalEl: document.getElementById('pendaftaranViewModal'),
-        viewModalBody: document.getElementById('pendaftaranViewModalBody'),
-        imageZoomModalEl: document.getElementById('pendaftaranImageZoomModal'),
-        imageZoomTitle: document.getElementById('pendaftaranImageZoomModalLabel'),
-        imageZoomTarget: document.getElementById('pendaftaranImageZoomTarget'),
-        saveButton: document.getElementById('pendaftaranSaveChangesButton'),
-        editNotifBox: document.getElementById('pendaftaranPesanNotifEditBox'),
-        editNotifIcon: document.getElementById('pendaftaranPesanNotifEditIcon'),
-        editNotifText: document.getElementById('pendaftaranPesanNotifEditText')
-    };
+  const elements = {
+    page: document.getElementById('pendaftaran-page'),
+    filterNama: document.getElementById('pendaftaranFilterNama'),
+    filterButton: document.getElementById('pendaftaranFilterButton'),
+    normalToolbar: document.getElementById('pendaftaranNormalToolbar'),
+    followUpToolbar: document.getElementById('pendaftaranFollowUpToolbar'),
+    startButton: document.getElementById('pendaftaranStartFollowUpButton'),
+    cancelButton: document.getElementById('pendaftaranCancelFollowUpButton'),
+    exportButton: document.getElementById('pendaftaranExportButton'),
+    sendWaButton: document.getElementById('pendaftaranSendWaButton'),
+    messageBox: document.getElementById('pendaftaranFollowUpMessageBox'),
+    waMessage: document.getElementById('pendaftaranWaMessage'),
+    progressContainer: document.getElementById('pendaftaranWaProgressContainer'),
+    progressBar: document.getElementById('pendaftaranWaProgressBar'),
+    checkAll: document.getElementById('pendaftaranCheckAll'),
+    table: document.getElementById('pendaftaranTable'),
+    tableBody: document.getElementById('pendaftaranTableBody'),
+    loadingOverlay: document.getElementById('pendaftaranLoadingOverlay'),
+    pesanBox: document.getElementById('pendaftaranPesanNotification'),
+    pesanIcon: document.getElementById('pendaftaranPesanNotifIcon'),
+    pesanText: document.getElementById('pendaftaranPesanNotifText'),
+    editModalEl: document.getElementById('pendaftaranEditModal'),
+    viewModalEl: document.getElementById('pendaftaranViewModal'),
+    viewModalBody: document.getElementById('pendaftaranViewModalBody'),
+    imageZoomModalEl: document.getElementById('pendaftaranImageZoomModal'),
+    imageZoomTitle: document.getElementById('pendaftaranImageZoomModalLabel'),
+    imageZoomTarget: document.getElementById('pendaftaranImageZoomTarget'),
+    saveButton: document.getElementById('pendaftaranSaveChangesButton'),
+    editNotifBox: document.getElementById('pendaftaranPesanNotifEditBox'),
+    editNotifIcon: document.getElementById('pendaftaranPesanNotifEditIcon'),
+    editNotifText: document.getElementById('pendaftaranPesanNotifEditText')
+  };
 
-    if (!elements.page) {
-        return;
+  if (!elements.page) {
+    return;
+  }
+
+  const pendaftaranEditModal = elements.editModalEl
+    ? new bootstrap.Modal(elements.editModalEl)
+    : null;
+  const pendaftaranViewModal = elements.viewModalEl
+    ? new bootstrap.Modal(elements.viewModalEl)
+    : null;
+  const pendaftaranImageZoomModal = elements.imageZoomModalEl
+    ? new bootstrap.Modal(elements.imageZoomModalEl)
+    : null;
+
+  let pendaftaranUiInitialized = false;
+  let pendaftaranRecords = new Map();
+  let editModalTooltipInstances = [];
+
+  // Menyeragamkan keyword.
+  function normalizeKeyword(value) {
+    return String(value || '')
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, ' ');
+  }
+
+  // Mengubah karakter khusus agar teks aman ditampilkan dalam HTML.
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Mengamankan teks untuk nilai atribut HTML.
+  function escapeAttr(value) {
+    return escapeHtml(value).replace(/`/g, '&#96;');
+  }
+
+  // Memformat tanggal.
+  function formatTanggal(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  }
+
+  // Membersihkan callback dan elemen skrip JSONP setelah permintaan.
+  function cleanupJsonp(script, callbackName) {
+    delete window[callbackName];
+    if (script && document.body.contains(script)) {
+      document.body.removeChild(script);
+    }
+  }
+
+  // Meminta jsonp.
+  function fetchJsonp(action, params = {}) {
+    return new Promise((resolve) => {
+      const callbackName = `pendaftaran_cb_${action}_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+      const script = document.createElement('script');
+      const query = new URLSearchParams({ action, callback: callbackName, ...params });
+
+      // Menangani kegagalan pemuatan atau permintaan.
+      script.onerror = () => {
+        cleanupJsonp(script, callbackName);
+        resolve({ status: 'error', message: 'Gagal menghubungi server' });
+      };
+
+      // Menangani respons JSONP dari layanan yang dipanggil.
+      window[callbackName] = (response) => {
+        cleanupJsonp(script, callbackName);
+        resolve(
+          response || { status: 'error', message: 'Respons server pendaftaran kosong.' }
+        );
+      };
+
+      script.src = `${URL_dbDaftarBeratideal}?${query.toString()}`;
+      document.body.appendChild(script);
+    });
+  }
+
+  // Menampilkan loading.
+  function showLoading(show) {
+    if (!elements.loadingOverlay) return;
+    elements.loadingOverlay.style.display = show ? 'flex' : 'none';
+  }
+
+  // Menampilkan pesan.
+  function showPesan(type, message, duration = 3000) {
+    if (!elements.pesanBox || !elements.pesanIcon || !elements.pesanText) return;
+
+    elements.pesanBox.className = 'notification-message';
+    elements.pesanIcon.className = 'pesan-notif-icon';
+
+    if (type === 'error') {
+      elements.pesanBox.classList.add('notification-error');
+      elements.pesanIcon.classList.add('fas', 'fa-times-circle');
+    } else if (type === 'success') {
+      elements.pesanBox.classList.add('notification-success');
+      elements.pesanIcon.classList.add('fas', 'fa-check-circle');
+    } else {
+      elements.pesanBox.classList.add('notification-warning');
+      elements.pesanIcon.classList.add('fas', 'fa-exclamation-circle');
     }
 
-    const pendaftaranEditModal = elements.editModalEl ? new bootstrap.Modal(elements.editModalEl) : null;
-    const pendaftaranViewModal = elements.viewModalEl ? new bootstrap.Modal(elements.viewModalEl) : null;
-    const pendaftaranImageZoomModal = elements.imageZoomModalEl ? new bootstrap.Modal(elements.imageZoomModalEl) : null;
+    elements.pesanText.textContent = message;
+    elements.pesanBox.style.display = 'flex';
+    setTimeout(() => {
+      elements.pesanBox.style.display = 'none';
+    }, duration);
+  }
 
-    let pendaftaranUiInitialized = false;
-    let pendaftaranRecords = new Map();
-    let editModalTooltipInstances = [];
+  // Menampilkan pesan edit.
+  function showPesanEdit(type, message, duration = 2500) {
+    if (!elements.editNotifBox || !elements.editNotifIcon || !elements.editNotifText)
+      return;
 
-    function normalizeKeyword(value) {
-        return String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
+    elements.editNotifBox.className = 'notification-message modal-user-message';
+    elements.editNotifIcon.className = 'pesan-notif-icon me-2';
+
+    if (type === 'error') {
+      elements.editNotifBox.classList.add('notification-error');
+      elements.editNotifIcon.classList.add('fas', 'fa-times-circle');
+    } else if (type === 'success') {
+      elements.editNotifBox.classList.add('notification-success');
+      elements.editNotifIcon.classList.add('fas', 'fa-check-circle');
+    } else {
+      elements.editNotifBox.classList.add('notification-warning');
+      elements.editNotifIcon.classList.add('fas', 'fa-exclamation-circle');
     }
 
-    function escapeHtml(value) {
-        return String(value || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
+    elements.editNotifText.textContent = message;
+    elements.editNotifBox.style.display = 'flex';
+    setTimeout(() => {
+      elements.editNotifBox.style.display = 'none';
+    }, duration);
+  }
 
-    function escapeAttr(value) {
-        return escapeHtml(value).replace(/`/g, '&#96;');
-    }
+  // Mengatur ulang wa progres.
+  function resetWaProgress() {
+    if (!elements.progressContainer || !elements.progressBar) return;
+    elements.progressContainer.style.display = 'none';
+    elements.progressBar.style.width = '0%';
+    elements.progressBar.textContent = '0%';
+    elements.progressBar.setAttribute('aria-valuenow', '0');
+  }
 
-    function formatTanggal(value) {
-        if (!value) return '';
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return String(value);
-        return date.toLocaleDateString('id-ID', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        });
-    }
+  // Memperbarui editModalTooltipInstances saat memproses dispose edit tooltips.
+  function disposeEditTooltips() {
+    editModalTooltipInstances.forEach((tooltip) => tooltip.dispose());
+    editModalTooltipInstances = [];
+  }
 
-    function cleanupJsonp(script, callbackName) {
-        delete window[callbackName];
-        if (script && document.body.contains(script)) {
-            document.body.removeChild(script);
+  // Menerapkan edit field tooltips.
+  function applyEditFieldTooltips() {
+    Object.entries(editFieldTooltips).forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ ([inputId, tooltipText]) => {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const inputGroup = input.closest('.input-group');
+      const prefix = inputGroup ? inputGroup.querySelector('.input-group-text') : null;
+
+      input.removeAttribute('title');
+      input.removeAttribute('data-bs-toggle');
+      input.removeAttribute('data-bs-placement');
+
+      if (inputGroup) {
+        inputGroup.removeAttribute('title');
+        inputGroup.removeAttribute('data-bs-toggle');
+        inputGroup.removeAttribute('data-bs-placement');
+        inputGroup.removeAttribute('tabindex');
+      }
+
+      if (prefix) {
+        prefix.removeAttribute('title');
+        prefix.removeAttribute('data-bs-toggle');
+        prefix.removeAttribute('data-bs-placement');
+      }
+
+      if (input.disabled) {
+        if (inputGroup) {
+          inputGroup.setAttribute('title', tooltipText);
+          inputGroup.setAttribute('data-bs-toggle', 'tooltip');
+          inputGroup.setAttribute('data-bs-placement', 'top');
+          inputGroup.setAttribute('tabindex', '0');
         }
+      } else {
+        input.setAttribute('title', tooltipText);
+        input.setAttribute('data-bs-toggle', 'tooltip');
+        input.setAttribute('data-bs-placement', 'top');
+      }
+    });
+  }
+
+  // Menerapkan locked edit kolom.
+  function applyLockedEditFields() {
+    fieldMap.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ ([, inputId]) => {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+
+      const isLocked = lockedEditFieldIds.includes(inputId);
+      const inputGroup = input.closest('.input-group');
+      input.disabled = isLocked;
+      if (inputGroup) {
+        inputGroup.classList.toggle('is-locked-group', isLocked);
+      }
+    });
+  }
+
+  // Menyiapkan edit tooltips.
+  function initEditTooltips() {
+    if (!elements.editModalEl || typeof bootstrap?.Tooltip !== 'function') return;
+
+    disposeEditTooltips();
+    applyEditFieldTooltips();
+
+    elements.editModalEl
+      .querySelectorAll('[data-bs-toggle="tooltip"]')
+      .forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (node) => {
+        editModalTooltipInstances.push(
+          new bootstrap.Tooltip(node, {
+            trigger: 'hover focus',
+            container: 'body'
+          })
+        );
+      });
+  }
+
+  // Mengatur follow up mode.
+  function setFollowUpMode(isActive, options = {}) {
+    const {
+      clearMessage = false,
+      clearSelection = false,
+      keepProgress = false
+    } = options;
+
+    if (elements.filterNama) elements.filterNama.disabled = isActive;
+    if (elements.filterButton) elements.filterButton.disabled = isActive;
+
+    if (elements.normalToolbar)
+      elements.normalToolbar.classList.toggle('sembunyikan', isActive);
+    if (elements.followUpToolbar)
+      elements.followUpToolbar.classList.toggle('sembunyikan', !isActive);
+    if (elements.messageBox)
+      elements.messageBox.style.display = isActive ? 'block' : 'none';
+
+    elements.tableBody
+      ?.querySelectorAll('.pendaftaranRowCheckbox')
+      .forEach((checkbox) => {
+        checkbox.classList.toggle('d-none', !isActive);
+        if (!isActive && clearSelection) checkbox.checked = false;
+      });
+
+    elements.tableBody?.querySelectorAll('.pendaftaranActionIcon').forEach((icon) => {
+      icon.classList.toggle('disabled-action', isActive || userLevel === 'User');
+    });
+
+    if (!isActive) {
+      if (clearMessage && elements.waMessage) elements.waMessage.value = '';
+      if (clearSelection && elements.checkAll) elements.checkAll.checked = false;
+      if (!keepProgress) resetWaProgress();
+    }
+  }
+
+  // Menampilkan tabel baris.
+  function renderTableRows(rows, emptyMessage) {
+    if (!elements.tableBody) return;
+
+    elements.tableBody.innerHTML = '';
+    pendaftaranRecords = new Map();
+
+    if (!rows.length) {
+      elements.tableBody.innerHTML = `<tr><td colspan="26">${escapeHtml(emptyMessage)}</td></tr>`;
+      return;
     }
 
-    function fetchJsonp(action, params = {}) {
-        return new Promise((resolve) => {
-            const callbackName = `pendaftaran_cb_${action}_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
-            const script = document.createElement('script');
-            const query = new URLSearchParams({ action, callback: callbackName, ...params });
+    rows.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (record) => {
+      pendaftaranRecords.set(String(record.rowIndex), record);
 
-            script.onerror = () => {
-                cleanupJsonp(script, callbackName);
-                resolve({ status: 'error', message: 'Gagal menghubungi server' });
-            };
-
-            window[callbackName] = (response) => {
-                cleanupJsonp(script, callbackName);
-                resolve(response || { status: 'error', message: 'Respons server pendaftaran kosong.' });
-            };
-
-            script.src = `${URL_dbDaftarBeratideal}?${query.toString()}`;
-            document.body.appendChild(script);
-        });
-    }
-
-    function showLoading(show) {
-        if (!elements.loadingOverlay) return;
-        elements.loadingOverlay.style.display = show ? 'flex' : 'none';
-    }
-
-    function showPesan(type, message, duration = 3000) {
-        if (!elements.pesanBox || !elements.pesanIcon || !elements.pesanText) return;
-
-        elements.pesanBox.className = 'notification-message';
-        elements.pesanIcon.className = 'pesan-notif-icon';
-
-        if (type === 'error') {
-            elements.pesanBox.classList.add('notification-error');
-            elements.pesanIcon.classList.add('fas', 'fa-times-circle');
-        } else if (type === 'success') {
-            elements.pesanBox.classList.add('notification-success');
-            elements.pesanIcon.classList.add('fas', 'fa-check-circle');
-        } else {
-            elements.pesanBox.classList.add('notification-warning');
-            elements.pesanIcon.classList.add('fas', 'fa-exclamation-circle');
-        }
-
-        elements.pesanText.textContent = message;
-        elements.pesanBox.style.display = 'flex';
-        setTimeout(() => {
-            elements.pesanBox.style.display = 'none';
-        }, duration);
-    }
-
-    function showPesanEdit(type, message, duration = 2500) {
-        if (!elements.editNotifBox || !elements.editNotifIcon || !elements.editNotifText) return;
-
-        elements.editNotifBox.className = 'notification-message modal-user-message';
-        elements.editNotifIcon.className = 'pesan-notif-icon me-2';
-
-        if (type === 'error') {
-            elements.editNotifBox.classList.add('notification-error');
-            elements.editNotifIcon.classList.add('fas', 'fa-times-circle');
-        } else if (type === 'success') {
-            elements.editNotifBox.classList.add('notification-success');
-            elements.editNotifIcon.classList.add('fas', 'fa-check-circle');
-        } else {
-            elements.editNotifBox.classList.add('notification-warning');
-            elements.editNotifIcon.classList.add('fas', 'fa-exclamation-circle');
-        }
-
-        elements.editNotifText.textContent = message;
-        elements.editNotifBox.style.display = 'flex';
-        setTimeout(() => {
-            elements.editNotifBox.style.display = 'none';
-        }, duration);
-    }
-
-    function resetWaProgress() {
-        if (!elements.progressContainer || !elements.progressBar) return;
-        elements.progressContainer.style.display = 'none';
-        elements.progressBar.style.width = '0%';
-        elements.progressBar.textContent = '0%';
-        elements.progressBar.setAttribute('aria-valuenow', '0');
-    }
-
-    function disposeEditTooltips() {
-        editModalTooltipInstances.forEach((tooltip) => tooltip.dispose());
-        editModalTooltipInstances = [];
-    }
-
-    function applyEditFieldTooltips() {
-        Object.entries(editFieldTooltips).forEach(([inputId, tooltipText]) => {
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            const inputGroup = input.closest('.input-group');
-            const prefix = inputGroup ? inputGroup.querySelector('.input-group-text') : null;
-
-            input.removeAttribute('title');
-            input.removeAttribute('data-bs-toggle');
-            input.removeAttribute('data-bs-placement');
-
-            if (inputGroup) {
-                inputGroup.removeAttribute('title');
-                inputGroup.removeAttribute('data-bs-toggle');
-                inputGroup.removeAttribute('data-bs-placement');
-                inputGroup.removeAttribute('tabindex');
-            }
-
-            if (prefix) {
-                prefix.removeAttribute('title');
-                prefix.removeAttribute('data-bs-toggle');
-                prefix.removeAttribute('data-bs-placement');
-            }
-
-            if (input.disabled) {
-                if (inputGroup) {
-                    inputGroup.setAttribute('title', tooltipText);
-                    inputGroup.setAttribute('data-bs-toggle', 'tooltip');
-                    inputGroup.setAttribute('data-bs-placement', 'top');
-                    inputGroup.setAttribute('tabindex', '0');
-                }
-            } else {
-                input.setAttribute('title', tooltipText);
-                input.setAttribute('data-bs-toggle', 'tooltip');
-                input.setAttribute('data-bs-placement', 'top');
-            }
-        });
-    }
-
-    function applyLockedEditFields() {
-        fieldMap.forEach(([, inputId]) => {
-            const input = document.getElementById(inputId);
-            if (!input) return;
-
-            const isLocked = lockedEditFieldIds.includes(inputId);
-            const inputGroup = input.closest('.input-group');
-            input.disabled = isLocked;
-            if (inputGroup) {
-                inputGroup.classList.toggle('is-locked-group', isLocked);
-            }
-        });
-    }
-
-    function initEditTooltips() {
-        if (!elements.editModalEl || typeof bootstrap?.Tooltip !== 'function') return;
-
-        disposeEditTooltips();
-        applyEditFieldTooltips();
-
-        elements.editModalEl.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((node) => {
-            editModalTooltipInstances.push(new bootstrap.Tooltip(node, {
-                trigger: 'hover focus',
-                container: 'body'
-            }));
-        });
-    }
-
-    function setFollowUpMode(isActive, options = {}) {
-        const { clearMessage = false, clearSelection = false, keepProgress = false } = options;
-
-        if (elements.filterNama) elements.filterNama.disabled = isActive;
-        if (elements.filterButton) elements.filterButton.disabled = isActive;
-
-        if (elements.normalToolbar) elements.normalToolbar.classList.toggle('sembunyikan', isActive);
-        if (elements.followUpToolbar) elements.followUpToolbar.classList.toggle('sembunyikan', !isActive);
-        if (elements.messageBox) elements.messageBox.style.display = isActive ? 'block' : 'none';
-
-        elements.tableBody?.querySelectorAll('.pendaftaranRowCheckbox').forEach((checkbox) => {
-            checkbox.classList.toggle('d-none', !isActive);
-            if (!isActive && clearSelection) checkbox.checked = false;
-        });
-
-        elements.tableBody?.querySelectorAll('.pendaftaranActionIcon').forEach((icon) => {
-            icon.classList.toggle('disabled-action', isActive || userLevel === 'User');
-        });
-
-        if (!isActive) {
-            if (clearMessage && elements.waMessage) elements.waMessage.value = '';
-            if (clearSelection && elements.checkAll) elements.checkAll.checked = false;
-            if (!keepProgress) resetWaProgress();
-        }
-    }
-
-    function renderTableRows(rows, emptyMessage) {
-        if (!elements.tableBody) return;
-
-        elements.tableBody.innerHTML = '';
-        pendaftaranRecords = new Map();
-
-        if (!rows.length) {
-            elements.tableBody.innerHTML = `<tr><td colspan="26">${escapeHtml(emptyMessage)}</td></tr>`;
-            return;
-        }
-
-        rows.forEach((record) => {
-            pendaftaranRecords.set(String(record.rowIndex), record);
-
-            const disabledClass = userLevel === 'User' ? 'disabled-action' : '';
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
+      const disabledClass = userLevel === 'User' ? 'disabled-action' : '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
                 <td>
                     <input
                         type="checkbox"
@@ -386,152 +430,176 @@
                 </td>
             `;
 
-            elements.tableBody.appendChild(tr);
-        });
+      elements.tableBody.appendChild(tr);
+    });
+  }
+
+  // Memuat pendaftaran tabel data.
+  async function loadPendaftaranTableData() {
+    showLoading(true);
+    const filterValue = elements.filterNama ? elements.filterNama.value.trim() : '';
+    const response = await fetchJsonp('getDataPendaftaran', { filter: filterValue });
+
+    if (!response || response.status !== 'success' || !Array.isArray(response.data)) {
+      renderTableRows([], 'Gagal memuat data pendaftaran.');
+      showPesan(
+        'error',
+        `ERROR : ${response && response.message ? response.message : 'Data tidak valid dari server.'}`,
+        5000
+      );
+      showLoading(false);
+      return;
     }
 
-    async function loadPendaftaranTableData() {
-        showLoading(true);
-        const filterValue = elements.filterNama ? elements.filterNama.value.trim() : '';
-        const response = await fetchJsonp('getDataPendaftaran', { filter: filterValue });
+    if (response.data.length === 0) {
+      renderTableRows([], 'Tidak ada data pendaftaran.');
+    } else {
+      const normalizedFilter = normalizeKeyword(filterValue);
+      const filteredRows = !normalizedFilter
+        ? response.data
+        : response.data.filter((row) =>
+            normalizeKeyword(row.nama).includes(normalizedFilter)
+          );
 
-        if (!response || response.status !== 'success' || !Array.isArray(response.data)) {
-            renderTableRows([], 'Gagal memuat data pendaftaran.');
-            showPesan('error', `ERROR : ${(response && response.message) ? response.message : 'Data tidak valid dari server.'}`, 5000);
-            showLoading(false);
-            return;
-        }
-
-        if (response.data.length === 0) {
-            renderTableRows([], 'Tidak ada data pendaftaran.');
-        } else {
-            const normalizedFilter = normalizeKeyword(filterValue);
-            const filteredRows = !normalizedFilter
-                ? response.data
-                : response.data.filter((row) => normalizeKeyword(row.nama).includes(normalizedFilter));
-
-            if (!filteredRows.length) {
-                renderTableRows([], 'Data dengan nama tersebut tidak ditemukan.');
-                showPesan('warning', 'PERHATIAN : Data dengan nama tersebut tidak ditemukan.', 4000);
-            } else {
-                renderTableRows(filteredRows, 'Tidak ada data pendaftaran.');
-            }
-        }
-
-        showLoading(false);
+      if (!filteredRows.length) {
+        renderTableRows([], 'Data dengan nama tersebut tidak ditemukan.');
+        showPesan(
+          'warning',
+          'PERHATIAN : Data dengan nama tersebut tidak ditemukan.',
+          4000
+        );
+      } else {
+        renderTableRows(filteredRows, 'Tidak ada data pendaftaran.');
+      }
     }
 
-    function buildViewTableRow(label, value) {
-        return `<tr><th>${escapeHtml(label)}</th><td>${value || '-'}</td></tr>`;
-    }
+    showLoading(false);
+  }
 
-    function buildViewDetailItem(label, value) {
-        return `
+  // Menyusun view tabel baris.
+  function buildViewTableRow(label, value) {
+    return `<tr><th>${escapeHtml(label)}</th><td>${value || '-'}</td></tr>`;
+  }
+
+  // Menyusun view rincian barang.
+  function buildViewDetailItem(label, value) {
+    return `
             <div class="pendaftaran-view-item">
                 <div class="pendaftaran-view-label">${escapeHtml(label)}</div>
                 <div class="pendaftaran-view-value">${value || '-'}</div>
             </div>
         `;
+  }
+
+  // Menampilkan tautan if url.
+  function renderLinkIfUrl(value) {
+    const safeValue = escapeHtml(value);
+    if (!value || String(value).trim() === 'PENDING') return escapeHtml(value || '-');
+    if (/^https?:\/\//i.test(String(value).trim())) {
+      return `<a href="${escapeAttr(value)}" target="_blank" rel="noopener noreferrer">${safeValue}</a>`;
+    }
+    return safeValue;
+  }
+
+  // Menyeragamkan gambar url.
+  function normalizeImageUrl(value) {
+    const rawValue = String(value || '').trim();
+    if (!rawValue || rawValue === 'PENDING') return '';
+
+    const driveFileMatch = rawValue.match(/\/file\/d\/([^/]+)/i);
+    if (driveFileMatch && driveFileMatch[1]) {
+      return driveFileMatch[1];
     }
 
-    function renderLinkIfUrl(value) {
-        const safeValue = escapeHtml(value);
-        if (!value || String(value).trim() === 'PENDING') return escapeHtml(value || '-');
-        if (/^https?:\/\//i.test(String(value).trim())) {
-            return `<a href="${escapeAttr(value)}" target="_blank" rel="noopener noreferrer">${safeValue}</a>`;
-        }
-        return safeValue;
+    const driveIdMatch = rawValue.match(/[?&]id=([^&]+)/i);
+    if (driveIdMatch && driveIdMatch[1]) {
+      return driveIdMatch[1];
     }
 
-    function normalizeImageUrl(value) {
-        const rawValue = String(value || '').trim();
-        if (!rawValue || rawValue === 'PENDING') return '';
+    return /^https?:\/\//i.test(rawValue) ? rawValue : rawValue;
+  }
 
-        const driveFileMatch = rawValue.match(/\/file\/d\/([^/]+)/i);
-        if (driveFileMatch && driveFileMatch[1]) {
-            return driveFileMatch[1];
-        }
+  // Mengambil gambar pratinjau sources.
+  function getImagePreviewSources(value) {
+    const normalizedValue = normalizeImageUrl(value);
+    if (!normalizedValue) return [];
 
-        const driveIdMatch = rawValue.match(/[?&]id=([^&]+)/i);
-        if (driveIdMatch && driveIdMatch[1]) {
-            return driveIdMatch[1];
-        }
-
-        return /^https?:\/\//i.test(rawValue) ? rawValue : rawValue;
+    if (/^https?:\/\//i.test(normalizedValue)) {
+      return [normalizedValue];
     }
 
-    function getImagePreviewSources(value) {
-        const normalizedValue = normalizeImageUrl(value);
-        if (!normalizedValue) return [];
+    return [
+      `https://drive.google.com/thumbnail?id=${normalizedValue}&sz=w1600`,
+      `https://drive.google.com/uc?export=view&id=${normalizedValue}`,
+      `https://lh3.googleusercontent.com/d/${normalizedValue}=w1600`
+    ];
+  }
 
-        if (/^https?:\/\//i.test(normalizedValue)) {
-            return [normalizedValue];
-        }
-
-        return [
-            `https://drive.google.com/thumbnail?id=${normalizedValue}&sz=w1600`,
-            `https://drive.google.com/uc?export=view&id=${normalizedValue}`,
-            `https://lh3.googleusercontent.com/d/${normalizedValue}=w1600`
-        ];
+  // Membuka gambar zoom dialog.
+  function openImageZoomModal(src, title) {
+    if (!elements.imageZoomTarget || !pendaftaranImageZoomModal) return;
+    elements.imageZoomTarget.src = src || '';
+    elements.imageZoomTarget.alt = title || 'Preview Bukti';
+    if (elements.imageZoomTitle && title) {
+      elements.imageZoomTitle.textContent = title;
     }
+    pendaftaranImageZoomModal.show();
+  }
 
-    function openImageZoomModal(src, title) {
-        if (!elements.imageZoomTarget || !pendaftaranImageZoomModal) return;
-        elements.imageZoomTarget.src = src || '';
-        elements.imageZoomTarget.alt = title || 'Preview Bukti';
-        if (elements.imageZoomTitle && title) {
-            elements.imageZoomTitle.textContent = title;
-        }
-        pendaftaranImageZoomModal.show();
-    }
+  // Menghubungkan proof pratinjau interactions.
+  function bindProofPreviewInteractions() {
+    elements.viewModalBody
+      ?.querySelectorAll('.pendaftaran-proof-image')
+      .forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (img) => {
+        img.addEventListener('error', /* Menangani gambar kesalahan. */ function handleImageError() {
+          const sources = String(this.dataset.fallbackSources || '')
+            .split('||')
+            .map((item) => item.trim())
+            .filter(Boolean);
+          const nextIndex = Number(this.dataset.fallbackIndex || '0') + 1;
 
-    function bindProofPreviewInteractions() {
-        elements.viewModalBody?.querySelectorAll('.pendaftaran-proof-image').forEach((img) => {
-            img.addEventListener('error', function handleImageError() {
-                const sources = String(this.dataset.fallbackSources || '')
-                    .split('||')
-                    .map((item) => item.trim())
-                    .filter(Boolean);
-                const nextIndex = Number(this.dataset.fallbackIndex || '0') + 1;
+          if (nextIndex < sources.length) {
+            this.dataset.fallbackIndex = String(nextIndex);
+            this.src = sources[nextIndex];
+            return;
+          }
 
-                if (nextIndex < sources.length) {
-                    this.dataset.fallbackIndex = String(nextIndex);
-                    this.src = sources[nextIndex];
-                    return;
-                }
-
-                const wrapper = this.closest('.pendaftaran-proof-preview');
-                if (wrapper) {
-                    wrapper.innerHTML = `
+          const wrapper = this.closest('.pendaftaran-proof-preview');
+          if (wrapper) {
+            wrapper.innerHTML = `
                         <div class="pendaftaran-proof-empty">${escapeHtml(this.dataset.previewTitle || 'Preview Bukti')} tidak bisa ditampilkan</div>
                     `;
-                }
-            });
+          }
         });
+      });
 
-        elements.viewModalBody?.querySelectorAll('[data-preview-src]').forEach((trigger) => {
-            trigger.addEventListener('click', () => {
-                const previewSrc = trigger.getAttribute('data-preview-src') || '';
-                const previewTitle = trigger.getAttribute('data-preview-title') || 'Preview Gambar';
-                if (previewSrc) {
-                    openImageZoomModal(previewSrc, previewTitle);
-                }
-            });
+    elements.viewModalBody
+      ?.querySelectorAll('[data-preview-src]')
+      .forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (trigger) => {
+        trigger.addEventListener('click', /* Menangani peristiwa click saat dipicu pengguna atau halaman. */ () => {
+          const previewSrc = trigger.getAttribute('data-preview-src') || '';
+          const previewTitle =
+            trigger.getAttribute('data-preview-title') || 'Preview Gambar';
+          if (previewSrc) {
+            openImageZoomModal(previewSrc, previewTitle);
+          }
         });
-    }
+      });
+  }
 
-    function renderImagePreview(value, label) {
-        const previewSources = getImagePreviewSources(value);
-        const previewUrl = previewSources[0] || '';
-        if (!previewUrl) {
-            return `
+  // Menampilkan gambar pratinjau.
+  function renderImagePreview(value, label) {
+    const previewSources = getImagePreviewSources(value);
+    const previewUrl = previewSources[0] || '';
+    if (!previewUrl) {
+      return `
                 <div class="pendaftaran-proof-preview is-empty">
                     <div class="pendaftaran-proof-empty">${escapeHtml(label)}: ${escapeHtml(value || 'Belum ada gambar')}</div>
                 </div>
             `;
-        }
+    }
 
-        return `
+    return `
             <div class="pendaftaran-proof-preview">
                 <button type="button" class="pendaftaran-proof-button" data-preview-src="${escapeAttr(previewUrl)}" data-preview-title="${escapeAttr(label)}">
                     <img
@@ -545,21 +613,25 @@
                 </button>
             </div>
         `;
+  }
+
+  // Membuka view dialog.
+  async function openViewModal(rowIndex) {
+    showLoading(true);
+    const response = await fetchJsonp('getSingleDataPendaftaran', { rowIndex });
+
+    if (!response || response.status !== 'success' || !response.data) {
+      showPesan(
+        'warning',
+        `PERHATIAN : ${response && response.message ? response.message : 'Detail data tidak ditemukan.'}`
+      );
+      showLoading(false);
+      return;
     }
 
-    async function openViewModal(rowIndex) {
-        showLoading(true);
-        const response = await fetchJsonp('getSingleDataPendaftaran', { rowIndex });
-
-        if (!response || response.status !== 'success' || !response.data) {
-            showPesan('warning', `PERHATIAN : ${(response && response.message) ? response.message : 'Detail data tidak ditemukan.'}`);
-            showLoading(false);
-            return;
-        }
-
-        const data = response.data;
-        if (elements.viewModalBody) {
-            elements.viewModalBody.innerHTML = `
+    const data = response.data;
+    if (elements.viewModalBody) {
+      elements.viewModalBody.innerHTML = `
                 <div class="pendaftaran-view-layout">
                     <section class="pendaftaran-view-section">
                         <h6 class="pendaftaran-view-title"><i class="fas fa-receipt me-2"></i>Data Pesanan</h6>
@@ -612,302 +684,342 @@
                     </section>
                 </div>
             `;
-            bindProofPreviewInteractions();
-        }
+      bindProofPreviewInteractions();
+    }
 
-        pendaftaranViewModal?.show();
+    pendaftaranViewModal?.show();
+    showLoading(false);
+  }
+
+  // Membuka edit dialog.
+  function openEditModal(rowIndex) {
+    const record = pendaftaranRecords.get(String(rowIndex));
+    if (!record) {
+      showPesan('warning', 'PERHATIAN : Data pendaftaran tidak ditemukan.');
+      return;
+    }
+
+    const rowInput = document.getElementById('pendaftaranEditRowIndex');
+    if (rowInput) rowInput.value = record.rowIndex;
+
+    fieldMap.forEach(([field, inputId]) => {
+      const input = document.getElementById(inputId);
+      if (input) input.value = record[field] || '';
+    });
+
+    applyLockedEditFields();
+    pendaftaranEditModal?.show();
+  }
+
+  // Menyimpan perubahan.
+  function saveChanges() {
+    const rowInput = document.getElementById('pendaftaranEditRowIndex');
+    if (!rowInput || !rowInput.value) {
+      showPesanEdit('error', 'ERROR : Baris data pendaftaran tidak valid.');
+      return;
+    }
+
+    const payload = {
+      action: 'editDataPendaftaran',
+      rowIndex: rowInput.value
+    };
+
+    fieldMap.forEach(([field, inputId]) => {
+      const input = document.getElementById(inputId);
+      payload[field] = input ? input.value : '';
+    });
+
+    showLoading(true);
+    fetch(URL_dbDaftarBeratideal, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    }).finally(() => {
+      showPesanEdit('success', 'BERHASIL : menyimpan data pendaftaran');
+      setTimeout(() => {
+        pendaftaranEditModal?.hide();
         showLoading(false);
+        setTimeout(loadPendaftaranTableData, 500);
+      }, 700);
+    });
+  }
+
+  // Menghapus baris.
+  async function deleteRow(rowIndex) {
+    const confirmed =
+      typeof showConfirm === 'function'
+        ? await showConfirm(
+            'Anda yakin ingin menghapus data pendaftaran ini?',
+            'Konfirmasi Hapus'
+          )
+        : window.confirm('Anda yakin ingin menghapus data pendaftaran ini?');
+
+    if (!confirmed) return;
+
+    showLoading(true);
+    fetch(URL_dbDaftarBeratideal, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'deleteDataPendaftaran',
+        rowIndex: rowIndex
+      })
+    }).finally(() => {
+      showPesan('warning', 'PERHATIAN : data pendaftaran berhasil dihapus');
+      setTimeout(() => {
+        showLoading(false);
+        loadPendaftaranTableData();
+      }, 500);
+    });
+  }
+
+  // Mengirim wa massal.
+  function sendWaMassal() {
+    const messageTemplate = elements.waMessage ? elements.waMessage.value.trim() : '';
+    if (!messageTemplate) {
+      showPesan('warning', 'PERHATIAN : Silahkan isi pesan FollowUp');
+      return;
     }
 
-    function openEditModal(rowIndex) {
-        const record = pendaftaranRecords.get(String(rowIndex));
-        if (!record) {
-            showPesan('warning', 'PERHATIAN : Data pendaftaran tidak ditemukan.');
-            return;
-        }
+    const selectedRows = Array.from(
+      elements.tableBody?.querySelectorAll('.pendaftaranRowCheckbox:checked') || []
+    ).map((checkbox) => ({
+      nama: checkbox.dataset.nama || '',
+      nomor: checkbox.dataset.nomor || '',
+      sponsor: checkbox.dataset.sponsor || ''
+    }));
 
-        const rowInput = document.getElementById('pendaftaranEditRowIndex');
-        if (rowInput) rowInput.value = record.rowIndex;
-
-        fieldMap.forEach(([field, inputId]) => {
-            const input = document.getElementById(inputId);
-            if (input) input.value = record[field] || '';
-        });
-
-        applyLockedEditFields();
-        pendaftaranEditModal?.show();
+    if (!selectedRows.length) {
+      showPesan(
+        'warning',
+        'PERHATIAN : Pilih minimal satu record untuk mengirim pesan follow up'
+      );
+      return;
     }
 
-    function saveChanges() {
-        const rowInput = document.getElementById('pendaftaranEditRowIndex');
-        if (!rowInput || !rowInput.value) {
-            showPesanEdit('error', 'ERROR : Baris data pendaftaran tidak valid.');
-            return;
-        }
+    if (!elements.progressContainer || !elements.progressBar) return;
 
-        const payload = {
-            action: 'editDataPendaftaran',
-            rowIndex: rowInput.value
-        };
+    elements.progressBar.style.width = '0%';
+    elements.progressBar.textContent = `0 dari ${selectedRows.length}`;
+    elements.progressBar.setAttribute('aria-valuenow', '0');
+    elements.progressContainer.style.display = 'block';
 
-        fieldMap.forEach(([field, inputId]) => {
-            const input = document.getElementById(inputId);
-            payload[field] = input ? input.value : '';
-        });
+    if (elements.filterNama) elements.filterNama.disabled = true;
+    if (elements.filterButton) elements.filterButton.disabled = true;
+    if (elements.sendWaButton) elements.sendWaButton.disabled = true;
+    if (elements.cancelButton) elements.cancelButton.disabled = true;
 
-        showLoading(true);
-        fetch(URL_dbDaftarBeratideal, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify(payload)
-        }).finally(() => {
-            showPesanEdit('success', 'BERHASIL : menyimpan data pendaftaran');
-            setTimeout(() => {
-                pendaftaranEditModal?.hide();
-                showLoading(false);
-                setTimeout(loadPendaftaranTableData, 500);
-            }, 700);
-        });
-    }
+    let completedCount = 0;
+    let failedCount = 0;
+    const failedRecipients = [];
 
-    async function deleteRow(rowIndex) {
-        const confirmed = typeof showConfirm === 'function'
-            ? await showConfirm('Anda yakin ingin menghapus data pendaftaran ini?', 'Konfirmasi Hapus')
-            : window.confirm('Anda yakin ingin menghapus data pendaftaran ini?');
+    selectedRows.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (row, index) => {
+      setTimeout(/* Menjalankan langkah berikut setelah jeda. */ () => {
+        const message = messageTemplate
+          .replace(/\{nama\}/g, row.nama)
+          .replace(/\{sponsor\}/g, row.sponsor);
 
-        if (!confirmed) return;
-
-        showLoading(true);
-        fetch(URL_dbDaftarBeratideal, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({
-                action: 'deleteDataPendaftaran',
-                rowIndex: rowIndex
-            })
-        }).finally(() => {
-            showPesan('warning', 'PERHATIAN : data pendaftaran berhasil dihapus');
-            setTimeout(() => {
-                showLoading(false);
-                loadPendaftaranTableData();
-            }, 500);
-        });
-    }
-
-    function sendWaMassal() {
-        const messageTemplate = elements.waMessage ? elements.waMessage.value.trim() : '';
-        if (!messageTemplate) {
-            showPesan('warning', 'PERHATIAN : Silahkan isi pesan FollowUp');
-            return;
-        }
-
-        const selectedRows = Array.from(elements.tableBody?.querySelectorAll('.pendaftaranRowCheckbox:checked') || []).map((checkbox) => ({
-            nama: checkbox.dataset.nama || '',
-            nomor: checkbox.dataset.nomor || '',
-            sponsor: checkbox.dataset.sponsor || ''
-        }));
-
-        if (!selectedRows.length) {
-            showPesan('warning', 'PERHATIAN : Pilih minimal satu record untuk mengirim pesan follow up');
-            return;
-        }
-
-        if (!elements.progressContainer || !elements.progressBar) return;
-
-        elements.progressBar.style.width = '0%';
-        elements.progressBar.textContent = `0 dari ${selectedRows.length}`;
-        elements.progressBar.setAttribute('aria-valuenow', '0');
-        elements.progressContainer.style.display = 'block';
-
-        if (elements.filterNama) elements.filterNama.disabled = true;
-        if (elements.filterButton) elements.filterButton.disabled = true;
-        if (elements.sendWaButton) elements.sendWaButton.disabled = true;
-        if (elements.cancelButton) elements.cancelButton.disabled = true;
-
-        let completedCount = 0;
-        let failedCount = 0;
-        const failedRecipients = [];
-
-        selectedRows.forEach((row, index) => {
-            setTimeout(() => {
-                const message = messageTemplate
-                    .replace(/\{nama\}/g, row.nama)
-                    .replace(/\{sponsor\}/g, row.sponsor);
-
-                fetchJsonp('sendFollowUpWAPendaftaran', {
-                    target: row.nomor,
-                    message: message
-                }).then((response) => {
-                    if (!response || response.status !== 'success') {
-                        failedCount++;
-                        failedRecipients.push(`${row.nama} (${row.nomor})`);
-                    }
-                }).finally(() => {
-                    completedCount++;
-                    const progress = Math.round((completedCount / selectedRows.length) * 100);
-                    elements.progressBar.style.width = `${progress}%`;
-                    elements.progressBar.textContent = `${completedCount} dari ${selectedRows.length}`;
-                    elements.progressBar.setAttribute('aria-valuenow', String(progress));
-
-                    if (completedCount === selectedRows.length) {
-                        elements.progressBar.style.width = '100%';
-                        elements.progressBar.textContent = failedCount === 0
-                            ? '100%'
-                            : `Sukses ${selectedRows.length - failedCount}, Gagal ${failedCount}`;
-                        elements.progressBar.setAttribute('aria-valuenow', '100');
-
-                        setTimeout(() => {
-                            if (elements.sendWaButton) elements.sendWaButton.disabled = false;
-                            if (elements.cancelButton) elements.cancelButton.disabled = false;
-
-                            if (failedCount === 0) {
-                                showPesan('success', 'BERHASIL : mengirim seluruh pesan WA pendaftaran');
-                                setFollowUpMode(false, { clearMessage: true, clearSelection: true });
-                                if (elements.filterNama) elements.filterNama.value = '';
-                            } else {
-                                showPesan('warning', `PERHATIAN : ${failedCount} pesan WA gagal dikirim. Silahkan cek console browser.`, 5000);
-                                console.warn('Daftar FollowUp pendaftaran gagal:', failedRecipients);
-                            }
-                        }, 3000);
-                    }
-                });
-            }, index * 2500);
-        });
-    }
-
-    function exportToCsv() {
-        if (!elements.table) return;
-
-        const rows = [];
-        const headerCells = Array.from(elements.table.tHead.rows[0].cells).slice(1, -1);
-        rows.push(headerCells.map((cell) => `"${String(cell.innerText).replace(/"/g, '""')}"`).join(','));
-
-        Array.from(elements.table.tBodies[0].rows).forEach((row) => {
-            if (row.cells.length <= 2) return;
-            const rowData = Array.from(row.cells).slice(1, -1).map((cell) => `"${String(cell.innerText).replace(/"/g, '""')}"`);
-            rows.push(rowData.join(','));
-        });
-
-        const csvContent = `data:text/csv;charset=utf-8,${rows.join('\n')}`;
-        const link = document.createElement('a');
-        link.setAttribute('href', encodeURI(csvContent));
-        link.setAttribute('download', 'DataPendaftaran.csv');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showPesan('success', 'BERHASIL : mengekspor data pendaftaran');
-    }
-
-    function handleTableAction(event) {
-        const actionLink = event.target.closest('[data-action]');
-        if (!actionLink || !elements.tableBody?.contains(actionLink)) return;
-
-        event.preventDefault();
-        if (actionLink.classList.contains('disabled-action')) return;
-
-        const rowIndex = actionLink.dataset.rowIndex;
-        const action = actionLink.dataset.action;
-
-        if (action === 'view') {
-            openViewModal(rowIndex);
-        } else if (action === 'edit') {
-            openEditModal(rowIndex);
-        } else if (action === 'delete') {
-            deleteRow(rowIndex);
-        }
-    }
-
-    function initPendaftaranUI() {
-        if (pendaftaranUiInitialized) return;
-        pendaftaranUiInitialized = true;
-
-        if (elements.filterButton) {
-            elements.filterButton.addEventListener('click', loadPendaftaranTableData);
-        }
-
-        if (elements.filterNama) {
-            elements.filterNama.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter') {
-                    event.preventDefault();
-                    loadPendaftaranTableData();
-                }
-            });
-        }
-
-        if (elements.startButton) {
-            elements.startButton.addEventListener('click', () => setFollowUpMode(true));
-        }
-
-        if (elements.cancelButton) {
-            elements.cancelButton.addEventListener('click', () => setFollowUpMode(false, { clearMessage: true, clearSelection: true }));
-        }
-
-        if (elements.checkAll) {
-            elements.checkAll.addEventListener('change', function() {
-                elements.tableBody?.querySelectorAll('.pendaftaranRowCheckbox').forEach((checkbox) => {
-                    checkbox.checked = this.checked;
-                });
-            });
-        }
-
-        if (elements.sendWaButton) {
-            elements.sendWaButton.addEventListener('click', sendWaMassal);
-        }
-
-        if (elements.exportButton) {
-            elements.exportButton.addEventListener('click', exportToCsv);
-        }
-
-        if (elements.saveButton) {
-            elements.saveButton.addEventListener('click', saveChanges);
-        }
-
-        if (elements.tableBody) {
-            elements.tableBody.addEventListener('click', handleTableAction);
-        }
-       
-        // ===== PERBAIKAN: Inisialisasi Tooltip untuk Modal Edit Pendaftaran =====
-        if (elements.editModalEl) {
-            elements.editModalEl.addEventListener('shown.bs.modal', function() {
-                console.log('Pendaftaran Modal shown - panggil initModalTooltips');
-                if (typeof initEditTooltips === 'function') initEditTooltips();
-                if (typeof initModalTooltips === 'function') {
-                    initModalTooltips(elements.editModalEl);
-                } else {
-                    console.error('initModalTooltips tidak ditemukan!');
-                }
-            });
-
-            elements.editModalEl.addEventListener('hidden.bs.modal', function() {
-                if (elements.editNotifBox) elements.editNotifBox.style.display = 'none';
-                if (typeof disposeEditTooltips === 'function') disposeEditTooltips();
-                if (typeof destroyModalTooltips === 'function') {
-                    destroyModalTooltips(elements.editModalEl);
-                }
-            });
-        }
-
-        // ===== Inisialisasi Emoji Picker untuk Pendaftaran =====
-        const pendaftaranEmojiButton = document.getElementById('pendaftaranEmojiPickerButton');
-        if (pendaftaranEmojiButton) {
-            if (!pendaftaranEmojiButton.hasAttribute('data-emoji-target')) {
-                pendaftaranEmojiButton.setAttribute('data-emoji-target', 'pendaftaranWaMessage');
+        fetchJsonp('sendFollowUpWAPendaftaran', {
+          target: row.nomor,
+          message: message
+        })
+          .then(/* Mengolah hasil setelah proses asinkron berhasil. */ (response) => {
+            if (!response || response.status !== 'success') {
+              failedCount++;
+              failedRecipients.push(`${row.nama} (${row.nomor})`);
             }
-            console.log('Pendaftaran Emoji button ready (menggunakan event delegation)');
+          })
+          .finally(() => {
+            completedCount++;
+            const progress = Math.round((completedCount / selectedRows.length) * 100);
+            elements.progressBar.style.width = `${progress}%`;
+            elements.progressBar.textContent = `${completedCount} dari ${selectedRows.length}`;
+            elements.progressBar.setAttribute('aria-valuenow', String(progress));
+
+            if (completedCount === selectedRows.length) {
+              elements.progressBar.style.width = '100%';
+              elements.progressBar.textContent =
+                failedCount === 0
+                  ? '100%'
+                  : `Sukses ${selectedRows.length - failedCount}, Gagal ${failedCount}`;
+              elements.progressBar.setAttribute('aria-valuenow', '100');
+
+              setTimeout(/* Menjalankan langkah berikut setelah jeda. */ () => {
+                if (elements.sendWaButton) elements.sendWaButton.disabled = false;
+                if (elements.cancelButton) elements.cancelButton.disabled = false;
+
+                if (failedCount === 0) {
+                  showPesan(
+                    'success',
+                    'BERHASIL : mengirim seluruh pesan WA pendaftaran'
+                  );
+                  setFollowUpMode(false, { clearMessage: true, clearSelection: true });
+                  if (elements.filterNama) elements.filterNama.value = '';
+                } else {
+                  showPesan(
+                    'warning',
+                    `PERHATIAN : ${failedCount} pesan WA gagal dikirim. Silahkan cek console browser.`,
+                    5000
+                  );
+                  console.warn('Daftar FollowUp pendaftaran gagal:', failedRecipients);
+                }
+              }, 3000);
+            }
+          });
+      }, index * 2500);
+    });
+  }
+
+  // Mengekspor ke csv.
+  function exportToCsv() {
+    if (!elements.table) return;
+
+    const rows = [];
+    const headerCells = Array.from(elements.table.tHead.rows[0].cells).slice(1, -1);
+    rows.push(
+      headerCells
+        .map((cell) => `"${String(cell.innerText).replace(/"/g, '""')}"`)
+        .join(',')
+    );
+
+    Array.from(elements.table.tBodies[0].rows).forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (row) => {
+      if (row.cells.length <= 2) return;
+      const rowData = Array.from(row.cells)
+        .slice(1, -1)
+        .map((cell) => `"${String(cell.innerText).replace(/"/g, '""')}"`);
+      rows.push(rowData.join(','));
+    });
+
+    const csvContent = `data:text/csv;charset=utf-8,${rows.join('\n')}`;
+    const link = document.createElement('a');
+    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute('download', 'DataPendaftaran.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showPesan('success', 'BERHASIL : mengekspor data pendaftaran');
+  }
+
+  // Menangani tabel action.
+  function handleTableAction(event) {
+    const actionLink = event.target.closest('[data-action]');
+    if (!actionLink || !elements.tableBody?.contains(actionLink)) return;
+
+    event.preventDefault();
+    if (actionLink.classList.contains('disabled-action')) return;
+
+    const rowIndex = actionLink.dataset.rowIndex;
+    const action = actionLink.dataset.action;
+
+    if (action === 'view') {
+      openViewModal(rowIndex);
+    } else if (action === 'edit') {
+      openEditModal(rowIndex);
+    } else if (action === 'delete') {
+      deleteRow(rowIndex);
+    }
+  }
+
+  // Menyiapkan pendaftaran UI.
+  function initPendaftaranUI() {
+    if (pendaftaranUiInitialized) return;
+    pendaftaranUiInitialized = true;
+
+    if (elements.filterButton) {
+      elements.filterButton.addEventListener('click', loadPendaftaranTableData);
+    }
+
+    if (elements.filterNama) {
+      elements.filterNama.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          loadPendaftaranTableData();
         }
-
-        // Tooltip diinisialisasi secara otomatis oleh jsLoadUrlPublic.js
-        console.log('Pendaftaran UI initialized');
+      });
     }
 
-    window.loadPendaftaranTableData = loadPendaftaranTableData;
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initPendaftaranUI, { once: true });
-    } else {
-        initPendaftaranUI();
+    if (elements.startButton) {
+      elements.startButton.addEventListener('click', () => setFollowUpMode(true));
     }
 
+    if (elements.cancelButton) {
+      elements.cancelButton.addEventListener('click', () =>
+        setFollowUpMode(false, { clearMessage: true, clearSelection: true })
+      );
+    }
+
+    if (elements.checkAll) {
+      elements.checkAll.addEventListener('change', /* Menangani peristiwa change saat dipicu pengguna atau halaman. */ function () {
+        elements.tableBody
+          ?.querySelectorAll('.pendaftaranRowCheckbox')
+          .forEach((checkbox) => {
+            checkbox.checked = this.checked;
+          });
+      });
+    }
+
+    if (elements.sendWaButton) {
+      elements.sendWaButton.addEventListener('click', sendWaMassal);
+    }
+
+    if (elements.exportButton) {
+      elements.exportButton.addEventListener('click', exportToCsv);
+    }
+
+    if (elements.saveButton) {
+      elements.saveButton.addEventListener('click', saveChanges);
+    }
+
+    if (elements.tableBody) {
+      elements.tableBody.addEventListener('click', handleTableAction);
+    }
+
+    // ===== PERBAIKAN: Inisialisasi Tooltip untuk Modal Edit Pendaftaran =====
+    if (elements.editModalEl) {
+      elements.editModalEl.addEventListener('shown.bs.modal', function () {
+        console.log('Pendaftaran Modal shown - panggil initModalTooltips');
+        if (typeof initEditTooltips === 'function') initEditTooltips();
+        if (typeof initModalTooltips === 'function') {
+          initModalTooltips(elements.editModalEl);
+        } else {
+          console.error('initModalTooltips tidak ditemukan!');
+        }
+      });
+
+      elements.editModalEl.addEventListener('hidden.bs.modal', function () {
+        if (elements.editNotifBox) elements.editNotifBox.style.display = 'none';
+        if (typeof disposeEditTooltips === 'function') disposeEditTooltips();
+        if (typeof destroyModalTooltips === 'function') {
+          destroyModalTooltips(elements.editModalEl);
+        }
+      });
+    }
+
+    // ===== Inisialisasi Emoji Picker untuk Pendaftaran =====
+    const pendaftaranEmojiButton = document.getElementById(
+      'pendaftaranEmojiPickerButton'
+    );
+    if (pendaftaranEmojiButton) {
+      if (!pendaftaranEmojiButton.hasAttribute('data-emoji-target')) {
+        pendaftaranEmojiButton.setAttribute(
+          'data-emoji-target',
+          'pendaftaranWaMessage'
+        );
+      }
+      console.log('Pendaftaran Emoji button ready (menggunakan event delegation)');
+    }
+
+    // Tooltip diinisialisasi secara otomatis oleh jsLoadUrlPublic.js
+    console.log('Pendaftaran UI initialized');
+  }
+
+  window.loadPendaftaranTableData = loadPendaftaranTableData;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPendaftaranUI, { once: true });
+  } else {
+    initPendaftaranUI();
+  }
 })();

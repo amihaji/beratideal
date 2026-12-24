@@ -1,3 +1,4 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
  * 02 / 15     Config.gs
@@ -19,9 +20,10 @@ const COL = [6, 17, 26, 28, 31, 49, 50, 51];
 
 // Urutan ini mengikuti pilihan tingkat aktivitas dengan indeks 0 sampai 4.
 const LEVELS = ['Sedikit/Tidak Olahraga',
-    'Olahraga ringan 1-3 hari/minggu',
-    'Olahraga moderat 3-5 hari/minggu',
-    'Olahraga berat 6-7 hari per minggu',
-    'Olahraga sangat aktif + Kegiatan fisik'];
+  'Olahraga ringan 1-3 hari/minggu',
+  'Olahraga moderat 3-5 hari/minggu',
+  'Olahraga berat 6-7 hari per minggu',
+  'Olahraga sangat aktif + Kegiatan fisik'
+];
 const userDB26 = '1oNOSh0L9HkXDpEXGMAZOVRMw7crMGWbuOKUu7f4sSqY';
 const deny30_ = 'User ID atau password salah, atau akses belum aktif.';

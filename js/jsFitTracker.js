@@ -1,3 +1,4 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /****************************************************************************
 APLIKASI BERATIDEAL
 - DATABASE : dbProgram (program, datakonsumen)
@@ -17,352 +18,366 @@ DATAKONSUMEN :
 /*****************************************
  * Load peserta data from Google Sheets
  *****************************************/
+// Memuat peserta dari sheets.
 async function loadPesertaFromSheets() {
-    try {
-        const response = await fetch(`${URL_dbProgram}?action=getPeserta`);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            return data.peserta || [];
-        } else {
-            throw new Error(data.error || 'Failed to load peserta data');
-        }
-    } catch (error) {
-        console.error('Error loading peserta from Google Sheets:', error);
-        // Return empty array when the endpoint is unavailable
-        return [];
+  try {
+    const response = await fetch(`${URL_dbProgram}?action=getPeserta`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (data.success) {
+      return data.peserta || [];
+    } else {
+      throw new Error(data.error || 'Failed to load peserta data');
+    }
+  } catch (error) {
+    console.error('Error loading peserta from Google Sheets:', error);
+    // Return empty array when the endpoint is unavailable
+    return [];
+  }
 }
 
 /**
  * Load programs data from Google Sheets
  */
+// Memuat program dari sheets.
 async function loadProgramsFromSheets() {
-    try {
-        const response = await fetch(`${URL_dbProgram}?action=getPrograms`);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            return data.programs || [];
-        } else {
-            throw new Error(data.error || 'Failed to load programs data');
-        }
-    } catch (error) {
-        console.error('Error loading programs from Google Sheets:', error);
-        return [];
+  try {
+    const response = await fetch(`${URL_dbProgram}?action=getPrograms`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (data.success) {
+      return data.programs || [];
+    } else {
+      throw new Error(data.error || 'Failed to load programs data');
+    }
+  } catch (error) {
+    console.error('Error loading programs from Google Sheets:', error);
+    return [];
+  }
 }
 
 /**
  * Load analytics data from Google Sheets
  */
+// Memuat analytics dari sheets.
 async function loadAnalyticsFromSheets() {
-    try {
-        const response = await fetch(`${URL_dbProgram}?action=getAnalytics`);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            return data.analytics || {};
-        } else {
-            throw new Error(data.error || 'Failed to load analytics data');
-        }
-    } catch (error) {
-        console.error('Error loading analytics from Google Sheets:', error);
-        return {};
+  try {
+    const response = await fetch(`${URL_dbProgram}?action=getAnalytics`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (data.success) {
+      return data.analytics || {};
+    } else {
+      throw new Error(data.error || 'Failed to load analytics data');
+    }
+  } catch (error) {
+    console.error('Error loading analytics from Google Sheets:', error);
+    return {};
+  }
 }
 
 /**
  * Add new peserta to Google Sheets
  */
+// Menambahkan peserta ke sheets.
 async function addPesertaToSheets(pesertaData) {
-    try {
-        const response = await fetch(URL_dbProgram, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                action: 'addPeserta',
-                peserta: pesertaData
-            })
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (!data.success) {
-            throw new Error(data.error || 'Failed to add peserta');
-        }
-        
-        return data;
-    } catch (error) {
-        console.error('Error adding peserta to Google Sheets:', error);
-        throw error;
+  try {
+    const response = await fetch(URL_dbProgram, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'addPeserta',
+        peserta: pesertaData
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to add peserta');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error adding peserta to Google Sheets:', error);
+    throw error;
+  }
 }
 
 /**
  * Update peserta data in Google Sheets
  */
+// Memperbarui peserta in sheets.
 async function updatePesertaInSheets(pesertaId, updateData) {
-    try {
-        const response = await fetch(URL_dbProgram, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                action: 'updatePeserta',
-                pesertaId: pesertaId,
-                updates: updateData
-            })
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (!data.success) {
-            throw new Error(data.error || 'Failed to update peserta');
-        }
-        
-        return data;
-    } catch (error) {
-        console.error('Error updating peserta in Google Sheets:', error);
-        throw error;
+  try {
+    const response = await fetch(URL_dbProgram, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'updatePeserta',
+        pesertaId: pesertaId,
+        updates: updateData
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to update peserta');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error updating peserta in Google Sheets:', error);
+    throw error;
+  }
 }
 
 /**
  * Add progress entry for a peserta
  */
+// Menambahkan progres entry.
 async function addProgressEntry(pesertaId, progressData) {
-    try {
-        const response = await fetch(URL_dbProgram, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                action: 'addProgress',
-                pesertaId: pesertaId,
-                progress: progressData
-            })
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (!data.success) {
-            throw new Error(data.error || 'Failed to add progress entry');
-        }
-        
-        return data;
-    } catch (error) {
-        console.error('Error adding progress entry to Google Sheets:', error);
-        throw error;
+  try {
+    const response = await fetch(URL_dbProgram, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'addProgress',
+        pesertaId: pesertaId,
+        progress: progressData
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to add progress entry');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error adding progress entry to Google Sheets:', error);
+    throw error;
+  }
 }
 
 /**
  * Get peserta progress history from Google Sheets
  */
+// Mengambil peserta progres.
 async function getPesertaProgress(pesertaId) {
-    try {
-        const response = await fetch(`${URL_dbProgram}?action=getPesertaProgress&pesertaId=${pesertaId}`);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            return data.progress || [];
-        } else {
-            throw new Error(data.error || 'Failed to load peserta progress');
-        }
-    } catch (error) {
-        console.error('Error loading peserta progress from Google Sheets:', error);
-        return [];
+  try {
+    const response = await fetch(
+      `${URL_dbProgram}?action=getPesertaProgress&pesertaId=${pesertaId}`
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (data.success) {
+      return data.progress || [];
+    } else {
+      throw new Error(data.error || 'Failed to load peserta progress');
+    }
+  } catch (error) {
+    console.error('Error loading peserta progress from Google Sheets:', error);
+    return [];
+  }
 }
 
 /**
  * Delete peserta from Google Sheets
  */
+// Menghapus peserta dari sheets.
 async function deletePesertaFromSheets(pesertaId) {
-    try {
-        const response = await fetch(URL_dbProgram, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                action: 'deletePeserta',
-                pesertaId: pesertaId
-            })
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (!data.success) {
-            throw new Error(data.error || 'Failed to delete peserta');
-        }
-        
-        return data;
-    } catch (error) {
-        console.error('Error deleting peserta from Google Sheets:', error);
-        throw error;
+  try {
+    const response = await fetch(URL_dbProgram, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'deletePeserta',
+        pesertaId: pesertaId
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to delete peserta');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error deleting peserta from Google Sheets:', error);
+    throw error;
+  }
 }
 
 /**
  * Batch update multiple peserta
  */
+// Memproses batch update peserta dengan memanggil JSON.stringify().
 async function batchUpdatePeserta(updates) {
-    try {
-        const response = await fetch(URL_dbProgram, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                action: 'batchUpdatePeserta',
-                updates: updates
-            })
-        });
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (!data.success) {
-            throw new Error(data.error || 'Failed to batch update peserta');
-        }
-        
-        return data;
-    } catch (error) {
-        console.error('Error batch updating peserta in Google Sheets:', error);
-        throw error;
+  try {
+    const response = await fetch(URL_dbProgram, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'batchUpdatePeserta',
+        updates: updates
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to batch update peserta');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error batch updating peserta in Google Sheets:', error);
+    throw error;
+  }
 }
 
 /**
  * Export data from Google Sheets (for backup/reporting)
  */
+// Mengekspor data dari sheets.
 async function exportDataFromSheets(dataType = 'all') {
-    try {
-        const response = await fetch(`${URL_dbProgram}?action=exportData&type=${dataType}`);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            return data.exportData || {};
-        } else {
-            throw new Error(data.error || 'Failed to export data');
-        }
-    } catch (error) {
-        console.error('Error exporting data from Google Sheets:', error);
-        throw error;
+  try {
+    const response = await fetch(`${URL_dbProgram}?action=exportData&type=${dataType}`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    if (data.success) {
+      return data.exportData || {};
+    } else {
+      throw new Error(data.error || 'Failed to export data');
+    }
+  } catch (error) {
+    console.error('Error exporting data from Google Sheets:', error);
+    throw error;
+  }
 }
 
 /**
  * Test connection to Google Sheets
  */
+// Menguji google sheets connection.
 async function testGoogleSheetsConnection() {
-    try {
-        const response = await fetch(`${URL_dbProgram}?action=test`);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        return {
-            success: data.success === true || data.status === 'success',
-            message: data.message || 'Connection test completed',
-            timestamp: data.timestamp || new Date().toISOString()
-        };
-    } catch (error) {
-        console.error('Error testing Google Sheets connection:', error);
-        return {
-            success: false,
-            message: error.message,
-            timestamp: new Date().toISOString()
-        };
+  try {
+    const response = await fetch(`${URL_dbProgram}?action=test`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    return {
+      success: data.success === true || data.status === 'success',
+      message: data.message || 'Connection test completed',
+      timestamp: data.timestamp || new Date().toISOString()
+    };
+  } catch (error) {
+    console.error('Error testing Google Sheets connection:', error);
+    return {
+      success: false,
+      message: error.message,
+      timestamp: new Date().toISOString()
+    };
+  }
 }
 
 // Helper function to validate Google Sheets URL
+// Memeriksa kelengkapan google sheets url.
 function validateGoogleSheetsUrl(url) {
-    if (!url || url === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
-        console.warn('Google Sheets URL belum dikonfigurasi.');
-        return false;
-    }
-    
-    // Basic URL validation
-    try {
-        return typeof isBeratidealkuScriptUrl === 'function'
-            ? isBeratidealkuScriptUrl(url)
-            : new URL(url).origin === new URL(URL_dbProgram).origin;
-    } catch (error) {
-        console.error('Invalid Google Sheets URL:', error);
-        return false;
-    }
+  if (!url || url === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+    console.warn('Google Sheets URL belum dikonfigurasi.');
+    return false;
+  }
+
+  // Basic URL validation
+  try {
+    return typeof isBeratidealkuScriptUrl === 'function'
+      ? isBeratidealkuScriptUrl(url)
+      : new URL(url).origin === new URL(URL_dbProgram).origin;
+  } catch (error) {
+    console.error('Invalid Google Sheets URL:', error);
+    return false;
+  }
 }
 
 // Initialize Google Sheets connection on page load
-document.addEventListener('DOMContentLoaded', function() {
-    if (!validateGoogleSheetsUrl(URL_dbProgram)) {
-        console.info('Google Sheets integration belum dikonfigurasi.');
-        showToast('Koneksi dbProgram belum dikonfigurasi.', 'info');
-    } else {
-        console.info('Google Sheets integration configured. Testing connection...');
-        testGoogleSheetsConnection().then(result => {
-            if (result.success) {
-                console.info('Google Sheets connection successful!');
-                showToast('Koneksi Google Sheets berhasil!', 'success');
-            } else {
-                console.error('Google Sheets connection failed:', result.message);
-                showToast('Koneksi Google Sheets gagal.', 'warning');
-            }
-        });
-    }
+document.addEventListener('DOMContentLoaded', /* Menangani peristiwa DOMContentLoaded saat dipicu pengguna atau halaman. */ function () {
+  if (!validateGoogleSheetsUrl(URL_dbProgram)) {
+    console.info('Google Sheets integration belum dikonfigurasi.');
+    showToast('Koneksi dbProgram belum dikonfigurasi.', 'info');
+  } else {
+    console.info('Google Sheets integration configured. Testing connection...');
+    testGoogleSheetsConnection().then(/* Mengolah hasil setelah proses asinkron berhasil. */ (result) => {
+      if (result.success) {
+        console.info('Google Sheets connection successful!');
+        showToast('Koneksi Google Sheets berhasil!', 'success');
+      } else {
+        console.error('Google Sheets connection failed:', result.message);
+        showToast('Koneksi Google Sheets gagal.', 'warning');
+      }
+    });
+  }
 });

@@ -1,138 +1,146 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*******************************************************
 /*               DEKLARASI GLOBAL                      *
 /*******************************************************/
-const DB_PROGRAM        = '12PzCrNdv_0Xxa4a8RBBv4d005hXmYFY5DjqxGl3QbE8';
-const ssProgram         = SpreadsheetApp.openById(DB_PROGRAM);
-const shProgram         = ssProgram.getSheetByName('PROGRAM');
-const shDataKonsumen    = ssProgram.getSheetByName('DATAKONSUMEN');
+const DB_PROGRAM = '12PzCrNdv_0Xxa4a8RBBv4d005hXmYFY5DjqxGl3QbE8';
+const ssProgram = SpreadsheetApp.openById(DB_PROGRAM);
+const shProgram = ssProgram.getSheetByName('PROGRAM');
+const shDataKonsumen = ssProgram.getSheetByName('DATAKONSUMEN');
 
-const DB_USER           = '1oNOSh0L9HkXDpEXGMAZOVRMw7crMGWbuOKUu7f4sSqY';
-const ssUser            = SpreadsheetApp.openById(DB_USER);
-const shTabelUser       = ssUser.getSheetByName('TabelUser');
+const DB_USER = '1oNOSh0L9HkXDpEXGMAZOVRMw7crMGWbuOKUu7f4sSqY';
+const ssUser = SpreadsheetApp.openById(DB_USER);
+const shTabelUser = ssUser.getSheetByName('TabelUser');
 
-const folderDATAIMAGE   = DriveApp.getFolderById("1luBfilKzCmyUBeOD14qcfqpDmPvnMcV_");
+const folderDATAIMAGE = DriveApp.getFolderById("1luBfilKzCmyUBeOD14qcfqpDmPvnMcV_");
 
 /*  KONSTANTA UNTUK FITUR QUIZ & SERTIFIKAT */
-const DB_QUIZ           = '1xUWdAJVuJnoRQ07k_Ch4zapZruhM4Q3B7ZBCP-Bi2Mw';
-let ssQuiz = null, shQuiz = null;
+const DB_QUIZ = '1xUWdAJVuJnoRQ07k_Ch4zapZruhM4Q3B7ZBCP-Bi2Mw';
+let ssQuiz = null,
+  shQuiz = null;
 try {
   ssQuiz = SpreadsheetApp.openById(DB_QUIZ);
   shQuiz = ssQuiz.getSheetByName('QUIZ');
-} catch(e) { ssQuiz = null; shQuiz = null; }
+} catch (e) {
+  ssQuiz = null;
+  shQuiz = null;
+}
 
 const FOLDER_SERTIFIKAT_ID = '1oTHHZBjgqcC0zSGrMdwC90BuNmZ3qUJB';
 let folderSERTIFIKAT = null;
 try {
   folderSERTIFIKAT = DriveApp.getFolderById(FOLDER_SERTIFIKAT_ID);
-} catch(e) { folderSERTIFIKAT = null; }
+} catch (e) {
+  folderSERTIFIKAT = null;
+}
 
 /****************************************
 /* Fungsi untuk mengambil data di sheet *
 /****************************************/
-function doGet(e) { 
-  const action = e.parameter.action; 
-  const callback = e.parameter.callback; 
+// Menangani permintaan HTTP GET yang masuk ke aplikasi web.
+function doGet(e) {
+  const action = e.parameter.action;
+  const callback = e.parameter.callback;
 
-  if (action === "test") { 
-    return createJSONPResponse(callback, { 
-      status: "success", 
-      message: "Service is working!" 
-    }); 
-  } 
+  if (action === "test") {
+    return createJSONPResponse(callback, {
+      status: "success",
+      message: "Service is working!"
+    });
+  }
 
-  if (action === "checkLogin") { 
-    return checkLogin(e.parameter); 
-  } 
+  if (action === "checkLogin") {
+    return checkLogin(e.parameter);
+  }
 
-  if (action === "getUserProgress") { 
-    return getUserProgress(e.parameter); 
-  } 
+  if (action === "getUserProgress") {
+    return getUserProgress(e.parameter);
+  }
 
-  if (action === "getLastProgress") { 
-    return getLastProgress(e.parameter); 
-  } 
+  if (action === "getLastProgress") {
+    return getLastProgress(e.parameter);
+  }
 
-  if (action === "getUserCompleteProgress") { 
-    return getUserCompleteProgress(e.parameter); 
-  } 
+  if (action === "getUserCompleteProgress") {
+    return getUserCompleteProgress(e.parameter);
+  }
 
-  if (action === "getDashboardData") { 
-    return getDashboardData(e.parameter); 
-  } 
+  if (action === "getDashboardData") {
+    return getDashboardData(e.parameter);
+  }
 
   if (action === "getAdminDashboardData") {
     return getAdminDashboardData(e.parameter);
   }
 
   // PERKENALAN 
-  if (action === 'updatePerkenalan') { 
-    return updatePerkenalan(e.parameter); 
-  } 
+  if (action === 'updatePerkenalan') {
+    return updatePerkenalan(e.parameter);
+  }
 
   // MATERI 
-  if (action === 'updateMateri') { 
-    return updateMateri(e.parameter); 
-  } 
+  if (action === 'updateMateri') {
+    return updateMateri(e.parameter);
+  }
 
   // MEAL PLAN UPLOAD IMAGE 
-  if (action === 'uploadMealPlan') { 
-    return uploadMealPlan(e.parameter); 
-  } 
+  if (action === 'uploadMealPlan') {
+    return uploadMealPlan(e.parameter);
+  }
 
   // MEAL PLAN SIMPAN PER ITEM 
-  if (action === 'updateMealItem') { 
-    return updateMealItem(e.parameter); 
-  } 
+  if (action === 'updateMealItem') {
+    return updateMealItem(e.parameter);
+  }
 
   // MEAL PLAN SELESAI 
-  if (action === 'updateMealPlan') { 
-    return updateMealPlan(e.parameter); 
-  } 
+  if (action === 'updateMealPlan') {
+    return updateMealPlan(e.parameter);
+  }
 
   // WORKOUT SIMPAN DATA 
-  if (action === 'updateWorkout') { 
-    return updateWorkout(e.parameter); 
-  } 
+  if (action === 'updateWorkout') {
+    return updateWorkout(e.parameter);
+  }
 
   // WORKOUT SELESAI 
-  if (action === 'completeWorkout') { 
-    return completeWorkout(e.parameter); 
-  } 
+  if (action === 'completeWorkout') {
+    return completeWorkout(e.parameter);
+  }
 
   // WATER SIMPAN DATA 
-  if (action === 'updateWater') { 
-    return updateWater(e.parameter); 
-  } 
+  if (action === 'updateWater') {
+    return updateWater(e.parameter);
+  }
 
   // WATER SELESAI 
-  if (action === 'completeWater') { 
-    return completeWater(e.parameter); 
-  } 
+  if (action === 'completeWater') {
+    return completeWater(e.parameter);
+  }
 
   // ISTIRAHAT SIMPAN DATA 
-  if (action === 'updateIstirahat') { 
-    return updateIstirahat(e.parameter); 
-  } 
+  if (action === 'updateIstirahat') {
+    return updateIstirahat(e.parameter);
+  }
 
   // ISTIRAHAT SELESAI 
-  if (action === 'completeIstirahat') { 
-    return completeIstirahat(e.parameter); 
-  } 
+  if (action === 'completeIstirahat') {
+    return completeIstirahat(e.parameter);
+  }
 
   // TRACKING SIMPAN DATA 
-  if (action === 'updateDataTracking') { 
-    return updateDataTracking(e.parameter); 
-  } 
+  if (action === 'updateDataTracking') {
+    return updateDataTracking(e.parameter);
+  }
 
   // TRACKING SELESAI (HITUNG + SIMPAN HASIL) 
-  if (action === 'completeDataTracking') { 
-    return completeDataTracking(e.parameter); 
-  } 
+  if (action === 'completeDataTracking') {
+    return completeDataTracking(e.parameter);
+  }
 
   // KIRIM WA COACH 
-  if (action === 'kirimWaCoach') { 
-    return kirimWaCoach(e.parameter); 
-  } 
+  if (action === 'kirimWaCoach') {
+    return kirimWaCoach(e.parameter);
+  }
 
   // FOLLOW UP CRM
   if (action === 'getDataKonsumen') {
@@ -152,14 +160,14 @@ function doGet(e) {
   }
 
   // TANYA COACH SELESAI 
-  if (action === 'completeTanyaCoach') { 
-    return completeTanyaCoach(e.parameter); 
-  } 
+  if (action === 'completeTanyaCoach') {
+    return completeTanyaCoach(e.parameter);
+  }
 
   // SELESAI MODUL HARI 
-  if (action === 'completeModul') { 
-    return completeModul(e.parameter); 
-  } 
+  if (action === 'completeModul') {
+    return completeModul(e.parameter);
+  }
 
   // FITUR QUIZ DAN DOWNLOAD SERTIFIKAT
   if (action === 'getQuizQuestions') {
@@ -187,16 +195,17 @@ function doGet(e) {
     return getPesananContextByUserId(e.parameter);
   }
 
-  return createJSONPResponse(callback, { 
-    status: "error", 
-    message: "Action tidak dikenali" 
-  }); 
-} 
+  return createJSONPResponse(callback, {
+    status: "error",
+    message: "Action tidak dikenali"
+  });
+}
 
 /*****************************************************
 /* Fungsi untuk simpan data baru di sheet dan update *
 /*****************************************************/
-function doPost(e) { 
+// Memproses data yang dikirim melalui HTTP POST.
+function doPost(e) {
   try {
     const payload = parsePostPayload_(e);
 
@@ -209,7 +218,9 @@ function doPost(e) {
         return deleteDataKonsumen(payload);
       }
 
-      return doGet({ parameter: payload });
+      return doGet({
+        parameter: payload
+      });
     }
 
     return doGet(e);
@@ -219,26 +230,27 @@ function doPost(e) {
       message: error.toString()
     });
   }
-} 
+}
 
 /**********************************
 /* Fungsi Login dan Get User Data *
 /*********************************/
+// Memeriksa identitas pengguna yang mencoba masuk.
 function checkLogin(data) {
   const callback = data.callback;
 
   try {
-    const userId   = data.userId;
+    const userId = data.userId;
     const userPass = data.userPass;
 
     const values = shTabelUser.getDataRange().getValues();
 
     for (let i = 1; i < values.length; i++) {
-      const sheetUserId    = values[i][0]; // A: User ID
-      const sheetuserName  = values[i][1]; // B: Nama User
-      const sheetuserHP    = values[i][3]; // D: Telp User
-      const sheetPass      = values[i][4]; // E: Password
-      const sheetLevel     = values[i][5]; // F: Level
+      const sheetUserId = values[i][0]; // A: User ID
+      const sheetuserName = values[i][1]; // B: Nama User
+      const sheetuserHP = values[i][3]; // D: Telp User
+      const sheetPass = values[i][4]; // E: Password
+      const sheetLevel = values[i][5]; // F: Level
 
       if (
         sheetUserId &&
@@ -272,56 +284,60 @@ function checkLogin(data) {
 }
 
 /************************************
-* Fungsi Untuk mengambil nilai data *
-************************************/
+ * Fungsi Untuk mengambil nilai data *
+ ************************************/
+// Mengambil kemajuan belajar pengguna.
 function getUserProgress(data) {
   const callback = data.callback;
   try {
     const userId = data.userId;
     const hariKe = parseInt(data.hariKe) || 1;
     const values = shProgram.getDataRange().getValues();
-    
+
     for (let i = 1; i < values.length; i++) {
       if (values[i][1] === userId && values[i][2] == hariKe) {
         return createJSONPResponse(callback, {
-          materi:          values[i][5] || '',
-          sarapan:         values[i][6] || '',
-          linkSarapan:     values[i][7] || '',
-          cemilanPagi:     values[i][8] || '',
+          materi: values[i][5] || '',
+          sarapan: values[i][6] || '',
+          linkSarapan: values[i][7] || '',
+          cemilanPagi: values[i][8] || '',
           linkCemilanPagi: values[i][9] || '',
-          makanSiang:      values[i][10] || '',
-          linkMakanSiang:  values[i][11] || '',
-          cemilanSore:     values[i][12] || '',
+          makanSiang: values[i][10] || '',
+          linkMakanSiang: values[i][11] || '',
+          cemilanSore: values[i][12] || '',
           linkCemilanSore: values[i][13] || '',
-          makanMalam:      values[i][14] || '',
-          linkMakanMalam:  values[i][15] || '',
-          mealPlan:        values[i][16] || ''
+          makanMalam: values[i][14] || '',
+          linkMakanMalam: values[i][15] || '',
+          mealPlan: values[i][16] || ''
         });
       }
     }
     return createJSONPResponse(callback, {});
-    
+
   } catch (error) {
-    return createJSONPResponse(callback, {error: error.toString()});
+    return createJSONPResponse(callback, {
+      error: error.toString()
+    });
   }
 }
 
 /***************************
-* Fungsi Get Last Progress *
-****************************/
+ * Fungsi Get Last Progress *
+ ****************************/
+// Mengambil terakhir progres.
 function getLastProgress(data) {
   const callback = data.callback;
-  
+
   try {
     const userId = data.userId;
     console.log('🔍 Cek progress untuk:', userId);
     const values = shProgram.getDataRange().getValues();
-    
+
     let hasil = {
       success: true,
       perkenalan: false
     };
-    
+
     // Inisialisasi semua field untuk hari 1-10
     for (let h = 1; h <= 10; h++) {
       hasil[`materiHari${h}`] = false;
@@ -333,26 +349,26 @@ function getLastProgress(data) {
       hasil[`tanyaHari${h}`] = false;
       hasil[`selesaimodulHari${h}`] = false;
     }
-    
+
     for (let i = 1; i < values.length; i++) {
       const rowUserId = values[i][1]; // Kolom B
-      const hariKe    = values[i][2]; // Kolom C
-      const materi    = values[i][5]; // Kolom F
-      const mealplan  = values[i][16]; // Kolom Q
-      const workout   = values[i][25]; // Kolom Z
-      const water     = values[i][27]; // Kolom AB
+      const hariKe = values[i][2]; // Kolom C
+      const materi = values[i][5]; // Kolom F
+      const mealplan = values[i][16]; // Kolom Q
+      const workout = values[i][25]; // Kolom Z
+      const water = values[i][27]; // Kolom AB
       const istirahat = values[i][30]; // Kolom AE
-      const tracking  = values[i][48]; // Kolom AW
-      const tanya     = values[i][49]; // Kolom AX
+      const tracking = values[i][48]; // Kolom AW
+      const tanya = values[i][49]; // Kolom AX
       const selesaimodul = values[i][50]; // Kolom AY
-      
+
       if (rowUserId && rowUserId.toString().toLowerCase() === userId.toLowerCase()) {
-        
+
         // PERKENALAN (hari 0)
         if (hariKe === 0 && materi === "OK") {
           hasil.perkenalan = true;
         }
-        
+
         // Untuk hari 1-10
         if (hariKe >= 1 && hariKe <= 10) {
           if (materi === "OK") hasil[`materiHari${hariKe}`] = true;
@@ -366,10 +382,10 @@ function getLastProgress(data) {
         }
       }
     }
-    
+
     console.log('📊 Hasil progress:', hasil);
     return createJSONPResponse(callback, hasil);
-    
+
   } catch (error) {
     console.error('❌ Error:', error);
     return createJSONPResponse(callback, {
@@ -380,67 +396,68 @@ function getLastProgress(data) {
 }
 
 /****************************************
-* Fungsi Perkenalan - Buka Kunci Modul *
-****************************************/
+ * Fungsi Perkenalan - Buka Kunci Modul *
+ ****************************************/
+// Memperbarui perkenalan.
 function updatePerkenalan(data) {
   const callback = data.callback;
-  
+
   try {
-    const userId   = data.userId;
+    const userId = data.userId;
     const userName = data.userName;
-        
+
     // Cari row untuk user di hari 0 (perkenalan)
     const values = shProgram.getDataRange().getValues();
     let rowIndex = -1;
-    
+
     for (let i = 1; i < values.length; i++) {
       if (values[i][1] === userId && values[i][2] == 0) {
         rowIndex = i + 1;
         break;
       }
     }
-    
+
     const now = new Date();
     if (rowIndex !== -1) {
       // Update existing row
       shProgram.getRange(rowIndex, 1).setValue(now); // Kolom A: Tgl Aktifitas
       shProgram.getRange(rowIndex, 6).setValue("OK"); // Kolom F: Materi (perkenalan)
-      
+
     } else {
       // Buat row baru untuk perkenalan (hari 0)
       const newRow = [
-        now,     // A : (1): Tgl Aktifitas
-        userId,         // B : (2): User ID
-        0,         // C : (3): Hari ke
-        '',             // D : (4): Target Program
-        userName,  // E : (5): Nama Konsumen
-        "OK",             // F : (6): Materi
-        '',             // G	 : (7): Sarapan
-        '',             // H	 : (8): Link Sarapan
-        '',             // I : (9): Cemilan Pagi
-        '',             // J	 : (10): Link CemilanPagi
-        '',             // K : (11): Makan Siang
-        '',             // L : (12): Link MakanSiang
-        '',             // M : (13): Cemilan Sore
-        '',             // N : (14): Link CemilanSore
-        '',             // O : (15): Makan Malam
-        '',             // P	 : (16): Link MakanMalam
-        '',             // Q : (17): Meal Plan              
-        '',             // R : (18): Kardio
-        '',             // S : (19): Link Kardio
-        '',             // T : (20): Durasi Start
-        '',             // U : (21): Durasi Stop
-        '',             // V : (22): Resisten
-        '',             // W : (23): Jumlah Set
-        '',             // X : (24): Jumlah Repetisi
-        '',             // Y : (25): Durasi Menit
-        '',             // Z : (26): Workout
-        '',             // AA : (27): Asupan Air
-        ''              // AB : (28): Water
+        now, // A : (1): Tgl Aktifitas
+        userId, // B : (2): User ID
+        0, // C : (3): Hari ke
+        '', // D : (4): Target Program
+        userName, // E : (5): Nama Konsumen
+        "OK", // F : (6): Materi
+        '', // G	 : (7): Sarapan
+        '', // H	 : (8): Link Sarapan
+        '', // I : (9): Cemilan Pagi
+        '', // J	 : (10): Link CemilanPagi
+        '', // K : (11): Makan Siang
+        '', // L : (12): Link MakanSiang
+        '', // M : (13): Cemilan Sore
+        '', // N : (14): Link CemilanSore
+        '', // O : (15): Makan Malam
+        '', // P	 : (16): Link MakanMalam
+        '', // Q : (17): Meal Plan              
+        '', // R : (18): Kardio
+        '', // S : (19): Link Kardio
+        '', // T : (20): Durasi Start
+        '', // U : (21): Durasi Stop
+        '', // V : (22): Resisten
+        '', // W : (23): Jumlah Set
+        '', // X : (24): Jumlah Repetisi
+        '', // Y : (25): Durasi Menit
+        '', // Z : (26): Workout
+        '', // AA : (27): Asupan Air
+        '' // AB : (28): Water
       ];
       shProgram.appendRow(newRow);
     }
-    
+
     return createJSONPResponse(callback, "OK");
   } catch (error) {
     return createJSONPResponse(callback, error.toString());
@@ -448,59 +465,68 @@ function updatePerkenalan(data) {
 }
 
 /*******************************
-* Materi Video - Update Status *
-********************************/
+ * Materi Video - Update Status *
+ ********************************/
+// Memperbarui materi.
 function updateMateri(data) {
   const callback = data.callback;
-  
+
   try {
-    const userId   = data.userId;
-    const hariKe   = parseInt(data.hariKe);
-    
+    const userId = data.userId;
+    const hariKe = parseInt(data.hariKe);
+
     if (!userId || !hariKe) {
-      return createJSONPResponse(callback, {success: false, message: "Data tidak lengkap"});
+      return createJSONPResponse(callback, {
+        success: false,
+        message: "Data tidak lengkap"
+      });
     }
-    
+
     // Ambil Nama User dari sheet "TabelUser" (KOLOM B)
     let namaKonsumen = "";
-    const userData   = shTabelUser.getDataRange().getValues();
-    
+    const userData = shTabelUser.getDataRange().getValues();
+
     for (let i = 1; i < userData.length; i++) {
-      if (userData[i][0] && userData[i][0].toString().trim().toLowerCase() === userId.toLowerCase()) {
+      if (userData[i][0] && userData[i][0].toString().trim().toLowerCase() === userId
+        .toLowerCase()) {
         namaKonsumen = userData[i][1] || ""; // Kolom B (index 1) = Nama User
         console.log("✅ Nama ditemukan di TabelUser: " + namaKonsumen);
         break;
       }
     }
-    
+
     // Ambil nama konsumen dari sheet "DATAKONSUMEN" berdasarkan nama
     let targetProgram = "";
     if (namaKonsumen) {
       const konsumenData = shDataKonsumen.getDataRange().getValues();
       let found = false;
-      
+
       for (let i = 1; i < konsumenData.length; i++) {
         const namaDiSheet = konsumenData[i][4] || ""; // Kolom E (index 4) = Nama konsumen
-        
+
         // Cek dengan case-insensitive dan trim whitespace
-        if (namaDiSheet && namaDiSheet.toString().trim().toLowerCase() === namaKonsumen.trim().toLowerCase()) {
+        if (namaDiSheet && namaDiSheet.toString().trim().toLowerCase() === namaKonsumen.trim()
+          .toLowerCase()) {
           targetProgram = konsumenData[i][2] || ""; // Kolom C (index 2) = Program
-          console.log("✅ Program ditemukan: " + targetProgram + " untuk nama: " + namaKonsumen);
+          console.log("✅ Program ditemukan: " + targetProgram + " untuk nama: " +
+          namaKonsumen);
           found = true;
           break;
         }
       }
-      
+
       if (!found) {
         console.log("⚠️ Nama '" + namaKonsumen + "' tidak ditemukan di DATAKONSUMEN");
-        
+
         // Coba cari dengan partial match jika tidak ketemu exact match
         for (let i = 1; i < konsumenData.length; i++) {
           const namaDiSheet = konsumenData[i][4] || "";
-          if (namaDiSheet && namaKonsumen.toLowerCase().includes(namaDiSheet.toString().toLowerCase()) || 
-              namaDiSheet.toString().toLowerCase().includes(namaKonsumen.toLowerCase())) {
+          if (namaDiSheet && namaKonsumen.toLowerCase().includes(namaDiSheet.toString()
+              .toLowerCase()) ||
+            namaDiSheet.toString().toLowerCase().includes(namaKonsumen.toLowerCase())) {
             targetProgram = konsumenData[i][2] || "";
-            console.log("✅ Program ditemukan (partial match): " + targetProgram + " untuk: " + namaKonsumen);
+            console.log("✅ Program ditemukan (partial match): " + targetProgram + " untuk: " +
+              namaKonsumen);
             break;
           }
         }
@@ -508,22 +534,23 @@ function updateMateri(data) {
     } else {
       console.log("❌ Nama konsumen tidak ditemukan untuk userId: " + userId);
     }
-    
+
     // Update atau Buat Baris di sheet program
     const programData = shProgram.getDataRange().getValues();
     let rowIndex = -1;
-    
+
     for (let i = 1; i < programData.length; i++) {
-      if (programData[i][1] && programData[i][1].toString().toLowerCase() === userId.toLowerCase() && 
-          programData[i][2] == hariKe) {
+      if (programData[i][1] && programData[i][1].toString().toLowerCase() === userId
+        .toLowerCase() &&
+        programData[i][2] == hariKe) {
         rowIndex = i + 1;
         console.log("✅ Data ditemukan di baris: " + rowIndex);
         break;
       }
     }
-    
+
     const now = new Date();
-    
+
     if (rowIndex !== -1) {
       // Update row yang ada
       if (targetProgram) {
@@ -534,105 +561,130 @@ function updateMateri(data) {
       }
       shProgram.getRange(rowIndex, 6).setValue("OK"); // Kolom F: Materi
       shProgram.getRange(rowIndex, 1).setValue(now); // Kolom A: Tgl Aktifitas
-      
-      console.log("✅ Data diupdate: Program='" + targetProgram + "', Nama='" + namaKonsumen + "'");
+
+      console.log("✅ Data diupdate: Program='" + targetProgram + "', Nama='" + namaKonsumen +
+        "'");
     } else {
       // Buat row baru
       const newRow = [
-        now,           // A : (1): Tgl Aktifitas
-        userId,         // B : (2): User ID
-        hariKe,         // C : (3): Hari ke
+        now, // A : (1): Tgl Aktifitas
+        userId, // B : (2): User ID
+        hariKe, // C : (3): Hari ke
         targetProgram, // D : (4): Target Program
-        namaKonsumen,  // E : (5): Nama Konsumen
-        "OK",             // F : (6): Materi
-        '',             // G	 : (7): Sarapan
-        '',             // H	 : (8): Link Sarapan
-        '',             // I : (9): Cemilan Pagi
-        '',             // J	 : (10): Link CemilanPagi
-        '',             // K : (11): Makan Siang
-        '',             // L : (12): Link MakanSiang
-        '',             // M : (13): Cemilan Sore
-        '',             // N : (14): Link CemilanSore
-        '',             // O : (15): Makan Malam
-        '',             // P	 : (16): Link MakanMalam
-        '',             // Q : (17): Meal Plan              
-        '',             // R : (18): Kardio
-        '',             // S : (19): Link Kardio
-        '',             // T : (20): Durasi Start
-        '',             // U : (21): Durasi Stop
-        '',             // V : (22): Resisten
-        '',             // W : (23): Jumlah Set
-        '',             // X : (24): Jumlah Repetisi
-        '',             // Y : (25): Durasi Menit
-        '',             // Z : (26): Workout
-        '',             // AA : (27): Asupan Air
-        ''              // AB : (28): Water
+        namaKonsumen, // E : (5): Nama Konsumen
+        "OK", // F : (6): Materi
+        '', // G	 : (7): Sarapan
+        '', // H	 : (8): Link Sarapan
+        '', // I : (9): Cemilan Pagi
+        '', // J	 : (10): Link CemilanPagi
+        '', // K : (11): Makan Siang
+        '', // L : (12): Link MakanSiang
+        '', // M : (13): Cemilan Sore
+        '', // N : (14): Link CemilanSore
+        '', // O : (15): Makan Malam
+        '', // P	 : (16): Link MakanMalam
+        '', // Q : (17): Meal Plan              
+        '', // R : (18): Kardio
+        '', // S : (19): Link Kardio
+        '', // T : (20): Durasi Start
+        '', // U : (21): Durasi Stop
+        '', // V : (22): Resisten
+        '', // W : (23): Jumlah Set
+        '', // X : (24): Jumlah Repetisi
+        '', // Y : (25): Durasi Menit
+        '', // Z : (26): Workout
+        '', // AA : (27): Asupan Air
+        '' // AB : (28): Water
       ];
       shProgram.appendRow(newRow);
-      console.log("✅ Row baru dibuat: Program='" + targetProgram + "', Nama='" + namaKonsumen + "'");
+      console.log("✅ Row baru dibuat: Program='" + targetProgram + "', Nama='" + namaKonsumen +
+        "'");
     }
     return createJSONPResponse(callback, "OK");
-    
+
   } catch (error) {
     console.error("❌ Error updateMateri: " + error.toString());
-    return createJSONPResponse(callback, {success: false, message: error.toString()});
+    return createJSONPResponse(callback, {
+      success: false,
+      message: error.toString()
+    });
   }
 }
 
 /****************************
-* Meal Plan Upload & Status *
-*****************************/
+ * Meal Plan Upload & Status *
+ *****************************/
+// Mengunggah dokumentasi makan peserta.
 function uploadMealPlan(data) {
   const callback = data.callback;
-  
+
   try {
-    const sheet    = shProgram;
-    const userId   = data.userId;
+    const sheet = shProgram;
+    const userId = data.userId;
     const userName = data.userName;
-    const hariKe   = parseInt(data.hariKe);
+    const hariKe = parseInt(data.hariKe);
     const mealType = data.mealType;
     // const fileData = data.fileData;
     const fileData = data.file || data.fileData;
-    
+
     // Upload file ke Drive jika ada
     let fileUrl = "";
     if (fileData) {
       try {
         const fileName = `${userId}_MP${hariKe}${capitalizeFirst(mealType)}.jpg`;
-        const blob     = Utilities.newBlob(Utilities.base64Decode(fileData), "image/jpeg", fileName);
-        const file     = folderDATAIMAGE.createFile(blob);
-        fileUrl        = file.getUrl();
+        const blob = Utilities.newBlob(Utilities.base64Decode(fileData), "image/jpeg",
+          fileName);
+        const file = folderDATAIMAGE.createFile(blob);
+        fileUrl = file.getUrl();
       } catch (fileError) {
         console.error("File upload error:", fileError);
         // Lanjut tanpa file URL
       }
     }
-    
+
     // Mapping kolom berdasarkan meal type
     const mealMap = {
-      'sarapan': { status: 7, link: 8 },
-      'cemilanPagi': { status: 9, link: 10 },
-      'makanSiang': { status: 11, link: 12 },
-      'cemilanSore': { status: 13, link: 14 },
-      'makanMalam': { status: 15, link: 16 }
+      'sarapan': {
+        status: 7,
+        link: 8
+      },
+      'cemilanPagi': {
+        status: 9,
+        link: 10
+      },
+      'makanSiang': {
+        status: 11,
+        link: 12
+      },
+      'cemilanSore': {
+        status: 13,
+        link: 14
+      },
+      'makanMalam': {
+        status: 15,
+        link: 16
+      }
     };
-    
+
     const mapping = mealMap[mealType];
     if (!mapping) {
-      return createJSONPResponse(callback, {success: false, message: "Meal type tidak valid"});
+      return createJSONPResponse(callback, {
+        success: false,
+        message: "Meal type tidak valid"
+      });
     }
-    
+
     // Cari atau buat row
     const values = sheet.getDataRange().getValues();
     let rowIndex = -1;
-    
+
     for (let i = 1; i < values.length; i++) {
       if (values[i][1] === userId && values[i][2] == hariKe) {
         rowIndex = i + 1;
         break;
       }
     }
-    
+
     const now = new Date();
     if (rowIndex !== -1) {
       // Update existing row
@@ -642,66 +694,70 @@ function uploadMealPlan(data) {
     } else {
       // Buat row baru
       const newRow = [
-        now,     // A : (1): Tgl Aktifitas
-        userId,         // B : (2): User ID
-        hariKe,         // C : (3): Hari ke
-        '',             // D : (4): Target Program
-        userName,  // E : (5): Nama Konsumen
-        '',             // F : (6): Materi
-        '',             // G	 : (7): Sarapan
-        '',             // H	 : (8): Link Sarapan
-        '',             // I : (9): Cemilan Pagi
-        '',             // J	 : (10): Link CemilanPagi
-        '',             // K : (11): Makan Siang
-        '',             // L : (12): Link MakanSiang
-        '',             // M : (13): Cemilan Sore
-        '',             // N : (14): Link CemilanSore
-        '',             // O : (15): Makan Malam
-        '',             // P	 : (16): Link MakanMalam
-        '',             // Q : (17): Meal Plan              
-        '',             // R : (18): Kardio
-        '',             // S : (19): Link Kardio
-        '',             // T : (20): Durasi Start
-        '',             // U : (21): Durasi Stop
-        '',             // V : (22): Resisten
-        '',             // W : (23): Jumlah Set
-        '',             // X : (24): Jumlah Repetisi
-        '',             // Y : (25): Durasi Menit
-        '',             // Z : (26): Workout
-        '',             // AA : (27): Asupan Air
-        ''              // AB : (28): Water
+        now, // A : (1): Tgl Aktifitas
+        userId, // B : (2): User ID
+        hariKe, // C : (3): Hari ke
+        '', // D : (4): Target Program
+        userName, // E : (5): Nama Konsumen
+        '', // F : (6): Materi
+        '', // G	 : (7): Sarapan
+        '', // H	 : (8): Link Sarapan
+        '', // I : (9): Cemilan Pagi
+        '', // J	 : (10): Link CemilanPagi
+        '', // K : (11): Makan Siang
+        '', // L : (12): Link MakanSiang
+        '', // M : (13): Cemilan Sore
+        '', // N : (14): Link CemilanSore
+        '', // O : (15): Makan Malam
+        '', // P	 : (16): Link MakanMalam
+        '', // Q : (17): Meal Plan              
+        '', // R : (18): Kardio
+        '', // S : (19): Link Kardio
+        '', // T : (20): Durasi Start
+        '', // U : (21): Durasi Stop
+        '', // V : (22): Resisten
+        '', // W : (23): Jumlah Set
+        '', // X : (24): Jumlah Repetisi
+        '', // Y : (25): Durasi Menit
+        '', // Z : (26): Workout
+        '', // AA : (27): Asupan Air
+        '' // AB : (28): Water
       ];
 
       // Set status dan link untuk meal type tertentu
       newRow[mapping.status - 1] = "OK";
       newRow[mapping.link - 1] = fileUrl;
-      
+
       sheet.appendRow(newRow);
     }
-    
+
     return createJSONPResponse(callback, {
       success: true,
       fileUrl: fileUrl,
       message: "Meal plan berhasil disimpan"
     });
-    
+
   } catch (error) {
-    return createJSONPResponse(callback, {success: false, message: error.toString()});
+    return createJSONPResponse(callback, {
+      success: false,
+      message: error.toString()
+    });
   }
 }
 
 /********************************
  * Fungsi Update Item Meal Plan *
  ********************************/
+// Memperbarui makan barang.
 function updateMealItem(data) {
   const callback = data.callback;
-  
+
   try {
-    const sheet    = shProgram;
-    const userId   = data.userId;
-    const hariKe   = parseInt(data.hariKe);
+    const sheet = shProgram;
+    const userId = data.userId;
+    const hariKe = parseInt(data.hariKe);
     const mealType = data.mealType;
-    
+
     const mealMap = {
       'sarapan': 7,
       'cemilanPagi': 9,
@@ -709,27 +765,27 @@ function updateMealItem(data) {
       'cemilanSore': 13,
       'makanMalam': 15
     };
-    
+
     const colIndex = mealMap[mealType];
     if (!colIndex) return createJSONPResponse(callback, "Invalid meal type");
-    
+
     const values = sheet.getDataRange().getValues();
     let rowIndex = -1;
-    
+
     for (let i = 1; i < values.length; i++) {
       if (values[i][1] === userId && values[i][2] == hariKe) {
         rowIndex = i + 1;
         break;
       }
     }
-    
+
     if (rowIndex !== -1) {
       sheet.getRange(rowIndex, colIndex).setValue("OK");
       sheet.getRange(rowIndex, 1).setValue(new Date());
     }
-    
+
     return createJSONPResponse(callback, "OK");
-       
+
   } catch (error) {
     return createJSONPResponse(callback, error.toString());
   }
@@ -738,133 +794,139 @@ function updateMealItem(data) {
 /***************************
  * Fungsi Update Meal Plan *
  ***************************/
+// Memperbarui catatan makan peserta.
 function updateMealPlan(data) {
   const callback = data.callback;
-  
+
   try {
-    const sheet    = shProgram;
-    const userId   = data.userId;
+    const sheet = shProgram;
+    const userId = data.userId;
     // const userName = data.userName;
-    const hariKe   = parseInt(data.hariKe);
-    
+    const hariKe = parseInt(data.hariKe);
+
     const values = sheet.getDataRange().getValues();
     let rowIndex = -1;
-    
+
     for (let i = 1; i < values.length; i++) {
       if (values[i][1] === userId && values[i][2] == hariKe) {
         rowIndex = i + 1;
         break;
       }
     }
-    
+
     if (rowIndex !== -1) {
       sheet.getRange(rowIndex, 17).setValue("OK"); // Kolom Q: Meal Plan
       sheet.getRange(rowIndex, 1).setValue(new Date());
     }
-    
+
     return createJSONPResponse(callback, "OK");
-      
+
   } catch (error) {
     return createJSONPResponse(callback, error.toString());
   }
 }
 
 /****************************
-* WORKOUT - Upload & Status *
-*****************************/
-function updateWorkout(param) { 
+ * WORKOUT - Upload & Status *
+ *****************************/
+// Memperbarui latihan.
+function updateWorkout(param) {
   const callback = param.callback;
-  try { 
-    const sheet    = shProgram; 
-    const userId   = param.userId; 
-    const userName = param.userName || ""; 
-    const hariKe   = parseInt(param.hariKe, 10); 
-    const workoutData = JSON.parse(param.workoutData || "{}"); 
+  try {
+    const sheet = shProgram;
+    const userId = param.userId;
+    const userName = param.userName || "";
+    const hariKe = parseInt(param.hariKe, 10);
+    const workoutData = JSON.parse(param.workoutData || "{}");
 
-    if (!userId || !hariKe) { 
-      throw new Error("Data workout tidak lengkap"); 
-    } 
+    if (!userId || !hariKe) {
+      throw new Error("Data workout tidak lengkap");
+    }
 
     // UPLOAD FILE KARDIO (FIX NAMA FILE) 
-    let kardioFileUrl = ""; 
-    if (param.kardioFile) { 
-      const kardioType = workoutData.kardioType || "Kardio"; 
-      const safeType   = kardioType.replace(/\s+/g, ''); 
-      const fileName   = `${userId}_KA${hariKe}${safeType}.jpg`; 
+    let kardioFileUrl = "";
+    if (param.kardioFile) {
+      const kardioType = workoutData.kardioType || "Kardio";
+      const safeType = kardioType.replace(/\s+/g, '');
+      const fileName = `${userId}_KA${hariKe}${safeType}.jpg`;
 
-      const blob = Utilities.newBlob( 
-        Utilities.base64Decode(param.kardioFile), 
-        "image/jpeg", 
-        fileName 
-      ); 
+      const blob = Utilities.newBlob(
+        Utilities.base64Decode(param.kardioFile),
+        "image/jpeg",
+        fileName
+      );
 
-      const file = folderDATAIMAGE.createFile(blob); 
-      kardioFileUrl = file.getUrl(); 
-    } 
+      const file = folderDATAIMAGE.createFile(blob);
+      kardioFileUrl = file.getUrl();
+    }
 
     // CARI ROW USER + HARI 
-    const values = sheet.getDataRange().getValues(); 
-    let rowIndex = -1; 
+    const values = sheet.getDataRange().getValues();
+    let rowIndex = -1;
 
-    for (let i = 1; i < values.length; i++) { 
-      if (values[i][1] === userId && values[i][2] == hariKe) { 
-        rowIndex = i + 1; 
-        break; 
-      } 
-    } 
+    for (let i = 1; i < values.length; i++) {
+      if (values[i][1] === userId && values[i][2] == hariKe) {
+        rowIndex = i + 1;
+        break;
+      }
+    }
 
-    const now = new Date(); 
+    const now = new Date();
 
     // UPDATE / INSERT 
-    if (rowIndex !== -1) { 
-      sheet.getRange(rowIndex, 1).setValue(now); 
-      sheet.getRange(rowIndex, 18).setValue(workoutData.kardioType || ""); 
-      sheet.getRange(rowIndex, 19).setValue(kardioFileUrl || ""); 
-      sheet.getRange(rowIndex, 20).setValue(workoutData.startTime || ""); 
-      sheet.getRange(rowIndex, 21).setValue(workoutData.stopTime || ""); 
-      sheet.getRange(rowIndex, 22).setValue(workoutData.resistenExercises || ""); 
-      sheet.getRange(rowIndex, 23).setValue(workoutData.totalSet || 0); 
-      sheet.getRange(rowIndex, 24).setValue(workoutData.totalReps || 0); 
-      sheet.getRange(rowIndex, 25).setValue(workoutData.totalMinutes || 0); 
-    } else { 
-      sheet.appendRow([ 
-        now, userId, hariKe, "", userName, 
-        "", "", "", "", "", "", "", "", "", "", "", "", 
-        workoutData.kardioType || "", 
-        kardioFileUrl || "", 
-        workoutData.startTime || "", 
-        workoutData.stopTime || "", 
-        workoutData.resistenExercises || "", 
-        workoutData.totalSet || 0, 
-        workoutData.totalReps || 0, 
-        workoutData.totalMinutes || 0, 
-        "", "", "" 
-      ]); 
-    } 
+    if (rowIndex !== -1) {
+      sheet.getRange(rowIndex, 1).setValue(now);
+      sheet.getRange(rowIndex, 18).setValue(workoutData.kardioType || "");
+      sheet.getRange(rowIndex, 19).setValue(kardioFileUrl || "");
+      sheet.getRange(rowIndex, 20).setValue(workoutData.startTime || "");
+      sheet.getRange(rowIndex, 21).setValue(workoutData.stopTime || "");
+      sheet.getRange(rowIndex, 22).setValue(workoutData.resistenExercises || "");
+      sheet.getRange(rowIndex, 23).setValue(workoutData.totalSet || 0);
+      sheet.getRange(rowIndex, 24).setValue(workoutData.totalReps || 0);
+      sheet.getRange(rowIndex, 25).setValue(workoutData.totalMinutes || 0);
+    } else {
+      sheet.appendRow([
+        now, userId, hariKe, "", userName,
+        "", "", "", "", "", "", "", "", "", "", "", "",
+        workoutData.kardioType || "",
+        kardioFileUrl || "",
+        workoutData.startTime || "",
+        workoutData.stopTime || "",
+        workoutData.resistenExercises || "",
+        workoutData.totalSet || 0,
+        workoutData.totalReps || 0,
+        workoutData.totalMinutes || 0,
+        "", "", ""
+      ]);
+    }
 
-    return createJSONPResponse(callback, { 
-      success: true, 
-      kardioFileUrl: kardioFileUrl 
-    }); 
+    return createJSONPResponse(callback, {
+      success: true,
+      kardioFileUrl: kardioFileUrl
+    });
 
-  } catch (error) { 
-    return createJSONPResponse(callback, { 
-      success: false, 
-      message: error.toString() 
-    }); 
-  } 
-} 
+  } catch (error) {
+    return createJSONPResponse(callback, {
+      success: false,
+      message: error.toString()
+    });
+  }
+}
 
 /************************
  * Komplit Data Workout *
  ************************/
+// Menandai selesai untuk latihan.
 function completeWorkout(data) {
   const callback = data.callback;
-  const userId   = data.userId;
-  const hariKe   = parseInt(data.hariKe, 10);
+  const userId = data.userId;
+  const hariKe = parseInt(data.hariKe, 10);
 
   if (!userId || !hariKe) {
-    const err = { success: false, message: "Data tidak lengkap" };
+    const err = {
+      success: false,
+      message: "Data tidak lengkap"
+    };
     return createJSONPResponse(callback, err);
   }
 
@@ -883,287 +945,349 @@ function completeWorkout(data) {
 }
 
 /*************************
-* Simpan Waktu Istirahat *
-**************************/
-function updateIstirahat(param) { 
+ * Simpan Waktu Istirahat *
+ **************************/
+// Memperbarui istirahat.
+function updateIstirahat(param) {
   const callback = param.callback;
-  const userId     = param.userId; 
-  const hariKe     = param.hariKe; 
-  const jamMulai   = param.jamMulai; 
-  const kualitas   = param.kualitas; 
+  const userId = param.userId;
+  const hariKe = param.hariKe;
+  const jamMulai = param.jamMulai;
+  const kualitas = param.kualitas;
 
-  if (!userId || !hariKe || !jamMulai || !kualitas) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  if (!userId || !hariKe || !jamMulai || !kualitas) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
+  const row = findOrCreateProgramRow(userId, hariKe);
   shProgram.getRange(row, 29).setValue(jamMulai); // AC 
   shProgram.getRange(row, 30).setValue(kualitas); // AD 
-  return createJSONPResponse(callback, { success: true }); 
-} 
+  return createJSONPResponse(callback, {
+    success: true
+  });
+}
 
 /********************
-* Selesai Istirahat *
-*********************/
-function completeIstirahat(param) { 
+ * Selesai Istirahat *
+ *********************/
+// Menandai selesai untuk istirahat.
+function completeIstirahat(param) {
   const callback = param.callback;
-  const userId = param.userId; 
-  const hariKe = param.hariKe; 
+  const userId = param.userId;
+  const hariKe = param.hariKe;
 
-  if (!userId || !hariKe) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  if (!userId || !hariKe) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
+  const row = findOrCreateProgramRow(userId, hariKe);
   shProgram.getRange(row, 31).setValue("OK"); // Kolom 31 "AE"  
-  return createJSONPResponse(callback, { success: true }); 
-} 
+  return createJSONPResponse(callback, {
+    success: true
+  });
+}
 
 /************************
-* Simpan Water Reminder *
-************************/
-function updateWater(param) { 
+ * Simpan Water Reminder *
+ ************************/
+// Memperbarui konsumsi air.
+function updateWater(param) {
   const callback = param.callback;
-  const userId = param.userId; 
-  const hariKe = param.hariKe; 
-  const asupanAir = param.asupanAir; 
+  const userId = param.userId;
+  const hariKe = param.hariKe;
+  const asupanAir = param.asupanAir;
 
-  if (!userId || !hariKe || !asupanAir) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  if (!userId || !hariKe || !asupanAir) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
-  shProgram.getRange(row, 27).setValue(asupanAir);        // Kolom 27 "AA" 
-  return createJSONPResponse(callback, { success: true }); 
-} 
+  const row = findOrCreateProgramRow(userId, hariKe);
+  shProgram.getRange(row, 27).setValue(asupanAir); // Kolom 27 "AA" 
+  return createJSONPResponse(callback, {
+    success: true
+  });
+}
 
 /************************
-* Simpan Water Reminder *
-*************************/
-function completeWater(param) { 
+ * Simpan Water Reminder *
+ *************************/
+// Menandai selesai untuk konsumsi air.
+function completeWater(param) {
   const callback = param.callback;
-  const userId = param.userId; 
-  const hariKe = param.hariKe; 
+  const userId = param.userId;
+  const hariKe = param.hariKe;
 
-  if (!userId || !hariKe) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  if (!userId || !hariKe) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
-  shProgram.getRange(row, 28).setValue("OK");            // Kolom 28 "AB" 
-  return createJSONPResponse(callback, { success: true }); 
-} 
+  const row = findOrCreateProgramRow(userId, hariKe);
+  shProgram.getRange(row, 28).setValue("OK"); // Kolom 28 "AB" 
+  return createJSONPResponse(callback, {
+    success: true
+  });
+}
 
 /***********************
-* Simpan Data Tracking *
-************************/
-function updateDataTracking(param) { 
+ * Simpan Data Tracking *
+ ************************/
+// Memperbarui data pemantauan.
+function updateDataTracking(param) {
   const callback = param.callback;
-  const userId         = param.userId; 
-  const hariKe         = parseInt(param.hariKe); 
-  const jenisKelamin   = param.jenisKelamin; 
-  const usia           = param.usia; 
-  const tinggiBadan    = param.tinggiBadan; 
-  const beratBadan     = param.beratBadan; 
-  const lingkarPerut   = param.lingkarPerut; 
-  const aktivitasFisik = param.aktivitasFisik; 
+  const userId = param.userId;
+  const hariKe = parseInt(param.hariKe);
+  const jenisKelamin = param.jenisKelamin;
+  const usia = param.usia;
+  const tinggiBadan = param.tinggiBadan;
+  const beratBadan = param.beratBadan;
+  const lingkarPerut = param.lingkarPerut;
+  const aktivitasFisik = param.aktivitasFisik;
 
-  if (!userId || !hariKe) { 
-    return createJSONPResponse(callback, { success: false, message: "Data tidak lengkap" }); 
-  } 
+  if (!userId || !hariKe) {
+    return createJSONPResponse(callback, {
+      success: false,
+      message: "Data tidak lengkap"
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
-  shProgram.getRange(row, 32).setValue(jenisKelamin);   // AF 
-  shProgram.getRange(row, 33).setValue(usia);           // AG 
-  shProgram.getRange(row, 34).setValue(tinggiBadan);    // AH 
-  shProgram.getRange(row, 35).setValue(beratBadan);     // AI 
-  shProgram.getRange(row, 36).setValue(lingkarPerut);   // AJ 
+  const row = findOrCreateProgramRow(userId, hariKe);
+  shProgram.getRange(row, 32).setValue(jenisKelamin); // AF 
+  shProgram.getRange(row, 33).setValue(usia); // AG 
+  shProgram.getRange(row, 34).setValue(tinggiBadan); // AH 
+  shProgram.getRange(row, 35).setValue(beratBadan); // AI 
+  shProgram.getRange(row, 36).setValue(lingkarPerut); // AJ 
   shProgram.getRange(row, 37).setValue(aktivitasFisik); // AK 
-  shProgram.getRange(row, 1).setValue(new Date());      // Update timestamp 
-  return createJSONPResponse(callback, { success: true, message: "OK" }); 
-} 
+  shProgram.getRange(row, 1).setValue(new Date()); // Update timestamp 
+  return createJSONPResponse(callback, {
+    success: true,
+    message: "OK"
+  });
+}
 
 /************************
-* Selesai Data Tracking *
-*************************/
-function completeDataTracking(param) { 
+ * Selesai Data Tracking *
+ *************************/
+// Menandai selesai untuk data pemantauan.
+function completeDataTracking(param) {
   const callback = param.callback;
-  const userId = param.userId; 
-  const hariKe = parseInt(param.hariKe, 10); 
+  const userId = param.userId;
+  const hariKe = parseInt(param.hariKe, 10);
 
-  if (!userId || !hariKe) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  if (!userId || !hariKe) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
+  const row = findOrCreateProgramRow(userId, hariKe);
   // Ambil Data Input (AF–AK) 
-  const jenisKelamin   = shProgram.getRange(row, 32).getValue(); // AF 
-  const usia           = shProgram.getRange(row, 33).getValue(); // AG 
-  const tinggiBadan    = shProgram.getRange(row, 34).getValue(); // AH 
-  const beratBadan     = shProgram.getRange(row, 35).getValue(); // AI 
-  const lingkarPerut   = shProgram.getRange(row, 36).getValue(); // AJ 
+  const jenisKelamin = shProgram.getRange(row, 32).getValue(); // AF 
+  const usia = shProgram.getRange(row, 33).getValue(); // AG 
+  const tinggiBadan = shProgram.getRange(row, 34).getValue(); // AH 
+  const beratBadan = shProgram.getRange(row, 35).getValue(); // AI 
+  const lingkarPerut = shProgram.getRange(row, 36).getValue(); // AJ 
   const aktivitasFisik = shProgram.getRange(row, 37).getValue(); // AK 
 
-  if (!jenisKelamin || !usia || !tinggiBadan || !beratBadan || !lingkarPerut || !aktivitasFisik) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  if (!jenisKelamin || !usia || !tinggiBadan || !beratBadan || !lingkarPerut || !
+    aktivitasFisik) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
   // Jalankan rumus 
-  const hasil = hitungParameter({ 
-    mJenisKelamin: jenisKelamin, 
-    mUmur: Number(usia), 
-    mTinggiBadan: Number(tinggiBadan), 
-    mBeratBadan: Number(beratBadan), 
-    mLingkarPerut: Number(lingkarPerut), 
-    mAktivitasFisik: aktivitasFisik 
-  }); 
+  const hasil = hitungParameter({
+    mJenisKelamin: jenisKelamin,
+    mUmur: Number(usia),
+    mTinggiBadan: Number(tinggiBadan),
+    mBeratBadan: Number(beratBadan),
+    mLingkarPerut: Number(lingkarPerut),
+    mAktivitasFisik: aktivitasFisik
+  });
 
-  const bbIdeal    = hasil[0]; 
-  const imt        = hasil[1]; 
-  const lemakTubuh = hasil[2]; 
-  const lemakPerut = hasil[3]; 
-  const massaOtot  = hasil[4]; 
-  const bmr        = hasil[5]; 
-  const kalori     = hasil[6]; 
-  const protein    = hasil[7]; 
-  const skor       = hasil[8]; 
+  const bbIdeal = hasil[0];
+  const imt = hasil[1];
+  const lemakTubuh = hasil[2];
+  const lemakPerut = hasil[3];
+  const massaOtot = hasil[4];
+  const bmr = hasil[5];
+  const kalori = hasil[6];
+  const protein = hasil[7];
+  const skor = hasil[8];
 
   // Tentukan kesimpulan 
-  let kesimpulan = ''; 
-  let rekomendasi = ''; 
+  let kesimpulan = '';
+  let rekomendasi = '';
   // Jadi maksimal skor = 3, dikeranakan Data tracking hanya ada di Hari ke 1, 5 dan 10
-  if (skor >= 3) { 
-    kesimpulan = 'Kondisi sangat baik'; 
-    rekomendasi = 'Pertahankan pola hidup sehat'; 
-  } else if (skor >= 2) { 
-    kesimpulan = 'Cukup baik'; 
-    rekomendasi = 'Tingkatkan konsistensi olahraga'; 
-  } else { 
-    kesimpulan = 'Perlu perbaikan'; 
-    rekomendasi = 'Perbaiki pola makan dan aktivitas fisik'; 
-  } 
+  if (skor >= 3) {
+    kesimpulan = 'Kondisi sangat baik';
+    rekomendasi = 'Pertahankan pola hidup sehat';
+  } else if (skor >= 2) {
+    kesimpulan = 'Cukup baik';
+    rekomendasi = 'Tingkatkan konsistensi olahraga';
+  } else {
+    kesimpulan = 'Perlu perbaikan';
+    rekomendasi = 'Perbaiki pola makan dan aktivitas fisik';
+  }
 
   // Simpan hasil ke Sheet (AL–AV) 
-  shProgram.getRange(row, 38).setValue(bbIdeal);     // AL 
-  shProgram.getRange(row, 39).setValue(imt);         // AM 
-  shProgram.getRange(row, 40).setValue(lemakTubuh);  // AN 
-  shProgram.getRange(row, 41).setValue(lemakPerut);  // AO 
-  shProgram.getRange(row, 42).setValue(massaOtot);   // AP 
-  shProgram.getRange(row, 43).setValue(bmr);         // AQ 
-  shProgram.getRange(row, 44).setValue(kalori);      // AR 
-  shProgram.getRange(row, 45).setValue(protein);     // AS 
-  shProgram.getRange(row, 46).setValue(skor);        // AT 
-  shProgram.getRange(row, 47).setValue(kesimpulan);  // AU 
+  shProgram.getRange(row, 38).setValue(bbIdeal); // AL 
+  shProgram.getRange(row, 39).setValue(imt); // AM 
+  shProgram.getRange(row, 40).setValue(lemakTubuh); // AN 
+  shProgram.getRange(row, 41).setValue(lemakPerut); // AO 
+  shProgram.getRange(row, 42).setValue(massaOtot); // AP 
+  shProgram.getRange(row, 43).setValue(bmr); // AQ 
+  shProgram.getRange(row, 44).setValue(kalori); // AR 
+  shProgram.getRange(row, 45).setValue(protein); // AS 
+  shProgram.getRange(row, 46).setValue(skor); // AT 
+  shProgram.getRange(row, 47).setValue(kesimpulan); // AU 
   shProgram.getRange(row, 48).setValue(rekomendasi); // AV 
 
   // Tandai selesai di kolom AW 
-  shProgram.getRange(row, 49).setValue("OK"); 
+  shProgram.getRange(row, 49).setValue("OK");
 
-  return createJSONPResponse(callback, { success: true }); 
-} 
+  return createJSONPResponse(callback, {
+    success: true
+  });
+}
 
 /**********************
-* Selesai Tanya Coach *
-**********************/
-function completeTanyaCoach(param) { 
+ * Selesai Tanya Coach *
+ **********************/
+// Menandai selesai untuk tanya coach.
+function completeTanyaCoach(param) {
   const callback = param.callback;
-  const userId = param.userId; 
-  const hariKe = parseInt(param.hariKe, 10); 
+  const userId = param.userId;
+  const hariKe = parseInt(param.hariKe, 10);
 
-  if (!userId || !hariKe) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  if (!userId || !hariKe) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
+  const row = findOrCreateProgramRow(userId, hariKe);
   // Tandai selesai di kolom AX  
-  shProgram.getRange(row, 50).setValue("OK"); 
-  shProgram.getRange(row, 1).setValue(new Date()); 
-  return createJSONPResponse(callback, { success: true }); 
-} 
+  shProgram.getRange(row, 50).setValue("OK");
+  shProgram.getRange(row, 1).setValue(new Date());
+  return createJSONPResponse(callback, {
+    success: true
+  });
+}
 
 /***********************
-* Selesai Modul Hari Ke
-************************/
-function completeModul(param) { 
+ * Selesai Modul Hari Ke
+ ************************/
+// Menandai selesai untuk modul.
+function completeModul(param) {
   const callback = param.callback;
-  const userId = param.userId; 
-  const hariKe = parseInt(param.hariKe,10); 
-  if (!userId || !hariKe) { 
-    return createJSONPResponse(callback, { success: false }); 
-  } 
+  const userId = param.userId;
+  const hariKe = parseInt(param.hariKe, 10);
+  if (!userId || !hariKe) {
+    return createJSONPResponse(callback, {
+      success: false
+    });
+  }
 
-  const row = findOrCreateProgramRow(userId, hariKe); 
+  const row = findOrCreateProgramRow(userId, hariKe);
   // Ambil status aktivitas 
-  const mealPlan  = shProgram.getRange(row,17).getValue(); // Q 
-  const workout   = shProgram.getRange(row,26).getValue(); // Z 
-  const water     = shProgram.getRange(row,28).getValue(); // AB 
-  const istirahat = shProgram.getRange(row,31).getValue(); // AE 
+  const mealPlan = shProgram.getRange(row, 17).getValue(); // Q 
+  const workout = shProgram.getRange(row, 26).getValue(); // Z 
+  const water = shProgram.getRange(row, 28).getValue(); // AB 
+  const istirahat = shProgram.getRange(row, 31).getValue(); // AE 
 
   // Hitung point 
-  let totalPoint = 0; 
-  if (mealPlan === "OK")  totalPoint += 15; 
-  if (workout === "OK")   totalPoint += 15; 
-  if (water === "OK")     totalPoint += 5; 
-  if (istirahat === "OK") totalPoint += 15; 
+  let totalPoint = 0;
+  if (mealPlan === "OK") totalPoint += 15;
+  if (workout === "OK") totalPoint += 15;
+  if (water === "OK") totalPoint += 5;
+  if (istirahat === "OK") totalPoint += 15;
 
   // 🔥 PERBAIKAN: Pastikan point yang dihitung adalah 50 (maksimum per hari)
   // jika semua aktivitas selesai, totalPoint = 15+15+5+15 = 50
-  
+
   // 🔥 PERBAIKAN: Simpan status selesai modul DAN point
-  shProgram.getRange(row,51).setValue("OK");          // AY - Selesai Modul
-  shProgram.getRange(row,52).setValue(totalPoint);    // AZ - Total Point
-  shProgram.getRange(row,1).setValue(new Date());     // A - Timestamp
+  shProgram.getRange(row, 51).setValue("OK"); // AY - Selesai Modul
+  shProgram.getRange(row, 52).setValue(totalPoint); // AZ - Total Point
+  shProgram.getRange(row, 1).setValue(new Date()); // A - Timestamp
 
   // 🔥 PERBAIKAN: Setelah menyimpan point, hitung total point dari semua modul
   // Ini akan dihitung ulang oleh getDashboardData
   // Tapi kita perlu memastikan data di kolom AZ terisi dengan benar
 
-  return createJSONPResponse(callback, { 
-    success:true, 
-    totalPoint:totalPoint 
-  }); 
+  return createJSONPResponse(callback, {
+    success: true,
+    totalPoint: totalPoint
+  });
 }
 
 /***********************
-* Kirim Pesan WA Coach *
-************************/
-function kirimWaCoach(param) { 
+ * Kirim Pesan WA Coach *
+ ************************/
+// Mengirim wa coach.
+function kirimWaCoach(param) {
   const callback = param.callback;
-  const TokenFonnte  = "NPUQeEn4zATP628wK7au";         // 6281149908600 Admin Send 
-  const url          = "https://api.fonnte.com/send"; 
-  const pesan        = param.pesan 
-  const tanggal      = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd MMMM yyyy"); 
-  const noWaKonsumen = "62" + String(param.noKonsumen || param.noWaKonsumen).replace(/^0+/, ""); 
-  const noWaCoach    = "62" + String(param.noCoach || param.noWaCoach).replace(/^0+/, ""); 
+  const TokenFonnte = "NPUQeEn4zATP628wK7au"; // 6281149908600 Admin Send 
+  const url = "https://api.fonnte.com/send";
+  const pesan = param.pesan
+  const tanggal = Utilities.formatDate(new Date(), Session.getScriptTimeZone(),
+  "dd MMMM yyyy");
+  const noWaKonsumen = "62" + String(param.noKonsumen || param.noWaKonsumen).replace(/^0+/,
+  "");
+  const noWaCoach = "62" + String(param.noCoach || param.noWaCoach).replace(/^0+/, "");
 
-  const optionsKonsumen = { 
-    method: "post", 
-    headers: { "Authorization": TokenFonnte }, 
-    payload: { target: noWaKonsumen, message: "*Notif Pertanyaan Anda*\n" + pesan } 
-  }; 
+  const optionsKonsumen = {
+    method: "post",
+    headers: {
+      "Authorization": TokenFonnte
+    },
+    payload: {
+      target: noWaKonsumen,
+      message: "*Notif Pertanyaan Anda*\n" + pesan
+    }
+  };
 
-  const optionsCoach = { 
-    method: "post", 
-    headers: { "Authorization": TokenFonnte }, 
-    payload: { target: noWaCoach, message: pesan } 
-  }; 
+  const optionsCoach = {
+    method: "post",
+    headers: {
+      "Authorization": TokenFonnte
+    },
+    payload: {
+      target: noWaCoach,
+      message: pesan
+    }
+  };
 
-  try { 
-    UrlFetchApp.fetch(url, optionsKonsumen); 
-    console.log("Pesan WA terkirim ke konsumen:", noWaKonsumen); 
-    UrlFetchApp.fetch(url, optionsCoach); 
-    console.log("Pesan WA terkirim ke coach:", noWaCoach); 
-    return createJSONPResponse(callback, { success: true }); 
-  } catch (error) { 
-    console.error("Gagal kirim WA ke konsumen:", error); 
-    console.error("Gagal kirim WA ke Coach:", error); 
-    return createJSONPResponse(callback, {success: false, error: error.toString()}); 
-  } 
-} 
+  try {
+    UrlFetchApp.fetch(url, optionsKonsumen);
+    console.log("Pesan WA terkirim ke konsumen:", noWaKonsumen);
+    UrlFetchApp.fetch(url, optionsCoach);
+    console.log("Pesan WA terkirim ke coach:", noWaCoach);
+    return createJSONPResponse(callback, {
+      success: true
+    });
+  } catch (error) {
+    console.error("Gagal kirim WA ke konsumen:", error);
+    console.error("Gagal kirim WA ke Coach:", error);
+    return createJSONPResponse(callback, {
+      success: false,
+      error: error.toString()
+    });
+  }
+}
 
 /*******************************
-* Fungsi Get Complete Progress *
-********************************/
+ * Fungsi Get Complete Progress *
+ ********************************/
+// Mengambil pengguna lengkap progres.
 function getUserCompleteProgress(data) {
   const callback = data.callback;
   try {
@@ -1175,8 +1299,9 @@ function getUserCompleteProgress(data) {
     let userHP = "";
     const userValues = shTabelUser.getDataRange().getValues();
     for (let i = 1; i < userValues.length; i++) {
-      if (userValues[i][0] && userValues[i][0].toString().toLowerCase() === userId.toLowerCase()) {
-        userHP = userValues[i][3] || "";         // Kolom D = Telp User
+      if (userValues[i][0] && userValues[i][0].toString().toLowerCase() === userId
+        .toLowerCase()) {
+        userHP = userValues[i][3] || ""; // Kolom D = Telp User
         break;
       }
     }
@@ -1188,7 +1313,7 @@ function getUserCompleteProgress(data) {
       userHP: userHP,
       namaKonsumen: '',
       perkenalan: false,
-      
+
       workoutData: {
         kardio: '',
         linkKardio: '',
@@ -1234,15 +1359,16 @@ function getUserCompleteProgress(data) {
         // Untuk hari 1-10
         if (rowHariKe >= 1 && rowHariKe <= 10) {
           const h = rowHariKe;
-          if (values[i][5]  === "OK") hasil[`materiHari${h}`] = true;        // F  "Materi"
-          if (values[i][16] === "OK") hasil[`mealplanHari${h}`] = true;      // Q  "Meal Plan"
-          if (values[i][25] === "OK") hasil[`workoutHari${h}`] = true;       // Z  "Workout"
-          if (values[i][27] === "OK") hasil[`waterHari${h}`] = true;         // AB "Water"
-          if (values[i][30] === "OK") hasil[`istirahatHari${h}`] = true;     // AE "Istirahat"
-          if (values[i][48] === "OK") hasil[`trackingHari${h}`] = true;      // AW "Data Tracking"
-          if (values[i][49] === "OK") hasil[`tanyaHari${h}`] = true;         // AX "Tanya Coach"
-          if (values[i][50] === "OK") hasil[`selesaimodulHari${h}`] = true;  // AY "Selesai Modul"
-          
+          if (values[i][5] === "OK") hasil[`materiHari${h}`] = true; // F  "Materi"
+          if (values[i][16] === "OK") hasil[`mealplanHari${h}`] = true; // Q  "Meal Plan"
+          if (values[i][25] === "OK") hasil[`workoutHari${h}`] = true; // Z  "Workout"
+          if (values[i][27] === "OK") hasil[`waterHari${h}`] = true; // AB "Water"
+          if (values[i][30] === "OK") hasil[`istirahatHari${h}`] = true; // AE "Istirahat"
+          if (values[i][48] === "OK") hasil[`trackingHari${h}`] = true; // AW "Data Tracking"
+          if (values[i][49] === "OK") hasil[`tanyaHari${h}`] = true; // AX "Tanya Coach"
+          if (values[i][50] === "OK") hasil[`selesaimodulHari${h}`] =
+          true; // AY "Selesai Modul"
+
           // Workout detail (untuk hari yang diminta)
           if (h === hariKe && hasil[`workoutHari${h}`]) {
             hasil.workoutData = {
@@ -1272,14 +1398,18 @@ function getUserCompleteProgress(data) {
 /*****************************************
  * Get Dashboard Data dari Sheet PROGRAM *
  *****************************************/
+// Mengambil data untuk menyusun dashboard.
 function getDashboardData(data) {
   const callback = data.callback;
   const userId = data.userId;
-  
+
   if (!userId) {
-    return createJSONPResponse(callback, { success: false, message: "User ID required" });
+    return createJSONPResponse(callback, {
+      success: false,
+      message: "User ID required"
+    });
   }
-  
+
   const values = shProgram.getDataRange().getValues();
   let result = {
     success: true,
@@ -1290,9 +1420,9 @@ function getDashboardData(data) {
     totalPoint: 0,
     modulTerakhir: 0,
     modulSelesai: '0',
-    pointPerHari: {}  // 🔥 TAMBAHKAN INI
+    pointPerHari: {} // 🔥 TAMBAHKAN INI
   };
-  
+
   // Simpan semua data tracking
   var semuaTrackingData = [];
   var dataHari1 = null;
@@ -1300,17 +1430,17 @@ function getDashboardData(data) {
   var dataHari10 = null;
   var modulTerakhir = 0;
   var profileData = {};
-  
+
   // 🔥 VARIABEL UNTUK MENGHITUNG ULANG TOTAL POINT
   var rekomputedTotalPoint = 0;
   var pointPerHariData = {};
-  
+
   for (var i = 1; i < values.length; i++) {
     var rowUserId = values[i][1]; // Kolom B
-    var hariKe = values[i][2];     // Kolom C
-    
+    var hariKe = values[i][2]; // Kolom C
+
     if (rowUserId && rowUserId.toString().toLowerCase() === userId.toLowerCase()) {
-      
+
       // Profile (ambil dari hari ke-1)
       if (hariKe == 1) {
         profileData = {
@@ -1322,22 +1452,22 @@ function getDashboardData(data) {
         };
         result.profile = profileData;
       }
-      
+
       // Cek Modul Terakhir yang sudah selesai
       if (values[i][50] === "OK") {
         if (hariKe > modulTerakhir) {
           modulTerakhir = hariKe;
         }
       }
-      
+
       // Ambil data tracking untuk hari ke 1,5,10
-      var beratBadan = values[i][34] || '';  // AI
+      var beratBadan = values[i][34] || ''; // AI
       var lingkarPerut = values[i][35] || ''; // AJ
-      
+
       // Simpan data untuk grafik (SEMUA data yang ada)
       if ([1, 5, 10].indexOf(hariKe) !== -1) {
-        var isDataAda = (beratBadan !== '' && beratBadan !== 0) || 
-                         (lingkarPerut !== '' && lingkarPerut !== 0);
+        var isDataAda = (beratBadan !== '' && beratBadan !== 0) ||
+          (lingkarPerut !== '' && lingkarPerut !== 0);
         if (isDataAda) {
           var dataItem = {
             hariKe: hariKe,
@@ -1346,18 +1476,18 @@ function getDashboardData(data) {
             lingkarPerut: parseFloat(lingkarPerut) || 0
           };
           semuaTrackingData.push(dataItem);
-          
+
           if (hariKe == 1) dataHari1 = dataItem;
           if (hariKe == 5) dataHari5 = dataItem;
           if (hariKe == 10) dataHari10 = dataItem;
         }
       }
-      
+
       // === HITUNG TOTAL POINT DARI SEMUA MODUL YANG SUDAH SELESAI ===
       if (hariKe >= 1 && hariKe <= 10) {
         var isModulSelesai = (values[i][50] === "OK"); // Kolom AY = "Selesai Modul"
         var pointHariIni = parseFloat(values[i][51]) || 0; // Kolom AZ = point hari ini
-        
+
         // 🔥 PERBAIKAN 1: Jika modul selesai, hitung total point
         if (isModulSelesai) {
           // Jika pointHariIni sudah ada, gunakan nilai tersebut
@@ -1367,19 +1497,19 @@ function getDashboardData(data) {
           } else {
             // 🔥 PERBAIKAN 2: Jika pointHariIni = 0, hitung ulang dari aktivitas
             // Hitung point berdasarkan aktivitas yang selesai
-            var mealPlan  = values[i][16] === "OK" ? 15 : 0;
-            var workout   = values[i][25] === "OK" ? 15 : 0;
-            var water     = values[i][27] === "OK" ? 5 : 0;
+            var mealPlan = values[i][16] === "OK" ? 15 : 0;
+            var workout = values[i][25] === "OK" ? 15 : 0;
+            var water = values[i][27] === "OK" ? 5 : 0;
             var istirahat = values[i][30] === "OK" ? 15 : 0;
             var computedPoint = mealPlan + workout + water + istirahat;
-            
+
             // 🔥 PERBAIKAN 3: Simpan hasil perhitungan ulang ke kolom AZ
             var rowIndex = i + 1; // Karena i dimulai dari 1 (index 0 = header)
             if (computedPoint > 0) {
               shProgram.getRange(rowIndex, 52).setValue(computedPoint); // Kolom AZ
               shProgram.getRange(rowIndex, 1).setValue(new Date()); // Update timestamp
             }
-            
+
             rekomputedTotalPoint += computedPoint;
             pointPerHariData[hariKe] = computedPoint;
           }
@@ -1403,23 +1533,23 @@ function getDashboardData(data) {
       }
     }
   }
-  
+
   // 🔥 PERBAIKAN 4: Gunakan rekomputedTotalPoint sebagai totalPoint
   result.totalPoint = rekomputedTotalPoint;
   result.pointPerHari = pointPerHariData; // 🔥 TAMBAHKAN INI
-  
+
   // Urutkan data tracking berdasarkan hari
   semuaTrackingData.sort(function(a, b) {
     return a.hariKe - b.hariKe;
   });
-  
+
   // Kirim semua data untuk Grafik
   result.trackingData = semuaTrackingData;
-  
+
   // Tentukan modul selesai
   var modulSelesai = '0';
   var dataTrackingUntukEvaluasi = null;
-  
+
   if (modulTerakhir >= 10) {
     modulSelesai = '10';
     dataTrackingUntukEvaluasi = dataHari10 || dataHari5 || dataHari1;
@@ -1430,13 +1560,13 @@ function getDashboardData(data) {
     modulSelesai = '1-4';
     dataTrackingUntukEvaluasi = dataHari1;
   }
-  
+
   result.modulTerakhir = modulTerakhir;
   result.modulSelesai = modulSelesai;
-  
+
   // Tentukan data tracking untuk evaluasi
   result.trackingDataForEval = dataTrackingUntukEvaluasi;
-  
+
   // Jika modul 1-9, hitung ulang parameter dari data tracking
   if (modulSelesai === '1-4' || modulSelesai === '5-9') {
     if (dataTrackingUntukEvaluasi) {
@@ -1446,7 +1576,7 @@ function getDashboardData(data) {
       var umur = parseFloat(profileData.usia) || 0;
       var jenkel = profileData.jenisKelamin || 'Pria';
       var aktivitas = profileData.aktivitasFisik || 'Sedikit/Tidak Olahraga';
-      
+
       var bbIdeal = calculateBBIdeal(tinggi, umur);
       var imt = calculateIMT(berat, tinggi);
       var lemakTubuh = calculateLemakTubuh(berat, tinggi, umur, jenkel);
@@ -1456,9 +1586,9 @@ function getDashboardData(data) {
       var kalori = calculateKalori(parseFloat(bmr), aktivitas);
       var protein = calculateProtein(berat, jenkel, aktivitas);
       var skor = calculateSkor(imt, lemakTubuh, lemakPerut, jenkel);
-      
+
       var labelHari = modulSelesai === '1-4' ? 'Hari ke-1' : 'Hari ke-5';
-      
+
       result.evaluasi = {
         beratBadan: berat,
         lingkarPerut: lingkar,
@@ -1477,7 +1607,7 @@ function getDashboardData(data) {
       };
     }
   }
-  
+
   // JIka Modul 10, tetap gunakan data evaluasi dari sheet
   if (modulSelesai === '10') {
     if (dataTrackingUntukEvaluasi) {
@@ -1486,7 +1616,7 @@ function getDashboardData(data) {
       result.evaluasi.label = 'Hari ke-10';
     }
   }
-  
+
   console.log('📊 Dashboard Final:', {
     modulSelesai: modulSelesai,
     totalPoint: result.totalPoint,
@@ -1495,30 +1625,34 @@ function getDashboardData(data) {
     trackingDataForEval: result.trackingDataForEval,
     evaluasiKeys: Object.keys(result.evaluasi)
   });
-  
+
   return createJSONPResponse(callback, result);
 }
 
+// Menentukan backup get dashboard data melalui createJSONPResponse().
 function BACKUP_getDashboardData(data) {
   const callback = data.callback;
   const userId = data.userId;
-  
+
   if (!userId) {
-    return createJSONPResponse(callback, { success: false, message: "User ID required" });
+    return createJSONPResponse(callback, {
+      success: false,
+      message: "User ID required"
+    });
   }
-  
+
   const values = shProgram.getDataRange().getValues();
   let result = {
     success: true,
     profile: {},
-    trackingData: [],         // Untuk grafik - SEMUA data tracking
-    trackingDataForEval: [],  // Untuk evaluasi - data yang sesuai modul
+    trackingData: [], // Untuk grafik - SEMUA data tracking
+    trackingDataForEval: [], // Untuk evaluasi - data yang sesuai modul
     evaluasi: {},
     totalPoint: 0,
     modulTerakhir: 0,
     modulSelesai: '0'
   };
-  
+
   // Simpan semua data tracking
   var semuaTrackingData = [];
   var dataHari1 = null;
@@ -1526,17 +1660,17 @@ function BACKUP_getDashboardData(data) {
   var dataHari10 = null;
   var modulTerakhir = 0;
   var profileData = {};
-  
+
   // 🔥 VARIABEL UNTUK MENGHITUNG ULANG TOTAL POINT
   var rekomputedTotalPoint = 0;
   var pointPerHari = {};
-  
+
   for (var i = 1; i < values.length; i++) {
     var rowUserId = values[i][1]; // Kolom B
-    var hariKe = values[i][2];     // Kolom C
-    
+    var hariKe = values[i][2]; // Kolom C
+
     if (rowUserId && rowUserId.toString().toLowerCase() === userId.toLowerCase()) {
-      
+
       // Profile (ambil dari hari ke-1)
       if (hariKe == 1) {
         profileData = {
@@ -1548,22 +1682,22 @@ function BACKUP_getDashboardData(data) {
         };
         result.profile = profileData;
       }
-      
+
       // Cek Modul Terakhir yang sudah selesai
       if (values[i][50] === "OK") {
         if (hariKe > modulTerakhir) {
           modulTerakhir = hariKe;
         }
       }
-      
+
       // Ambil data tracking untuk hari ke 1,5,10
-      var beratBadan = values[i][34] || '';  // AI
+      var beratBadan = values[i][34] || ''; // AI
       var lingkarPerut = values[i][35] || ''; // AJ
-      
+
       // Simpan data untuk grafik (SEMUA data yang ada)
       if ([1, 5, 10].indexOf(hariKe) !== -1) {
-        var isDataAda = (beratBadan !== '' && beratBadan !== 0) || 
-                         (lingkarPerut !== '' && lingkarPerut !== 0);
+        var isDataAda = (beratBadan !== '' && beratBadan !== 0) ||
+          (lingkarPerut !== '' && lingkarPerut !== 0);
         if (isDataAda) {
           var dataItem = {
             hariKe: hariKe,
@@ -1572,18 +1706,18 @@ function BACKUP_getDashboardData(data) {
             lingkarPerut: parseFloat(lingkarPerut) || 0
           };
           semuaTrackingData.push(dataItem);
-          
+
           if (hariKe == 1) dataHari1 = dataItem;
           if (hariKe == 5) dataHari5 = dataItem;
           if (hariKe == 10) dataHari10 = dataItem;
         }
       }
-      
+
       // === HITUNG TOTAL POINT DARI SEMUA MODUL YANG SUDAH SELESAI ===
       if (hariKe >= 1 && hariKe <= 10) {
         var isModulSelesai = (values[i][50] === "OK"); // Kolom AY = "Selesai Modul"
         var pointHariIni = parseFloat(values[i][51]) || 0; // Kolom AZ = point hari ini
-        
+
         // 🔥 PERBAIKAN 1: Jika modul selesai, hitung total point
         if (isModulSelesai) {
           // Jika pointHariIni sudah ada, gunakan nilai tersebut
@@ -1593,19 +1727,19 @@ function BACKUP_getDashboardData(data) {
           } else {
             // 🔥 PERBAIKAN 2: Jika pointHariIni = 0, hitung ulang dari aktivitas
             // Hitung point berdasarkan aktivitas yang selesai
-            var mealPlan  = values[i][16] === "OK" ? 15 : 0;
-            var workout   = values[i][25] === "OK" ? 15 : 0;
-            var water     = values[i][27] === "OK" ? 5 : 0;
+            var mealPlan = values[i][16] === "OK" ? 15 : 0;
+            var workout = values[i][25] === "OK" ? 15 : 0;
+            var water = values[i][27] === "OK" ? 5 : 0;
             var istirahat = values[i][30] === "OK" ? 15 : 0;
             var computedPoint = mealPlan + workout + water + istirahat;
-            
+
             // 🔥 PERBAIKAN 3: Simpan hasil perhitungan ulang ke kolom AZ
             var rowIndex = i + 1; // Karena i dimulai dari 1 (index 0 = header)
             if (computedPoint > 0) {
               shProgram.getRange(rowIndex, 52).setValue(computedPoint); // Kolom AZ
               shProgram.getRange(rowIndex, 1).setValue(new Date()); // Update timestamp
             }
-            
+
             rekomputedTotalPoint += computedPoint;
             pointPerHari[hariKe] = computedPoint;
           }
@@ -1635,22 +1769,22 @@ function BACKUP_getDashboardData(data) {
       }
     }
   }
-  
+
   // 🔥 PERBAIKAN 4: Gunakan rekomputedTotalPoint sebagai totalPoint
   result.totalPoint = rekomputedTotalPoint;
-  
+
   // Urutkan data tracking berdasarkan hari
   semuaTrackingData.sort(function(a, b) {
     return a.hariKe - b.hariKe;
   });
-  
+
   // Kirim semua data untuk Grafik
   result.trackingData = semuaTrackingData;
-  
+
   // Tentukan modul selesai
   var modulSelesai = '0';
   var dataTrackingUntukEvaluasi = null;
-  
+
   if (modulTerakhir >= 10) {
     modulSelesai = '10';
     dataTrackingUntukEvaluasi = dataHari10 || dataHari5 || dataHari1;
@@ -1661,13 +1795,13 @@ function BACKUP_getDashboardData(data) {
     modulSelesai = '1-4';
     dataTrackingUntukEvaluasi = dataHari1;
   }
-  
+
   result.modulTerakhir = modulTerakhir;
   result.modulSelesai = modulSelesai;
-  
+
   // Tentukan data tracking untuk evaluasi
   result.trackingDataForEval = dataTrackingUntukEvaluasi;
-  
+
   // Jika modul 1-9, hitung ulang parameter dari data tracking
   if (modulSelesai === '1-4' || modulSelesai === '5-9') {
     if (dataTrackingUntukEvaluasi) {
@@ -1677,7 +1811,7 @@ function BACKUP_getDashboardData(data) {
       var umur = parseFloat(profileData.usia) || 0;
       var jenkel = profileData.jenisKelamin || 'Pria';
       var aktivitas = profileData.aktivitasFisik || 'Sedikit/Tidak Olahraga';
-      
+
       var bbIdeal = calculateBBIdeal(tinggi, umur);
       var imt = calculateIMT(berat, tinggi);
       var lemakTubuh = calculateLemakTubuh(berat, tinggi, umur, jenkel);
@@ -1687,9 +1821,9 @@ function BACKUP_getDashboardData(data) {
       var kalori = calculateKalori(parseFloat(bmr), aktivitas);
       var protein = calculateProtein(berat, jenkel, aktivitas);
       var skor = calculateSkor(imt, lemakTubuh, lemakPerut, jenkel);
-      
+
       var labelHari = modulSelesai === '1-4' ? 'Hari ke-1' : 'Hari ke-5';
-      
+
       result.evaluasi = {
         beratBadan: berat,
         lingkarPerut: lingkar,
@@ -1708,7 +1842,7 @@ function BACKUP_getDashboardData(data) {
       };
     }
   }
-  
+
   // JIka Modul 10, tetap gunakan data evaluasi dari sheet
   if (modulSelesai === '10') {
     if (dataTrackingUntukEvaluasi) {
@@ -1717,7 +1851,7 @@ function BACKUP_getDashboardData(data) {
       result.evaluasi.label = 'Hari ke-10';
     }
   }
-  
+
   console.log('📊 Dashboard Final:', {
     modulSelesai: modulSelesai,
     totalPoint: result.totalPoint,
@@ -1726,13 +1860,14 @@ function BACKUP_getDashboardData(data) {
     trackingDataForEval: result.trackingDataForEval,
     evaluasiKeys: Object.keys(result.evaluasi)
   });
-  
+
   return createJSONPResponse(callback, result);
 }
 
 /****************************
  * Cari dan buat record baru *
  ****************************/
+// Mencari or create program baris.
 function findOrCreateProgramRow(userId, hariKe) {
   const lastRow = shProgram.getLastRow();
   if (lastRow >= 2) {
@@ -1745,62 +1880,64 @@ function findOrCreateProgramRow(userId, hariKe) {
   }
   // Buat baris baru
   const row = shProgram.getLastRow() + 1;
-  shProgram.getRange(row, 1, 1, 37).setValues([[
-    new Date(),     // A : Tgl Aktifitas
-    userId,         // B : User ID
-    hariKe,         // C : Hari ke
-    '',             // D : Target Program
-    '',             // E : Nama Konsumen
-    '',             // F : Materi
-    '',             // G : Sarapan
-    '',             // H : Link Sarapan
-    '',             // I : Cemilan Pagi
-    '',             // J : Link CemilanPagi
-    '',             // K : Makan Siang
-    '',             // L : Link MakanSiang
-    '',             // M : Cemilan Sore
-    '',             // N : Link CemilanSore
-    '',             // O : Makan Malam
-    '',             // P : Link MakanMalam
-    '',             // Q : Meal Plan
-    '',             // R : Kardio
-    '',             // S : Link Kardio
-    '',             // T : Durasi Start
-    '',             // U : Durasi Stop
-    '',             // V : Resisten
-    '',             // W : Jumlah Set
-    '',             // X : Jumlah Repetisi
-    '',             // Y : Durasi Menit
-    '',             // Z : Workout
-    '',             // AA : Asupan Air
-    '',             // AB : Water
-    '',             // AC : Waktu
-    '',             // AD : Jam
-    '',             // AE : Istirahat
-    '',             // AF : Jenis Kelamin
-    '',             // AG : Usia
-    '',             // AH : Tinggi Badan
-    '',             // AI : Berat Badan
-    '',             // AJ : Lingkar Perut
-    '',             // AK : Aktivitas Fisik
-    
-    '',             // AL : BB Ideal
-    '',             // AM : IMT
-    '',             // AN : Lemak Tubuh
-    '',             // AO : Lemak Perut
-    '',             // AP : Massa Otot
-    '',             // AQ : BMR
-    '',             // AR : Kalori
-    '',             // AS : Protein
-    '',             // AT : Total Skoring
-    '',             // AU : Kesimpulan
-    '',             // AV : Rekomendasi
-    '',             // AW : Data Tracking
-    '',             // AX : Tanya Coach
-    '',             // AY : Selesai Modul
-    ''              // AZ : Jumlah Point
+  shProgram.getRange(row, 1, 1, 37).setValues([
+    [
+      new Date(), // A : Tgl Aktifitas
+      userId, // B : User ID
+      hariKe, // C : Hari ke
+      '', // D : Target Program
+      '', // E : Nama Konsumen
+      '', // F : Materi
+      '', // G : Sarapan
+      '', // H : Link Sarapan
+      '', // I : Cemilan Pagi
+      '', // J : Link CemilanPagi
+      '', // K : Makan Siang
+      '', // L : Link MakanSiang
+      '', // M : Cemilan Sore
+      '', // N : Link CemilanSore
+      '', // O : Makan Malam
+      '', // P : Link MakanMalam
+      '', // Q : Meal Plan
+      '', // R : Kardio
+      '', // S : Link Kardio
+      '', // T : Durasi Start
+      '', // U : Durasi Stop
+      '', // V : Resisten
+      '', // W : Jumlah Set
+      '', // X : Jumlah Repetisi
+      '', // Y : Durasi Menit
+      '', // Z : Workout
+      '', // AA : Asupan Air
+      '', // AB : Water
+      '', // AC : Waktu
+      '', // AD : Jam
+      '', // AE : Istirahat
+      '', // AF : Jenis Kelamin
+      '', // AG : Usia
+      '', // AH : Tinggi Badan
+      '', // AI : Berat Badan
+      '', // AJ : Lingkar Perut
+      '', // AK : Aktivitas Fisik
 
-  ]]);
+      '', // AL : BB Ideal
+      '', // AM : IMT
+      '', // AN : Lemak Tubuh
+      '', // AO : Lemak Perut
+      '', // AP : Massa Otot
+      '', // AQ : BMR
+      '', // AR : Kalori
+      '', // AS : Protein
+      '', // AT : Total Skoring
+      '', // AU : Kesimpulan
+      '', // AV : Rekomendasi
+      '', // AW : Data Tracking
+      '', // AX : Tanya Coach
+      '', // AY : Selesai Modul
+      '' // AZ : Jumlah Point
+
+    ]
+  ]);
   return row;
 }
 
@@ -1809,8 +1946,9 @@ function findOrCreateProgramRow(userId, hariKe) {
 *************************/
 
 /***************
-* Respon Sukses
-****************/
+ * Respon Sukses
+ ****************/
+// Menyusun respons saat operasi berhasil.
 function responseSuccess(message) {
   return ContentService
     .createTextOutput(JSON.stringify({
@@ -1821,8 +1959,9 @@ function responseSuccess(message) {
 }
 
 /***************
-* Respon Error
-****************/
+ * Respon Error
+ ****************/
+// Menyusun pesan untuk operasi yang gagal.
 function responseError(message) {
   return ContentService
     .createTextOutput(JSON.stringify({
@@ -1835,6 +1974,7 @@ function responseError(message) {
 /*********************
  * Fungsi Huruf Besar
  * *******************/
+// Mengubah huruf pertama menjadi huruf besar.
 function capitalizeFirst(string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
@@ -1842,6 +1982,7 @@ function capitalizeFirst(string) {
 /*********************************
  * Helper parsing body POST JSON *
  *********************************/
+// Menguraikan post payload.
 function parsePostPayload_(e) {
   const raw = e && e.postData && e.postData.contents ? e.postData.contents : '';
   if (!raw) {
@@ -1858,6 +1999,7 @@ function parsePostPayload_(e) {
 /*********************************
  * Helper data untuk FollowUp CRM
  *********************************/
+// Mengambil data konsumen field names.
 function getDataKonsumenFieldNames_() {
   return [
     'tanggal',
@@ -1888,10 +2030,12 @@ function getDataKonsumenFieldNames_() {
   ];
 }
 
+// Menyeragamkan data konsumen keyword.
 function normalizeDataKonsumenKeyword_(value) {
   return String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
 }
 
+// Menyeragamkan format nomor WhatsApp.
 function normalizeWhatsAppNumber_(value) {
   const digits = String(value || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -1899,6 +2043,7 @@ function normalizeWhatsAppNumber_(value) {
   return '62' + digits.replace(/^0+/, '');
 }
 
+// Memformat data konsumen nilai.
 function formatDataKonsumenValue_(value) {
   if (value instanceof Date) {
     return Utilities.formatDate(value, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm:ss');
@@ -1906,9 +2051,12 @@ function formatDataKonsumenValue_(value) {
   return value == null ? '' : String(value);
 }
 
+// Menyusun data konsumen record.
 function buildDataKonsumenRecord_(rowIndex, row) {
   const fields = getDataKonsumenFieldNames_();
-  const record = { rowIndex: rowIndex };
+  const record = {
+    rowIndex: rowIndex
+  };
 
   for (let i = 0; i < fields.length; i++) {
     record[fields[i]] = formatDataKonsumenValue_(row[i]);
@@ -1920,6 +2068,7 @@ function buildDataKonsumenRecord_(rowIndex, row) {
 /******************************
  * Ambil daftar data konsumen *
  ******************************/
+// Mengambil data konsumen.
 function getDataKonsumen(param) {
   const callback = param.callback;
 
@@ -1954,6 +2103,7 @@ function getDataKonsumen(param) {
 /********************************
  * Ambil satu data konsumen CRM *
  ********************************/
+// Mengambil single data konsumen.
 function getSingleDataKonsumen(param) {
   const callback = param.callback;
 
@@ -1976,6 +2126,7 @@ function getSingleDataKonsumen(param) {
   }
 }
 
+// Mengambil data konsumen berdasarkan pengguna id.
 function getDataKonsumenByUserId(param) {
   const callback = param.callback;
 
@@ -2006,6 +2157,7 @@ function getDataKonsumenByUserId(param) {
 /*************************
  * Edit data konsumen CRM
  *************************/
+// Mengubah data konsumen.
 function editDataKonsumen(param) {
   try {
     const rowIndex = parseInt(param.rowIndex, 10);
@@ -2032,6 +2184,7 @@ function editDataKonsumen(param) {
 /**************************
  * Hapus data konsumen CRM
  **************************/
+// Menghapus data konsumen.
 function deleteDataKonsumen(param) {
   try {
     const rowIndex = parseInt(param.rowIndex, 10);
@@ -2055,6 +2208,7 @@ function deleteDataKonsumen(param) {
 /*********************************************
  * Agregasi data dashboard admin dari dbProgram
  *********************************************/
+// Mengambil admin dashboard data.
 function getAdminDashboardData(param) {
   const callback = param.callback;
 
@@ -2173,8 +2327,10 @@ function getAdminDashboardData(param) {
       const participant = participantsMap[userId];
       const completedModules = getCompletedModulesCount_(participant.moduleMap);
       const lastCompletedModule = getLastCompletedModule_(participant.moduleMap);
-      const lastActivityDate = participant.lastActivityDate || participant.firstActivityDate || null;
-      const joinDate = participant.joinDate || formatAdminDateValue_(participant.firstActivityDate);
+      const lastActivityDate = participant.lastActivityDate || participant.firstActivityDate ||
+        null;
+      const joinDate = participant.joinDate || formatAdminDateValue_(participant
+        .firstActivityDate);
       const lastActivity = formatAdminDateValue_(lastActivityDate);
       const isActive = isAdminParticipantActive_(lastActivityDate, now);
 
@@ -2274,7 +2430,7 @@ function getAdminDashboardData(param) {
         activePeserta: group.activePeserta,
         avgProgress: Math.round(group.avgProgressTotal / programParticipants),
         completionRate: Math.round((group.completedPrograms / programParticipants) * 100),
-        modules: group.moduleCounts.map(function(count, index) {
+        modules: group.moduleCounts.map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ function(count, index) {
           return {
             module: index + 1,
             label: 'Modul ' + (index + 1),
@@ -2291,29 +2447,37 @@ function getAdminDashboardData(param) {
 
     const analytics = {
       moduleCompletions: moduleCompletions,
-      monthlyTrend: recentMonths.map(function(item) {
+      monthlyTrend: recentMonths.map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ function(item) {
         return {
           key: item.key,
           label: item.label,
           participantCount: item.participantCount,
-          avgProgress: item.participantCount
-            ? Math.round(item.progressTotal / item.participantCount)
-            : 0
+          avgProgress: item.participantCount ?
+            Math.round(item.progressTotal / item.participantCount) :
+            0
         };
       }),
       completionOverview: {
-        started: participants.filter(function(item) { return item.completedModules >= 1; }).length,
-        reachedHalfway: participants.filter(function(item) { return item.completedModules >= 5; }).length,
-        finished: participants.filter(function(item) { return item.completedModules >= 10; }).length,
-        active: participants.filter(function(item) { return item.isActive; }).length
+        started: participants.filter(function(item) {
+          return item.completedModules >= 1;
+        }).length,
+        reachedHalfway: participants.filter(function(item) {
+          return item.completedModules >= 5;
+        }).length,
+        finished: participants.filter(function(item) {
+          return item.completedModules >= 10;
+        }).length,
+        active: participants.filter(function(item) {
+          return item.isActive;
+        }).length
       },
-      avgPoints: participants.length
-        ? Math.round(
-            participants.reduce(function(total, item) {
-              return total + (item.pointsTotal || 0);
-            }, 0) / participants.length
-          )
-        : 0,
+      avgPoints: participants.length ?
+        Math.round(
+          participants.reduce(function(total, item) {
+            return total + (item.pointsTotal || 0);
+          }, 0) / participants.length
+        ) :
+        0,
       topPerformers: participants.slice(0, 5),
       programDistribution: programs.map(function(program) {
         return {
@@ -2339,6 +2503,7 @@ function getAdminDashboardData(param) {
   }
 }
 
+// Membuat admin peserta dari konsumen.
 function createAdminParticipantFromKonsumen_(row, userId) {
   return {
     id: userId,
@@ -2373,6 +2538,7 @@ function createAdminParticipantFromKonsumen_(row, userId) {
   };
 }
 
+// Membuat admin peserta dari program.
 function createAdminParticipantFromProgram_(row, userId) {
   return {
     id: userId,
@@ -2406,14 +2572,17 @@ function createAdminParticipantFromProgram_(row, userId) {
   };
 }
 
+// Menyeragamkan admin pengguna id.
 function normalizeAdminUserId_(value) {
   return String(value || '').toLowerCase().trim();
 }
 
+// Mengambil admin string nilai.
 function getAdminStringValue_(value) {
   return String(value || '').trim();
 }
 
+// Menguraikan admin nomor nilai.
 function parseAdminNumberValue_(value) {
   if (value === '' || value === null || typeof value === 'undefined') {
     return null;
@@ -2432,6 +2601,7 @@ function parseAdminNumberValue_(value) {
   return isNaN(parsed) ? null : parsed;
 }
 
+// Menguraikan admin tanggal nilai.
 function parseAdminDateValue_(value) {
   if (!value) {
     return null;
@@ -2445,6 +2615,7 @@ function parseAdminDateValue_(value) {
   return isNaN(parsed.getTime()) ? null : parsed;
 }
 
+// Memformat admin tanggal nilai.
 function formatAdminDateValue_(value) {
   const date = parseAdminDateValue_(value);
   if (!date) {
@@ -2454,6 +2625,7 @@ function formatAdminDateValue_(value) {
   return Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss");
 }
 
+// Memeriksa kondisi admin peserta aktif.
 function isAdminParticipantActive_(lastActivityDate, now) {
   if (!lastActivityDate) {
     return false;
@@ -2464,6 +2636,7 @@ function isAdminParticipantActive_(lastActivityDate, now) {
   return diffDays <= 7;
 }
 
+// Mengambil completed modul jumlah.
 function getCompletedModulesCount_(moduleMap) {
   let total = 0;
   for (let i = 1; i <= 10; i++) {
@@ -2474,6 +2647,7 @@ function getCompletedModulesCount_(moduleMap) {
   return total;
 }
 
+// Mengambil terakhir completed modul.
 function getLastCompletedModule_(moduleMap) {
   let lastModule = 0;
   for (let i = 1; i <= 10; i++) {
@@ -2484,14 +2658,15 @@ function getLastCompletedModule_(moduleMap) {
   return lastModule;
 }
 
+// Menghitung admin performance skor.
 function calculateAdminPerformanceScore_(participant, now) {
   const moduleScore = (participant.completedModules / 10) * 60;
   const pointScore = Math.min((participant.pointsTotal || 0) / 500, 1) * 25;
   let activityScore = 0;
 
-  const lastActivityDate = participant.lastActivity
-    ? parseAdminDateValue_(participant.lastActivity)
-    : participant.lastActivityDate;
+  const lastActivityDate = participant.lastActivity ?
+    parseAdminDateValue_(participant.lastActivity) :
+    participant.lastActivityDate;
 
   if (lastActivityDate) {
     const diffMs = now.getTime() - lastActivityDate.getTime();
@@ -2509,6 +2684,7 @@ function calculateAdminPerformanceScore_(participant, now) {
   return Math.round((moduleScore + pointScore + activityScore) * 10) / 10;
 }
 
+// Mengambil admin program deskripsi.
 function getAdminProgramDescription_(programName) {
   if (programName === 'Turun Berat Badan') {
     return 'Program penurunan berat badan yang sehat dan terukur.';
@@ -2525,6 +2701,7 @@ function getAdminProgramDescription_(programName) {
   return 'Program eCourse aktivitas Fit Challenge 10 hari.';
 }
 
+// Menyusun recent bulan buckets.
 function buildRecentMonthBuckets_(totalMonths) {
   const buckets = [];
   const now = new Date();
@@ -2545,6 +2722,7 @@ function buildRecentMonthBuckets_(totalMonths) {
   return buckets;
 }
 
+// Mengambil admin bulan kunci.
 function getAdminMonthKey_(value) {
   const date = parseAdminDateValue_(value);
   if (!date) {
@@ -2557,6 +2735,7 @@ function getAdminMonthKey_(value) {
 /*****************************
  * Kirim Follow Up WA untuk CRM
  *****************************/
+// Mengirim pesan tindak lanjut CRM melalui WhatsApp.
 function sendFollowUpWACRM(param) {
   const callback = param.callback;
   const tokenFonnte = "NPUQeEn4zATP628wK7au";
@@ -2574,7 +2753,9 @@ function sendFollowUpWACRM(param) {
   try {
     UrlFetchApp.fetch(url, {
       method: "post",
-      headers: { "Authorization": tokenFonnte },
+      headers: {
+        "Authorization": tokenFonnte
+      },
       payload: {
         target: target,
         message: message
@@ -2596,6 +2777,7 @@ function sendFollowUpWACRM(param) {
 /*************************
  * Respone Callback jSonp
  *************************/
+// Membuat jsonpresponse.
 function createJSONPResponse(callback, data) {
   if (callback && callback !== 'undefined') {
     // Jika ada callback, kembalikan JSONP
@@ -2613,6 +2795,7 @@ function createJSONPResponse(callback, data) {
 /************************
  * Respone jSonp Object
  ************************/
+// Menentukan respons json melalui JSON.stringify().
 function responseJSON(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -2626,10 +2809,11 @@ function responseJSON(obj) {
 /**
  * Format nama bulan bahasa Indonesia (lowercase)
  */
+// Mengambil nama bulan indo.
 function getNamaBulanIndo(bulanIdx) {
   const bulan = [
-    'januari','februari','maret','april','mei','juni',
-    'juli','agustus','september','oktober','november','desember'
+    'januari', 'februari', 'maret', 'april', 'mei', 'juni',
+    'juli', 'agustus', 'september', 'oktober', 'november', 'desember'
   ];
   return bulan[bulanIdx] || '';
 }
@@ -2645,6 +2829,7 @@ function getNamaBulanIndo(bulanIdx) {
  *                 12/10/2011 → output: "121011"
  *                 01-10-1995 → output: "011095"
  */
+// Memformat tanggal lahir berkas.
 function formatTanggalLahirFile(tglLahir) {
   if (!tglLahir) return '';
   try {
@@ -2655,19 +2840,19 @@ function formatTanggalLahirFile(tglLahir) {
       const s = String(tglLahir).trim();
       let parts;
       if ((parts = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/))) {
-        d = new Date(parseInt(parts[3]), parseInt(parts[2])-1, parseInt(parts[1]));
+        d = new Date(parseInt(parts[3]), parseInt(parts[2]) - 1, parseInt(parts[1]));
       } else if ((parts = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/))) {
-        d = new Date(parseInt(parts[1]), parseInt(parts[2])-1, parseInt(parts[3]));
+        d = new Date(parseInt(parts[1]), parseInt(parts[2]) - 1, parseInt(parts[3]));
       } else {
         d = new Date(s);
       }
     }
     if (isNaN(d.getTime())) return '';
-    const dd = ('0'+d.getDate()).slice(-2);
-    const mm = ('0'+(d.getMonth()+1)).slice(-2);
+    const dd = ('0' + d.getDate()).slice(-2);
+    const mm = ('0' + (d.getMonth() + 1)).slice(-2);
     const yy = String(d.getFullYear()).slice(-2);
     return dd + mm + yy;
-  } catch(e) {
+  } catch (e) {
     return '';
   }
 }
@@ -2680,12 +2865,13 @@ function formatTanggalLahirFile(tglLahir) {
  * - underscore beruntun disatukan
  * Contoh: "Muh. Assiddiqie" → "muh_assiddiqie"
  */
+// Memformat nama berkas pengguna.
 function formatNamaFileUser(nama) {
   if (!nama) return '';
   let s = String(nama).toLowerCase().trim();
-  s = s.replace(/[^a-z0-9\s]/g, ' ');       // ganti selain huruf/angka/spasi dgn spasi
-  s = s.replace(/\s+/g, '_');                // spasi beruntun jadi satu _
-  s = s.replace(/^_+|_+$/g, '');             // buang _ di awal/akhir
+  s = s.replace(/[^a-z0-9\s]/g, ' '); // ganti selain huruf/angka/spasi dgn spasi
+  s = s.replace(/\s+/g, '_'); // spasi beruntun jadi satu _
+  s = s.replace(/^_+|_+$/g, ''); // buang _ di awal/akhir
   return s || 'user';
 }
 
@@ -2693,6 +2879,7 @@ function formatNamaFileUser(nama) {
  * Cari baris di sheet DATAKONSUMEN berdasarkan userId (kolom M, idx 12)
  * return rowIndex (1-based) atau -1
  */
+// Mencari konsumen baris berdasarkan pengguna id.
 function findKonsumenRowByUserId(userId) {
   if (!userId || !shDataKonsumen) return -1;
   const uid = String(userId).toLowerCase().trim();
@@ -2700,7 +2887,7 @@ function findKonsumenRowByUserId(userId) {
   for (let i = 1; i < values.length; i++) {
     const v = values[i][12]; // kolom M (idx 12)
     if (v && String(v).toLowerCase().trim() === uid) {
-      return i + 1;  // 1-based
+      return i + 1; // 1-based
     }
   }
   return -1;
@@ -2710,8 +2897,11 @@ function findKonsumenRowByUserId(userId) {
  * Cari nama user dan jenis kelamin dari sheet PROGRAM & TabelUser
  * Fallback jika tidak ketemu di DATAKONSUMEN
  */
+// Menyusun objek berisi namaUser, jenisKelamin, tglLahir.
 function fallbackUserDataFromDb(userId) {
-  let namaUser = '', jenisKelamin = '', tglLahir = '';
+  let namaUser = '',
+    jenisKelamin = '',
+    tglLahir = '';
 
   // Cari dari TabelUser (kolom B = nama)
   if (shTabelUser) {
@@ -2720,11 +2910,11 @@ function fallbackUserDataFromDb(userId) {
       const vals = shTabelUser.getDataRange().getValues();
       for (let i = 1; i < vals.length; i++) {
         if (vals[i][0] && String(vals[i][0]).toLowerCase().trim() === uid) {
-          namaUser = String(vals[i][1] || '');  // B = nama
+          namaUser = String(vals[i][1] || ''); // B = nama
           break;
         }
       }
-    } catch(e){}
+    } catch (e) {}
   }
 
   // Cari dari PROGRAM hari ke-1: kolom AF (idx 31) = jenisKelamin, kolom E = nama
@@ -2735,15 +2925,19 @@ function fallbackUserDataFromDb(userId) {
       for (let i = 1; i < vals.length; i++) {
         if (vals[i][1] && String(vals[i][1]).toLowerCase().trim() === uid) {
           if (!namaUser && vals[i][4]) namaUser = String(vals[i][4]);
-          if (vals[i][2] == 1 && vals[i][31]) {  // hari ke-1, AF = jenisKelamin
+          if (vals[i][2] == 1 && vals[i][31]) { // hari ke-1, AF = jenisKelamin
             jenisKelamin = String(vals[i][31]);
           }
         }
       }
-    } catch(e){}
+    } catch (e) {}
   }
 
-  return { namaUser, jenisKelamin, tglLahir };
+  return {
+    namaUser,
+    jenisKelamin,
+    tglLahir
+  };
 }
 
 /**
@@ -2762,59 +2956,112 @@ function fallbackUserDataFromDb(userId) {
  * Kolom C (JAWABAN) dan D (PEMBAHASAN) ditampilkan di section "Review Soal Salah"
  * setelah user submit dan total nilai < 100, sebelum user mengulangi quiz.
  */
+// Mengambil kuis pertanyaan.
 function getQuizQuestions(param) {
   const callback = param.callback;
   try {
     if (!shQuiz) {
-      const fallback = [
-        { no:1,  pertanyaan:'Apa nama program 10 hari dari BERATidealku?',
-          jawabanBenar:'A', pilihan:['FIT Challenge','Diet Extreme','Workout 30 Hari','Program Sehat'],
-          jawabanPenjelasan:'Program ini dinamakan FIT Challenge, berfokus pada pembentukan pola hidup sehat selama 10 hari berturut-turut.',
-          pembahasan:'FIT Challenge adalah program unggulan dari BERATidealku untuk membangun kebiasaan nutrisi, olahraga, dan istirahat yang terukur.' },
-        { no:2,  pertanyaan:'Berapa hari durasi FIT Challenge Programme?',
-          jawabanBenar:'B', pilihan:['7 hari','10 hari','14 hari','30 hari'],
-          jawabanPenjelasan:'Durasi program FIT Challenge adalah 10 hari, karena penelitian menunjukkan kebiasaan baru mulai terbentuk dalam 10 hari.',
-          pembahasan:'10 hari adalah periode yang cukup untuk mengukur progress awal: Hari-1 (baseline), Hari-5 (mid-check), dan Hari-10 (evaluasi akhir).' },
-        { no:3,  pertanyaan:'Manakah yang termasuk pola hidup SEHAT?',
-          jawabanBenar:'B', pilihan:['Tidur larut malam','Olahraga teratur','Makan sembarangan','Jarang minum air'],
-          jawabanPenjelasan:'Olahraga teratur meningkatkan metabolisme dan daya tahan tubuh, sedangkan 3 pilihan lain adalah pola hidup tidak sehat.',
-          pembahasan:'WHO merekomendasikan aktivitas fisik minimal 150 menit/minggu intensitas sedang (setara 20-30 menit/hari). Olahraga kardio + strength = kombinasi terbaik.' },
-        { no:4,  pertanyaan:'Sarapan sebaiknya mengandung nutrisi apa?',
-          jawabanBenar:'B', pilihan:['Gula & Lemak','Protein & Karbohidrat','Kafein tinggi','Hanya air putih'],
-          jawabanPenjelasan:'Protein membangun otot (30% kalori) dan karbohidrat memberi energi otak (40% kalori) — kombinasi terbaik untuk mulai hari.',
-          pembahasan:'Contoh sarapan ideal: nasi/roti (karbo) + telur dada ayam/tahu (protein) + buah (serat) = nutrisi lengkap, tidak lapar cepat sebelum jam makan siang.' },
-        { no:5,  pertanyaan:'Berapa gelas air putih sebaiknya diminum per hari?',
-          jawabanBenar:'C', pilihan:['2-3 gelas','4-5 gelas','8-15 gelas','20 gelas'],
-          jawabanPenjelasan:'Kebutuhan cairan harian orang dewasa: 2-3 liter setara dengan 8-15 gelas (ukuran gelas 200-250ml), disesuaikan berat badan dan aktivitas.',
-          pembahasan:'Minum air sebelum makan dapat membantu kontrol nafsu makan. Hindari minuman manis (lebih dari 25gr gula/hari meningkatkan risiko diabetes tipe 2).' },
-        { no:6,  pertanyaan:'Durasi olahraga yang dianjurkan per hari?',
-          jawabanBenar:'B', pilihan:['1-2 menit','20-30 menit','3-5 jam','Tidak usah olahraga'],
-          jawabanPenjelasan:'20-30 menit olahraga intensitas sedang (jalan cepat, lari, bersepeda, senam) per hari sudah memenuhi standar kesehatan minimal.',
-          pembahasan:'Jika Anda sibuk, bagi menjadi 2 sesi: 15 menit pagi sebelum beraktivitas + 15 menit sore setelah pulang kerja. Konsistensi > durasi panjang tapi sesekali.' },
-        { no:7,  pertanyaan:'Istirahat tidur yang baik berapa jam?',
-          jawabanBenar:'C', pilihan:['1-2 jam','3-4 jam','6-8 jam','12 jam'],
-          jawabanPenjelasan:'Orang dewasa membutuhkan 6-8 jam tidur berkualitas setiap malam. Tidur kurang dari 6 jam meningkatkan hormon stres (kortisol).',
-          pembahasan:'Tidur adalah masa recovery otot dan konsolidasi memori. Tidur <6 jam/hari berisiko obesitas 2x lipat karena leptin (hormon kenyang) turun 18% dan ghrelin (hormon lapar) naik 23%.' },
-        { no:8,  pertanyaan:'Komposisi nutrisi seimbang: Karbohidrat, Protein, Lemak?',
-          jawabanBenar:'B', pilihan:['10% 20% 70%','40% 30% 30%','50% 50% 0%','Semua lemak'],
-          jawabanPenjelasan:'Komposisi 40% karbo (energi), 30% protein (pembangun), 30% lemak sehat (hormon) = distribusi gizi paling seimbang untuk program fat loss.',
-          pembahasan:'Ini adalah formula dasar program FIT Challenge: karbo = nasi merah/ubi/roti gandum, protein = dada ayam/telur/tahu tempe, lemak = minyak zaitun/alpukat/kacang-kacangan.' },
-        { no:9,  pertanyaan:'FIT Challenge by BERATidealku bertujuan untuk?',
-          jawabanBenar:'B', pilihan:['Menghabiskan uang','Pola hidup sehat','Tidur seharian','Main game'],
-          jawabanPenjelasan:'FIT Challenge membangun kebiasaan baru (mindset, nutrisi, olahraga, istirahat) untuk mencapai dan mempertahankan berat badan IDEAL jangka panjang.',
-          pembahasan:'Bukan program diet cepat (yoyo effect). Peserta diajarkan tracking progress, mencatat asupan makanan, dan memilih nutrisi yang bisa diaplikasikan SEUMUR HIDUP, bukan cuma 10 hari.' },
-        { no:10, pertanyaan:'Data tracking dilakukan di hari ke berapa saja?',
-          jawabanBenar:'B', pilihan:['Hanya hari 1','1, 5 dan 10','Setiap jam','Tidak pernah'],
-          jawabanPenjelasan:'Tracking berat badan, ukuran lingkar perut, dan catatan harian diisi di Hari 1 (baseline), Hari 5 (mid-check koreksi), dan Hari 10 (evaluasi hasil).',
-          pembahasan:'Kenapa tidak setiap hari? Fluktuasi berat badan 0,5-1kg/hari adalah normal (cairan tubuh, pencernaan). Tracking 1/5/10 memberikan data valid tanpa membuat stres peserta.' },
-        { no:11, pertanyaan:'Makan malam idealnya sebelum jam berapa?',
-          jawabanBenar:'B', pilihan:['Tengah malam','Sebelum jam 19.00','Setelah jam 22.00','Sembarang jam'],
-          jawabanPenjelasan:'Makan sebelum jam 19.00 memberi waktu 3-4 jam bagi lambung mencerna sebelum tidur, sehingga mencegah naik asam lambung (GERD) dan penumpukan lemak di perut.',
-          pembahasan:'Jika harus makan malam terlambat (>19.00), kurangi porsi ½ dan pilih karbo rendah + protein ringan: contoh telur rebus + timun, atau sup sayuran. Hindari gorengan dan pedas sebelum tidur.' },
-        { no:12, pertanyaan:'Olahraga jalan cepat termasuk jenis?',
-          jawabanBenar:'A', pilihan:['Kardio','Resisten','Angkat besi','Berenang saja'],
-          jawabanPenjelasan:'Jalan cepat (5-6 km/jam) adalah olahraga kardiovaskular (kardio) paling mudah, murah, dan berisiko rendah cedera dibanding lari.',
-          pembahasan:'Kardio meningkatkan detak jantung 60-85% dari maksimal, membakar lemak, dan memperkuat jantung-paru. Kombinasikan kardio 5x/minggu + latihan beban (resisten) 2x/minggu = hasil maksimal.' }
+      const fallback = [{
+          no: 1,
+          pertanyaan: 'Apa nama program 10 hari dari BERATidealku?',
+          jawabanBenar: 'A',
+          pilihan: ['FIT Challenge', 'Diet Extreme', 'Workout 30 Hari', 'Program Sehat'],
+          jawabanPenjelasan: 'Program ini dinamakan FIT Challenge, berfokus pada pembentukan pola hidup sehat selama 10 hari berturut-turut.',
+          pembahasan: 'FIT Challenge adalah program unggulan dari BERATidealku untuk membangun kebiasaan nutrisi, olahraga, dan istirahat yang terukur.'
+        },
+        {
+          no: 2,
+          pertanyaan: 'Berapa hari durasi FIT Challenge Programme?',
+          jawabanBenar: 'B',
+          pilihan: ['7 hari', '10 hari', '14 hari', '30 hari'],
+          jawabanPenjelasan: 'Durasi program FIT Challenge adalah 10 hari, karena penelitian menunjukkan kebiasaan baru mulai terbentuk dalam 10 hari.',
+          pembahasan: '10 hari adalah periode yang cukup untuk mengukur progress awal: Hari-1 (baseline), Hari-5 (mid-check), dan Hari-10 (evaluasi akhir).'
+        },
+        {
+          no: 3,
+          pertanyaan: 'Manakah yang termasuk pola hidup SEHAT?',
+          jawabanBenar: 'B',
+          pilihan: ['Tidur larut malam', 'Olahraga teratur', 'Makan sembarangan',
+            'Jarang minum air'
+          ],
+          jawabanPenjelasan: 'Olahraga teratur meningkatkan metabolisme dan daya tahan tubuh, sedangkan 3 pilihan lain adalah pola hidup tidak sehat.',
+          pembahasan: 'WHO merekomendasikan aktivitas fisik minimal 150 menit/minggu intensitas sedang (setara 20-30 menit/hari). Olahraga kardio + strength = kombinasi terbaik.'
+        },
+        {
+          no: 4,
+          pertanyaan: 'Sarapan sebaiknya mengandung nutrisi apa?',
+          jawabanBenar: 'B',
+          pilihan: ['Gula & Lemak', 'Protein & Karbohidrat', 'Kafein tinggi',
+            'Hanya air putih'
+          ],
+          jawabanPenjelasan: 'Protein membangun otot (30% kalori) dan karbohidrat memberi energi otak (40% kalori) — kombinasi terbaik untuk mulai hari.',
+          pembahasan: 'Contoh sarapan ideal: nasi/roti (karbo) + telur dada ayam/tahu (protein) + buah (serat) = nutrisi lengkap, tidak lapar cepat sebelum jam makan siang.'
+        },
+        {
+          no: 5,
+          pertanyaan: 'Berapa gelas air putih sebaiknya diminum per hari?',
+          jawabanBenar: 'C',
+          pilihan: ['2-3 gelas', '4-5 gelas', '8-15 gelas', '20 gelas'],
+          jawabanPenjelasan: 'Kebutuhan cairan harian orang dewasa: 2-3 liter setara dengan 8-15 gelas (ukuran gelas 200-250ml), disesuaikan berat badan dan aktivitas.',
+          pembahasan: 'Minum air sebelum makan dapat membantu kontrol nafsu makan. Hindari minuman manis (lebih dari 25gr gula/hari meningkatkan risiko diabetes tipe 2).'
+        },
+        {
+          no: 6,
+          pertanyaan: 'Durasi olahraga yang dianjurkan per hari?',
+          jawabanBenar: 'B',
+          pilihan: ['1-2 menit', '20-30 menit', '3-5 jam', 'Tidak usah olahraga'],
+          jawabanPenjelasan: '20-30 menit olahraga intensitas sedang (jalan cepat, lari, bersepeda, senam) per hari sudah memenuhi standar kesehatan minimal.',
+          pembahasan: 'Jika Anda sibuk, bagi menjadi 2 sesi: 15 menit pagi sebelum beraktivitas + 15 menit sore setelah pulang kerja. Konsistensi > durasi panjang tapi sesekali.'
+        },
+        {
+          no: 7,
+          pertanyaan: 'Istirahat tidur yang baik berapa jam?',
+          jawabanBenar: 'C',
+          pilihan: ['1-2 jam', '3-4 jam', '6-8 jam', '12 jam'],
+          jawabanPenjelasan: 'Orang dewasa membutuhkan 6-8 jam tidur berkualitas setiap malam. Tidur kurang dari 6 jam meningkatkan hormon stres (kortisol).',
+          pembahasan: 'Tidur adalah masa recovery otot dan konsolidasi memori. Tidur <6 jam/hari berisiko obesitas 2x lipat karena leptin (hormon kenyang) turun 18% dan ghrelin (hormon lapar) naik 23%.'
+        },
+        {
+          no: 8,
+          pertanyaan: 'Komposisi nutrisi seimbang: Karbohidrat, Protein, Lemak?',
+          jawabanBenar: 'B',
+          pilihan: ['10% 20% 70%', '40% 30% 30%', '50% 50% 0%', 'Semua lemak'],
+          jawabanPenjelasan: 'Komposisi 40% karbo (energi), 30% protein (pembangun), 30% lemak sehat (hormon) = distribusi gizi paling seimbang untuk program fat loss.',
+          pembahasan: 'Ini adalah formula dasar program FIT Challenge: karbo = nasi merah/ubi/roti gandum, protein = dada ayam/telur/tahu tempe, lemak = minyak zaitun/alpukat/kacang-kacangan.'
+        },
+        {
+          no: 9,
+          pertanyaan: 'FIT Challenge by BERATidealku bertujuan untuk?',
+          jawabanBenar: 'B',
+          pilihan: ['Menghabiskan uang', 'Pola hidup sehat', 'Tidur seharian', 'Main game'],
+          jawabanPenjelasan: 'FIT Challenge membangun kebiasaan baru (mindset, nutrisi, olahraga, istirahat) untuk mencapai dan mempertahankan berat badan IDEAL jangka panjang.',
+          pembahasan: 'Bukan program diet cepat (yoyo effect). Peserta diajarkan tracking progress, mencatat asupan makanan, dan memilih nutrisi yang bisa diaplikasikan SEUMUR HIDUP, bukan cuma 10 hari.'
+        },
+        {
+          no: 10,
+          pertanyaan: 'Data tracking dilakukan di hari ke berapa saja?',
+          jawabanBenar: 'B',
+          pilihan: ['Hanya hari 1', '1, 5 dan 10', 'Setiap jam', 'Tidak pernah'],
+          jawabanPenjelasan: 'Tracking berat badan, ukuran lingkar perut, dan catatan harian diisi di Hari 1 (baseline), Hari 5 (mid-check koreksi), dan Hari 10 (evaluasi hasil).',
+          pembahasan: 'Kenapa tidak setiap hari? Fluktuasi berat badan 0,5-1kg/hari adalah normal (cairan tubuh, pencernaan). Tracking 1/5/10 memberikan data valid tanpa membuat stres peserta.'
+        },
+        {
+          no: 11,
+          pertanyaan: 'Makan malam idealnya sebelum jam berapa?',
+          jawabanBenar: 'B',
+          pilihan: ['Tengah malam', 'Sebelum jam 19.00', 'Setelah jam 22.00',
+            'Sembarang jam'],
+          jawabanPenjelasan: 'Makan sebelum jam 19.00 memberi waktu 3-4 jam bagi lambung mencerna sebelum tidur, sehingga mencegah naik asam lambung (GERD) dan penumpukan lemak di perut.',
+          pembahasan: 'Jika harus makan malam terlambat (>19.00), kurangi porsi ½ dan pilih karbo rendah + protein ringan: contoh telur rebus + timun, atau sup sayuran. Hindari gorengan dan pedas sebelum tidur.'
+        },
+        {
+          no: 12,
+          pertanyaan: 'Olahraga jalan cepat termasuk jenis?',
+          jawabanBenar: 'A',
+          pilihan: ['Kardio', 'Resisten', 'Angkat besi', 'Berenang saja'],
+          jawabanPenjelasan: 'Jalan cepat (5-6 km/jam) adalah olahraga kardiovaskular (kardio) paling mudah, murah, dan berisiko rendah cedera dibanding lari.',
+          pembahasan: 'Kardio meningkatkan detak jantung 60-85% dari maksimal, membakar lemak, dan memperkuat jantung-paru. Kombinasikan kardio 5x/minggu + latihan beban (resisten) 2x/minggu = hasil maksimal.'
+        }
       ];
       return createJSONPResponse(callback, {
         status: 'success',
@@ -2827,15 +3074,15 @@ function getQuizQuestions(param) {
     const vals = shQuiz.getDataRange().getValues();
     const questions = [];
     for (let i = 1; i < vals.length; i++) {
-      const no            = vals[i][0]; // A
-      const pertanyaan    = vals[i][1]; // B
+      const no = vals[i][0]; // A
+      const pertanyaan = vals[i][1]; // B
       const jawabanPenjel = vals[i][2]; // C = JAWABAN (penjelasan)
-      const pembahasan    = vals[i][3]; // D = PEMBAHASAN
-      const pilA          = vals[i][4]; // E = PILIHAN A
-      const pilB          = vals[i][5]; // F = PILIHAN B
-      const pilC          = vals[i][6]; // G = PILIHAN C
-      const pilD          = vals[i][7]; // H = PILIHAN D
-      const jawabanBenar  = vals[i][8]; // I = JAWABAN_BENAR (huruf/teks)
+      const pembahasan = vals[i][3]; // D = PEMBAHASAN
+      const pilA = vals[i][4]; // E = PILIHAN A
+      const pilB = vals[i][5]; // F = PILIHAN B
+      const pilC = vals[i][6]; // G = PILIHAN C
+      const pilD = vals[i][7]; // H = PILIHAN D
+      const jawabanBenar = vals[i][8]; // I = JAWABAN_BENAR (huruf/teks)
 
       if (!pertanyaan || String(pertanyaan).trim() === '') continue;
 
@@ -2873,6 +3120,7 @@ function getQuizQuestions(param) {
  * ACTION: Ambil data user (nama, jenisKelamin, tglLahir) untuk keperluan sertifikat
  * Dicari dari DATAKONSUMEN berdasarkan userId, fallback ke PROGRAM & TabelUser
  */
+// Mengambil pengguna untuk sertifikat.
 function getUserForSertifikat(param) {
   const callback = param.callback;
   try {
@@ -2884,22 +3132,24 @@ function getUserForSertifikat(param) {
       });
     }
 
-    let namaUser = '', jenisKelamin = '', tglLahir = '';
+    let namaUser = '',
+      jenisKelamin = '',
+      tglLahir = '';
     let rowKonsumen = findKonsumenRowByUserId(userId);
 
     if (rowKonsumen !== -1 && shDataKonsumen) {
       // Data dari DATAKONSUMEN:
       // E(idx4)=nama, N(idx13)=jenisKelamin, O(idx14)=tglLahir, R(idx17)=downloadSertifikat
       const row = shDataKonsumen.getRange(rowKonsumen, 1, 1, 20).getValues()[0];
-      namaUser     = String(row[4]  || '');  // E
-      jenisKelamin = String(row[13] || '');  // N
-      tglLahir     = row[14] || '';          // O (bisa Date)
+      namaUser = String(row[4] || ''); // E
+      jenisKelamin = String(row[13] || ''); // N
+      tglLahir = row[14] || ''; // O (bisa Date)
     } else {
       // Fallback dari PROGRAM + TabelUser
       const fb = fallbackUserDataFromDb(userId);
-      namaUser     = fb.namaUser;
+      namaUser = fb.namaUser;
       jenisKelamin = fb.jenisKelamin;
-      tglLahir     = fb.tglLahir;
+      tglLahir = fb.tglLahir;
     }
 
     // Cek apakah sudah pernah download (kolom R / idx17 di DATAKONSUMEN ada isinya)
@@ -2919,8 +3169,8 @@ function getUserForSertifikat(param) {
       namaUser: namaUser,
       jenisKelamin: jenisKelamin,
       tglLahir: tglLahir instanceof Date ?
-        Utilities.formatDate(tglLahir, Session.getScriptTimeZone(), 'dd/MM/yyyy') :
-        (tglLahir ? String(tglLahir) : ''),
+        Utilities.formatDate(tglLahir, Session.getScriptTimeZone(), 'dd/MM/yyyy') : (
+          tglLahir ? String(tglLahir) : ''),
       sudahDownload: sudahDownload,
       linkSertifikat: linkSertifikatSudahAda
     });
@@ -2939,6 +3189,7 @@ function getUserForSertifikat(param) {
  *   - Simpan/update ke DATAKONSUMEN kolom M(userId), N(jenisKelamin), O(tglLahir), R(linkDrive), S(Status eCourse="OK")
  *   - Return link download
  */
+// Memproses download sertifikat.
 function prosesDownloadSertifikat(param) {
   const callback = param.callback;
   try {
@@ -2951,19 +3202,21 @@ function prosesDownloadSertifikat(param) {
     }
 
     // 1. Ambil data user
-    let namaUser = '', jenisKelamin = '', tglLahir = '';
+    let namaUser = '',
+      jenisKelamin = '',
+      tglLahir = '';
     let rowKonsumen = findKonsumenRowByUserId(userId);
 
     if (rowKonsumen !== -1 && shDataKonsumen) {
       const row = shDataKonsumen.getRange(rowKonsumen, 1, 1, 20).getValues()[0];
-      namaUser     = String(row[4]  || '');
+      namaUser = String(row[4] || '');
       jenisKelamin = String(row[13] || '');
-      tglLahir     = row[14] || '';
+      tglLahir = row[14] || '';
     } else {
       const fb = fallbackUserDataFromDb(userId);
-      namaUser     = fb.namaUser;
+      namaUser = fb.namaUser;
       jenisKelamin = fb.jenisKelamin;
-      tglLahir     = fb.tglLahir;
+      tglLahir = fb.tglLahir;
     }
 
     // Jika ada parameter override dari frontend (user input manual)
@@ -2979,20 +3232,22 @@ function prosesDownloadSertifikat(param) {
 
     // 2. Build nama file sertifikat
     const namaFilePart1 = formatNamaFileUser(namaUser);
-    const tglLahirPart  = formatTanggalLahirFile(tglLahir);
+    const tglLahirPart = formatTanggalLahirFile(tglLahir);
 
     if (!namaFilePart1 || !tglLahirPart) {
       return createJSONPResponse(callback, {
         status: 'error',
         message: 'Data nama/tgl lahir tidak lengkap untuk mencari sertifikat. ' +
-                 'namaFile=' + namaFilePart1 + ', tglLahirFormat=' + tglLahirPart
+          'namaFile=' + namaFilePart1 + ', tglLahirFormat=' + tglLahirPart
       });
     }
 
     const namaFileTarget = namaFilePart1 + '-' + tglLahirPart + '.png';
 
     // 3. Cari file di folder SERTIFIKAT
-    let fileUrl = '', fileDownloadUrl = '', fileId = '';
+    let fileUrl = '',
+      fileDownloadUrl = '',
+      fileId = '';
     if (!folderSERTIFIKAT) {
       return createJSONPResponse(callback, {
         status: 'error',
@@ -3005,8 +3260,8 @@ function prosesDownloadSertifikat(param) {
         const files = folderSERTIFIKAT.getFilesByName(namaFileTarget);
         if (files.hasNext()) {
           const f = files.next();
-          fileId   = f.getId();
-          fileUrl  = f.getUrl();
+          fileId = f.getId();
+          fileUrl = f.getUrl();
           // URL download langsung (webContentLink untuk non-Google Docs, untuk png/jpg bisa pakai uc?export=download)
           fileDownloadUrl = 'https://drive.google.com/uc?id=' + fileId + '&export=download';
         } else {
@@ -3016,14 +3271,15 @@ function prosesDownloadSertifikat(param) {
           while (allFiles.hasNext()) {
             const f = allFiles.next();
             if (String(f.getName()).toLowerCase().indexOf(prefixTarget.toLowerCase()) === 0) {
-              fileId   = f.getId();
-              fileUrl  = f.getUrl();
-              fileDownloadUrl = 'https://drive.google.com/uc?id=' + fileId + '&export=download';
+              fileId = f.getId();
+              fileUrl = f.getUrl();
+              fileDownloadUrl = 'https://drive.google.com/uc?id=' + fileId +
+              '&export=download';
               break;
             }
           }
         }
-      } catch(fileErr) {
+      } catch (fileErr) {
         console.error('Gagal cari file sertifikat:', fileErr);
       }
     }
@@ -3031,8 +3287,9 @@ function prosesDownloadSertifikat(param) {
     if (!fileId) {
       return createJSONPResponse(callback, {
         status: 'error',
-        message: 'Sertifikat dengan nama file "' + namaFileTarget + '" tidak ditemukan di folder SERTIFIKAT. ' +
-                 'Mohon periksa nama user & tanggal lahir anda.'
+        message: 'Sertifikat dengan nama file "' + namaFileTarget +
+          '" tidak ditemukan di folder SERTIFIKAT. ' +
+          'Mohon periksa nama user & tanggal lahir anda.'
       });
     }
 
@@ -3045,21 +3302,21 @@ function prosesDownloadSertifikat(param) {
         // Buat row baru minimal terisi kolom M,N,O,R (lainnya kosong)
         const fieldsLen = getDataKonsumenFieldNames_().length;
         const newRow = new Array(fieldsLen).fill('');
-        newRow[12] = userId;         // M  idx12 = userId
-        newRow[13] = jenisKelamin;   // N  idx13 = jenisKelamin
-        newRow[14] = tglLahirStr;    // O  idx14 = tglLahir
-        newRow[17] = fileUrl;        // R  idx17 = downloadSertifikat (link Drive)
-        newRow[18] = "OK";           // S  idx18 = Status eCourse
+        newRow[12] = userId; // M  idx12 = userId
+        newRow[13] = jenisKelamin; // N  idx13 = jenisKelamin
+        newRow[14] = tglLahirStr; // O  idx14 = tglLahir
+        newRow[17] = fileUrl; // R  idx17 = downloadSertifikat (link Drive)
+        newRow[18] = "OK"; // S  idx18 = Status eCourse
         if (!newRow[4] && namaUser) newRow[4] = namaUser; // E idx4 = nama
         shDataKonsumen.appendRow(newRow);
       } else {
         // Update row yang sudah ada
         const sheet = shDataKonsumen;
-        sheet.getRange(rowKonsumen, 13).setValue(userId);         // M
+        sheet.getRange(rowKonsumen, 13).setValue(userId); // M
         if (jenisKelamin) sheet.getRange(rowKonsumen, 14).setValue(jenisKelamin); // N
-        if (tglLahirStr)  sheet.getRange(rowKonsumen, 15).setValue(tglLahirStr);  // O
-        sheet.getRange(rowKonsumen, 18).setValue(fileUrl);        // R
-        sheet.getRange(rowKonsumen, 19).setValue("OK");           // S - Status eCourse
+        if (tglLahirStr) sheet.getRange(rowKonsumen, 15).setValue(tglLahirStr); // O
+        sheet.getRange(rowKonsumen, 18).setValue(fileUrl); // R
+        sheet.getRange(rowKonsumen, 19).setValue("OK"); // S - Status eCourse
       }
     }
 
@@ -3071,8 +3328,8 @@ function prosesDownloadSertifikat(param) {
       userIdTersimpan: userId,
       jenisKelamin: jenisKelamin,
       tglLahir: tglLahir instanceof Date ?
-        Utilities.formatDate(tglLahir, Session.getScriptTimeZone(), 'dd/MM/yyyy') :
-        (tglLahir ? String(tglLahir) : ''),
+        Utilities.formatDate(tglLahir, Session.getScriptTimeZone(), 'dd/MM/yyyy') : (
+          tglLahir ? String(tglLahir) : ''),
       linkDrive: fileUrl,
       message: 'Download sertifikat berhasil'
     });
@@ -3086,10 +3343,15 @@ function prosesDownloadSertifikat(param) {
 }
 
 /**************************
-* Helper untuk nama hari
-**************************/
+ * Helper untuk nama hari
+ **************************/
+// Mengambil hari nama.
 function getHariName(hariKe) {
-  var names = { 1: 'Hari 1', 5: 'Hari 5', 10: 'Hari 10' };
+  var names = {
+    1: 'Hari 1',
+    5: 'Hari 5',
+    10: 'Hari 10'
+  };
   return names[hariKe] || 'Hari ' + hariKe;
 }
 
@@ -3100,22 +3362,26 @@ function getHariName(hariKe) {
 /********************************************
 /* Fungsi untuk menghitung seluruh parameter
 /********************************************/
+// Menghitung parameter.
 function hitungParameter(data) {
-  const bbIdeal    = calculateBBIdeal(data.mTinggiBadan, data.mUmur);
-  const imt        = calculateIMT(data.mBeratBadan, data.mTinggiBadan);
-  const lemakTubuh = calculateLemakTubuh(data.mBeratBadan, data.mTinggiBadan, data.mUmur, data.mJenisKelamin);
+  const bbIdeal = calculateBBIdeal(data.mTinggiBadan, data.mUmur);
+  const imt = calculateIMT(data.mBeratBadan, data.mTinggiBadan);
+  const lemakTubuh = calculateLemakTubuh(data.mBeratBadan, data.mTinggiBadan, data.mUmur, data
+    .mJenisKelamin);
   const lemakPerut = calculateLemakPerut(data.mLingkarPerut);
-  const massaOtot  = calculateMassaOtot(data.mJenisKelamin, data.mBeratBadan);
-  const bmr        = calculateBMR(data.mBeratBadan, data.mTinggiBadan, data.mUmur, data.mJenisKelamin);
-  const kalori     = calculateKalori(bmr, data.mAktivitasFisik);
-  const protein    = calculateProtein(data.mBeratBadan, data.mJenisKelamin, data.mAktivitasFisik);
-  const skor       = calculateSkor(imt, lemakTubuh, lemakPerut, data.mJenisKelamin);
+  const massaOtot = calculateMassaOtot(data.mJenisKelamin, data.mBeratBadan);
+  const bmr = calculateBMR(data.mBeratBadan, data.mTinggiBadan, data.mUmur, data
+  .mJenisKelamin);
+  const kalori = calculateKalori(bmr, data.mAktivitasFisik);
+  const protein = calculateProtein(data.mBeratBadan, data.mJenisKelamin, data.mAktivitasFisik);
+  const skor = calculateSkor(imt, lemakTubuh, lemakPerut, data.mJenisKelamin);
   return [bbIdeal, imt, lemakTubuh, lemakPerut, massaOtot, bmr, kalori, protein, skor];
 }
 
 /*********************************************
 /* Fungsi untuk menghitung berat badan ideal *
 /*********************************************/
+// Menghitung bbideal.
 function calculateBBIdeal(tinggi, umur) {
   if (umur >= 40) {
     return Number((tinggi - 100).toFixed(1));
@@ -3127,6 +3393,7 @@ function calculateBBIdeal(tinggi, umur) {
 /*******************************
 /* Fungsi untuk menghitung IMT *
 /*******************************/
+// Menghitung indeks massa tubuh dari berat dan tinggi badan.
 function calculateIMT(berat, tinggi) {
   const tinggiMeter = tinggi / 100;
   return (berat / (tinggiMeter * tinggiMeter)).toFixed(1);
@@ -3135,6 +3402,7 @@ function calculateIMT(berat, tinggi) {
 /***************************************
 /* Fungsi untuk menghitung Lemak Tubuh * 
 /***************************************/
+// Menghitung lemak tubuh.
 function calculateLemakTubuh(berat, tinggi, umur, jenkel) {
   const tinggiMeter = tinggi / 100;
   const imt = berat / (tinggiMeter * tinggiMeter);
@@ -3151,6 +3419,7 @@ function calculateLemakTubuh(berat, tinggi, umur, jenkel) {
 /******************************************************
 /* Fungsi untuk menghitung Lemak Perut (Lingkar Perut) *
 /******************************************************/
+// Menghitung lemak perut.
 function calculateLemakPerut(lingkarPerut) {
   return parseFloat(lingkarPerut);
 }
@@ -3158,21 +3427,23 @@ function calculateLemakPerut(lingkarPerut) {
 /****************************************************************
 /* Fungsi Untuk Menghitung Massa Otot (Massa Tubuh Tanpa Lemak) *
 /****************************************************************/
+// Menghitung massa otot.
 function calculateMassaOtot(jenkel, beratBadan) {
   beratBadan = Number(beratBadan);
   jenkel = jenkel.trim().charAt(0).toUpperCase() + jenkel.trim().slice(1).toLowerCase();
   if (jenkel === "Pria") {
-    massaOtot =  (0.8 * beratBadan).toFixed(0);
+    massaOtot = (0.8 * beratBadan).toFixed(0);
   } else { // Asumsi Wanita jika bukan Pria
-    massaOtot =  (0.7 * beratBadan).toFixed(0);
-  }  
-  return (massaOtot); 
+    massaOtot = (0.7 * beratBadan).toFixed(0);
+  }
+  return (massaOtot);
 }
 
 /*******************************
 /* Fungsi untuk menghitung BMR *
 /*******************************/
-function calculateBMR(berat, tinggi, umur, jenkel) {  
+// Menghitung BMR.
+function calculateBMR(berat, tinggi, umur, jenkel) {
   if (jenkel === "Pria") {
     //return (88.362 + (13.397 * berat) + (4.799 * tinggi) - (5.677 * umur)).toFixed(0);
     bmr = (88.362 + (13.397 * berat) + (4.799 * tinggi) - (5.677 * umur)).toFixed(0);
@@ -3186,13 +3457,14 @@ function calculateBMR(berat, tinggi, umur, jenkel) {
 /********************************************
 /* Fungsi untuk menghitung kebutuhan Kalori *
 /********************************************/
+// Menghitung kalori.
 function calculateKalori(bmr, aktivitas) {
   const faktor = {
     "Sedikit/Tidak Olahraga": 1.2,
     "Olahraga ringan 1-3 hari/minggu": 1.375,
     "Olahraga moderat 3-5 hari/minggu": 1.550,
     "Olahraga berat 6-7 hari per minggu": 1.725,
-    "Olahraga sangat aktif + Kegiatan fisik" : 1.9
+    "Olahraga sangat aktif + Kegiatan fisik": 1.9
   };
   kalori = (bmr * (faktor[aktivitas] || 1.2)).toFixed(0);
   return (kalori);
@@ -3201,6 +3473,7 @@ function calculateKalori(bmr, aktivitas) {
 /*********************************************
 /* Fungsi untuk menghitung kebutuhan Protein *
 /*********************************************/
+// Menghitung protein.
 function calculateProtein(berat, jenkel, aktifitas) {
   const faktorProtein = {
     "Sedikit/Tidak Olahraga": jenkel === "Pria" ? 1.0 : 0.8,
@@ -3216,12 +3489,13 @@ function calculateProtein(berat, jenkel, aktifitas) {
 /**************************************
 /* Fungsi untuk menghitung nilai skor *
 /**************************************/
+// Menghitung skor.
 function calculateSkor(imt, lemakTubuh, lemakPerut, jenkel) {
   // Inisialisasi skor awal
   let skorIMT = 0;
   let skorLemakTubuh = 0;
   let skorLemakPerut = 0;
-  
+
   // 1. Perhitungan skor IMT
   // Jika IMT = 18.5 sampai 24.9, maka skorIMT = 1, jika tidak skorIMT = 0
   if (imt >= 18.5 && imt <= 24.9) {
@@ -3229,11 +3503,11 @@ function calculateSkor(imt, lemakTubuh, lemakPerut, jenkel) {
   } else {
     skorIMT = 0;
   }
-  
+
   // 2. Perhitungan skor lemak tubuh
   // Pastikan jenis kelamin dalam format yang konsisten
   jenkel = jenkel.trim().charAt(0).toUpperCase() + jenkel.trim().slice(1).toLowerCase();
-  
+
   if (jenkel === "Pria") {
     // Jika jenkel="pria" dan lemakTubuh = 10 sampai 20, maka skorLemakTubuh = 1
     if (lemakTubuh >= 10 && lemakTubuh <= 20) {
@@ -3249,7 +3523,7 @@ function calculateSkor(imt, lemakTubuh, lemakPerut, jenkel) {
       skorLemakTubuh = 0;
     }
   }
-  
+
   // 3. Perhitungan skor lemak perut
   if (jenkel === "Pria") {
     // Jika jenkel="pria" dan lemakPerut < 90, maka skorLemakPerut = 1
@@ -3266,7 +3540,7 @@ function calculateSkor(imt, lemakTubuh, lemakPerut, jenkel) {
       skorLemakPerut = 0;
     }
   }
-  
+
   // Rumus skor = skorIMT + skorLemakTubuh + skorLemakPerut
   const skor = skorIMT + skorLemakTubuh + skorLemakPerut;
   return (skor);
@@ -3283,80 +3557,133 @@ function calculateSkor(imt, lemakTubuh, lemakPerut, jenkel) {
  *      - Sebelum simpan → cek dulu kolom P/Q row tersebut: jika sudah terisi → skip simpan, return status='success' + testimoniExists:true (agar redirect saja)
  *      - Simpan ke kolom P (idx15=16 kolom 1-based) dan Q (idx16=17)
  ******************************************************************/
+// Mengambil status testimoni.
 function getStatusTestimoni(param) {
   const callback = param.callback || '';
   try {
     const userId = String(param.userId || '').trim();
-    if (!userId) return createJSONPResponse(callback, { status:'error', message:'userId tidak ditemukan' });
+    if (!userId) return createJSONPResponse(callback, {
+      status: 'error',
+      message: 'userId tidak ditemukan'
+    });
     const rowKonsumen = findKonsumenRowByUserId(userId);
     if (rowKonsumen === -1 || !shDataKonsumen) {
       // Row tidak ada di DATAKONSUMEN → pastinya belum pernah isi
-      return createJSONPResponse(callback, { status:'success', testimoniExists:false });
+      return createJSONPResponse(callback, {
+        status: 'success',
+        testimoniExists: false
+      });
     }
     // Cek kolom P (1-based = 16) dan Q (17): jika salah satu non-empty → dianggap sudah isi
     const selP = shDataKonsumen.getRange(rowKonsumen, 16).getValue();
     const selQ = shDataKonsumen.getRange(rowKonsumen, 17).getValue();
-    const isiP  = (selP != null && String(selP).trim() !== '');
-    const isiQ  = (selQ != null && String(selQ).trim() !== '');
+    const isiP = (selP != null && String(selP).trim() !== '');
+    const isiQ = (selQ != null && String(selQ).trim() !== '');
     const sudahIsi = isiP || isiQ;
-    return createJSONPResponse(callback, { status:'success', testimoniExists: sudahIsi, kolomP_isi:isiP, kolomQ_isi:isiQ });
+    return createJSONPResponse(callback, {
+      status: 'success',
+      testimoniExists: sudahIsi,
+      kolomP_isi: isiP,
+      kolomQ_isi: isiQ
+    });
   } catch (err) {
     console.error('[getStatusTestimoni] error:', err);
-    return createJSONPResponse(callback, { status:'error', testimoniExists:false, message:String(err.message || err) });
+    return createJSONPResponse(callback, {
+      status: 'error',
+      testimoniExists: false,
+      message: String(err.message || err)
+    });
   }
 }
+
+// Menyimpan testimoni feedback.
 function simpanTestimoniFeedback(param) {
   const callback = param.callback || '';
-  const PESAN_UMUM = 'Isi terlebih data testimoni / Feedback';  // KALIMAT BARU USER (sinkron frontend tfMessageBox)
+  const PESAN_UMUM =
+  'Isi terlebih data testimoni / Feedback'; // KALIMAT BARU USER (sinkron frontend tfMessageBox)
   try {
-    const userId    = String(param.userId || '').trim();
-    let testimoni   = String(param.testimoni || '').trim();
-    let feedback    = String(param.feedback || '').trim();
+    const userId = String(param.userId || '').trim();
+    let testimoni = String(param.testimoni || '').trim();
+    let feedback = String(param.feedback || '').trim();
     if (!userId) {
-      return createJSONPResponse(callback, { status:'error', message:'User ID tidak ditemukan. Silakan login kembali.' });
+      return createJSONPResponse(callback, {
+        status: 'error',
+        message: 'User ID tidak ditemukan. Silakan login kembali.'
+      });
     }
     // ⚠️ SEMUA validasi field diseragamkan ke PESAN UMUM (sesuai user request: SATU pesan saja, tidak boleh ada variasi)
     if (!testimoni || !feedback) {
-      return createJSONPResponse(callback, { status:'error', message:PESAN_UMUM });
+      return createJSONPResponse(callback, {
+        status: 'error',
+        message: PESAN_UMUM
+      });
     }
     if (testimoni.length < 10 || feedback.length < 10) {
-      return createJSONPResponse(callback, { status:'error', message:PESAN_UMUM });
+      return createJSONPResponse(callback, {
+        status: 'error',
+        message: PESAN_UMUM
+      });
     }
     if (testimoni.length > 3000) testimoni = testimoni.slice(0, 2997) + '...';
-    if (feedback.length > 2000)  feedback  = feedback.slice(0, 1997)  + '...';
+    if (feedback.length > 2000) feedback = feedback.slice(0, 1997) + '...';
 
     if (!shDataKonsumen) {
-      return createJSONPResponse(callback, { status:'error', message:'Sheet DATAKONSUMEN tidak tersedia. Hubungi admin.' });
+      return createJSONPResponse(callback, {
+        status: 'error',
+        message: 'Sheet DATAKONSUMEN tidak tersedia. Hubungi admin.'
+      });
     }
 
     let rowKonsumen = findKonsumenRowByUserId(userId);
     if (rowKonsumen !== -1) {
-      const cekP = String(shDataKonsumen.getRange(rowKonsumen, 16).getValue() || '').trim(); // P = 16 1-based
-      const cekQ = String(shDataKonsumen.getRange(rowKonsumen, 17).getValue() || '').trim(); // Q = 17 1-based
+      const cekP = String(shDataKonsumen.getRange(rowKonsumen, 16).getValue() || '')
+    .trim(); // P = 16 1-based
+      const cekQ = String(shDataKonsumen.getRange(rowKonsumen, 17).getValue() || '')
+    .trim(); // Q = 17 1-based
       if (cekP !== '' || cekQ !== '') {
-        return createJSONPResponse(callback, { status:'success', testimoniExists:true, skipSimpan:true, message:'Sudah pernah mengisi. Membuka katalog produk...' });
+        return createJSONPResponse(callback, {
+          status: 'success',
+          testimoniExists: true,
+          skipSimpan: true,
+          message: 'Sudah pernah mengisi. Membuka katalog produk...'
+        });
       }
     }
     if (rowKonsumen === -1) {
       const fallback = fallbackUserDataFromDb(userId);
       const jenisKelamin = fallback.jenisKelamin || '';
-      const tglLahir     = fallback.tglLahir     || '';
-      const fieldsLen    = getDataKonsumenFieldNames_().length;
-      const newRow       = new Array(fieldsLen).fill('');
+      const tglLahir = fallback.tglLahir || '';
+      const fieldsLen = getDataKonsumenFieldNames_().length;
+      const newRow = new Array(fieldsLen).fill('');
       newRow[12] = userId;
       newRow[13] = jenisKelamin;
       newRow[14] = tglLahir;
       newRow[15] = testimoni;
       newRow[16] = feedback;
       shDataKonsumen.appendRow(newRow);
-      return createJSONPResponse(callback, { status:'success', message:'Data berhasil terkirim', testimoniExists:false, rowBaruDibuat:true });
+      return createJSONPResponse(callback, {
+        status: 'success',
+        message: 'Data berhasil terkirim',
+        testimoniExists: false,
+        rowBaruDibuat: true
+      });
     }
     const rowIndex_1based = rowKonsumen;
-    shDataKonsumen.getRange(rowIndex_1based, 16, 1, 2).setValues([[ testimoni, feedback ]]);
-    return createJSONPResponse(callback, { status:'success', message:'Data berhasil terkirim', testimoniExists:false, rowBaruDibuat:false });
+    shDataKonsumen.getRange(rowIndex_1based, 16, 1, 2).setValues([
+      [testimoni, feedback]
+    ]);
+    return createJSONPResponse(callback, {
+      status: 'success',
+      message: 'Data berhasil terkirim',
+      testimoniExists: false,
+      rowBaruDibuat: false
+    });
   } catch (err) {
     console.error('[simpanTestimoniFeedback] error:', err);
-    return createJSONPResponse(callback, { status:'error', message:'Terjadi kesalahan saat menyimpan: ' + (err.message || String(err)) });
+    return createJSONPResponse(callback, {
+      status: 'error',
+      message: 'Terjadi kesalahan saat menyimpan: ' + (err.message || String(err))
+    });
   }
 }
 
@@ -3380,6 +3707,7 @@ function simpanTestimoniFeedback(param) {
  *   - DATAKONSUMEN (shDataKonsumen): idx12=M userId, 20=U namaSponsor, 21=V hpSponsor
  *   - PROGRAM (shProgram): kolom 1-based ke-52 (AZ) = Total Point per modul hari (digunakan completeModul L1107)
  **********************************************************************************/
+// Mengambil pesanan context berdasarkan pengguna id.
 function getPesananContextByUserId(param) {
   const callback = param.callback || '';
   try {
@@ -3388,7 +3716,12 @@ function getPesananContextByUserId(param) {
       return createJSONPResponse(callback, {
         status: 'error',
         message: 'userId tidak ditemukan. Silakan login kembali.',
-        level: 'peserta', totalPoint: 0, namaKonsumen: '', hpKonsumen: '', namaSponsor: '', hpSponsor: ''
+        level: 'peserta',
+        totalPoint: 0,
+        namaKonsumen: '',
+        hpKonsumen: '',
+        namaSponsor: '',
+        hpSponsor: ''
       });
     }
 
@@ -3410,8 +3743,8 @@ function getPesananContextByUserId(param) {
             if (String(row[0]).trim() === userId) {
               userDitemukanDiTabelUser = true;
               namaKonsumen = String(row[1] || '').trim(); // B = nama
-              hpKonsumen   = String(row[3] || '').trim(); // D = hp
-              const lvRaw  = String(row[5] || '').trim().toLowerCase(); // F = level
+              hpKonsumen = String(row[3] || '').trim(); // D = hp
+              const lvRaw = String(row[5] || '').trim().toLowerCase(); // F = level
               if (lvRaw === 'member' || lvRaw === 'anggota' || lvRaw === 'sponsor') {
                 level = 'member';
               } else {
@@ -3442,10 +3775,10 @@ function getPesananContextByUserId(param) {
             if (!row || !row[12]) continue; // M = userId idx12
             if (String(row[12]).trim() === userId) {
               namaSponsor = String(row[20] || '').trim(); // U idx20
-              hpSponsor   = String(row[21] || '').trim(); // V idx21
+              hpSponsor = String(row[21] || '').trim(); // V idx21
               // Fallback isi nama/hp konsumen jika TABELUSER tidak punya
               if (!namaKonsumen) namaKonsumen = String(row[1] || '').trim(); // B namaKonsumen
-              if (!hpKonsumen)   hpKonsumen   = String(row[4] || '').trim(); // E hpKonsumen
+              if (!hpKonsumen) hpKonsumen = String(row[4] || '').trim(); // E hpKonsumen
               break;
             }
           }
@@ -3485,7 +3818,10 @@ function getPesananContextByUserId(param) {
             // Coba scan 3 kolom pertama (A/B/C) untuk mencari userId
             let match = false;
             for (let c = 0; c < Math.min(5, row.length); c++) {
-              if (row[c] && String(row[c]).trim() === userId) { match = true; break; }
+              if (row[c] && String(row[c]).trim() === userId) {
+                match = true;
+                break;
+              }
             }
             if (match && row[51] !== undefined && row[51] !== null && row[51] !== '') {
               const p = Number(row[51]);
@@ -3517,8 +3853,12 @@ function getPesananContextByUserId(param) {
     return createJSONPResponse(callback, {
       status: 'error',
       message: 'Terjadi kesalahan server: ' + (err.message || String(err)),
-      level: 'peserta', totalPoint: 0, namaKonsumen: '', hpKonsumen: '', namaSponsor: '', hpSponsor: ''
+      level: 'peserta',
+      totalPoint: 0,
+      namaKonsumen: '',
+      hpKonsumen: '',
+      namaSponsor: '',
+      hpSponsor: ''
     });
   }
 }
-

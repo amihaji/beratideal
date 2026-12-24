@@ -1,3 +1,4 @@
+// R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
  * 06 / 15     Program.gs
@@ -12,14 +13,13 @@
  * Masukan: user adalah akun terverifikasi. request membawa operasi, hari, tugas dan nilai.
  * Hasil: Data untuk portal sesuai operasi. Perubahan disimpan hanya setelah validasi.
  */
+// Menjalankan operasi sesuai jenis permintaan.
 function execute_(user, request) {
-  const {
-    id,
-    name
-  } = user;
+  const { id, name } = user;
 
   // Mengambil baris milik peserta ini saja. Periksa ID lagi setelah membaca satu baris penuh.
-  const rows = n => {
+  // Mengambil baris data yang akan diproses.
+  const rows = (n) => {
     const sh = sheet_(n);
     const count = sh.getLastRow() - 1;
     const col = n === 'PROGRAM' ? 2 : 1;
@@ -28,7 +28,7 @@ function execute_(user, request) {
     }
     const keys = sh.getRange(2, col, count, 1).getDisplayValues();
     const found = [];
-    keys.forEach((r, j) => {
+    keys.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (r, j) => {
       if (norm_(r[0]) === id) {
         const i = j + 2;
         const row = sh.getRange(i, 1, 1, col === 2 ? 54 : 5).getValues()[0];
@@ -43,17 +43,15 @@ function execute_(user, request) {
   };
 
   // Feedback dan hasil kuis memakai ID peserta pada kolom A.
-  const own = n => rows(n).filter(o => norm_(o.r[0]) === id);
+  // Menentukan own melalui rows().
+  const own = (n) => rows(n).filter((o) => norm_(o.r[0]) === id);
 
   // data berisi progres per hari. where menyimpan nomor baris pada sheet PROGRAM.
   const data = {};
   const where = {};
 
   // Baca progres produksi dari JSON di kolom BB. Catat nomor baris untuk pembaruan.
-  for (const {
-    r,
-    i
-  } of rows('PROGRAM')) {
+  for (const { r, i } of rows('PROGRAM')) {
     if (norm_(r[1]) !== id) {
       continue;
     }
@@ -65,7 +63,7 @@ function execute_(user, request) {
   require_(id.startsWith('r32.') && id.length > 4);
   const login = id.slice(4);
   // Baris impor dan baris baru memakai kunci yang sama, satu peserta per hari.
-  const hasOld = Object.values(data).some(row => row.legacy === true);
+  const hasOld = Object.values(data).some((row) => row.legacy === true);
   let limit = data[0]?.intro === 3 ? 1 : 0;
   // Buka hari berikutnya hanya setelah aktivitas Selesai pada hari ini.
   while (limit && limit < 10 && data[limit]?.done[7]) limit++;
@@ -77,21 +75,28 @@ function execute_(user, request) {
   const value = request.value;
 
   // Poin per hari untuk Meal Plan, Workout, Water dan Istirahat. Maksimum 50.
-  const points = z => [15, 15, 5, 15].reduce((n, w, j) => n + (z.done[j + 1] ? w : 0), 0);
+  // Menghitung poin aktivitas peserta.
+  const points = (z) =>
+    [15, 15, 5, 15].reduce((n, w, j) => n + (z.done[j + 1] ? w : 0), 0);
   // Lindungi teks masukan agar spreadsheet tidak membacanya sebagai rumus.
-  const safe = t => typeof t === 'string' && /^\s*[=+@-]/.test(t) ? "'" + t : t;
+  // Menyiapkan nilai safe dari t.
+  const safe = (t) => (typeof t === 'string' && /^\s*[=+@-]/.test(t) ? "'" + t : t);
   if (request.op === 'load') {
     const profile = legacyProfile27_(login);
     const fb = own('FEEDBACK')[0]?.r;
-    const cert = own('HASIL_QUIZ').find(o => o.r[3] === 'OK');
-    const questions = finished ? bank_().map(q => q.slice(0, 2)) : [];
+    const cert = own('HASIL_QUIZ').find((o) => o.r[3] === 'OK');
+    const questions = finished ? bank_().map((q) => q.slice(0, 2)) : [];
     return {
       name,
       data,
       limit,
       hasOld,
       archive: profile.cert,
-      feedback: fb ? fb.slice(2).map(String) : profile.used ? ['Testimoni sudah diterima di kelas sebelumnya.', '', ''] : null,
+      feedback: fb
+        ? fb.slice(2).map(String)
+        : profile.used
+          ? ['Testimoni sudah diterima di kelas sebelumnya.', '', '']
+          : null,
       passed: !!cert,
       questions,
       coach: PropertiesService.getScriptProperties().getProperty('COACH') || ''
@@ -99,13 +104,15 @@ function execute_(user, request) {
   }
   if (request.op === 'photo') {
     const ref = data[day]?.files?.[request.slot];
-    require_(Number.isInteger(day) &&
+    require_(
+      Number.isInteger(day) &&
         day >= 1 &&
         day <= 10 &&
         ref &&
         Number.isInteger(request.slot) &&
         request.slot >= 0 &&
-        request.slot <= 5);
+        request.slot <= 5
+    );
     const file = DriveApp.getFileById(ref);
     if (data[day].legacy === true) {
       image27_(file, login, day, request.slot);
@@ -116,25 +123,30 @@ function execute_(user, request) {
   }
   // Kuis, sertifikat dan feedback memerlukan 10 hari lengkap dan 500 poin.
   if (['feedback', 'quiz', 'certificate'].includes(request.op)) {
-    require_(finished &&
-        Object.keys(data).filter(j => +j > 0 &&
-        points(data[j]) === 50).length === 10, 'Selesaikan semua modul dan 500 poin.');
+    require_(
+      finished &&
+        Object.keys(data).filter((j) => +j > 0 && points(data[j]) === 50).length === 10,
+      'Selesaikan semua modul dan 500 poin.'
+    );
     if (request.op === 'feedback') {
       return saveFeedback_(login, value, own, safe, id);
     }
-    const result = own('HASIL_QUIZ').find(o => o.r[3] === 'OK');
+    const result = own('HASIL_QUIZ').find((o) => o.r[3] === 'OK');
     if (request.op === 'certificate') {
       return getCertificate_(result, id, name);
     }
     return gradeQuiz_(value, result, id);
   }
-  require_(request.op === 'write' &&
+  require_(
+    request.op === 'write' &&
       Number.isInteger(day) &&
       day >= 0 &&
       day <= limit &&
       Number.isInteger(task) &&
       task >= 0 &&
-      task <= 7, 'Modul terkunci.');
+      task <= 7,
+    'Modul terkunci.'
+  );
   const progress = data[day] || {
     done: Array(8).fill(false),
     files: [],
@@ -155,5 +167,14 @@ function execute_(user, request) {
   progress.rev++;
   const snapshot = JSON.parse(JSON.stringify(progress));
   const combinedPoints = points(progress);
-  return saveProgramRow_(id, day, name, safe, progress, combinedPoints, where, snapshot);
+  return saveProgramRow_(
+    id,
+    day,
+    name,
+    safe,
+    progress,
+    combinedPoints,
+    where,
+    snapshot
+  );
 }
