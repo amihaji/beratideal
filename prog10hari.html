@@ -1,4 +1,5 @@
 <!doctype html><html lang=id><head>
+<!-- R67.49 | Tampilkan pilihan pemulihan hanya bila kelas gagal dimuat. -->
 <!-- R67.48 | Tampilan dan logika kelas peserta dalam satu halaman. -->
 <meta name="referrer" content="no-referrer"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>FIT Challenge | Program 10 Hari</title><style>
 @charset "UTF-8";
@@ -17766,7 +17767,11 @@ body>.container.readingRecipes {
 }
 </style>
 </head><body>
-<section id="statusKelas" style="margin:10vh auto;text-align:center"><p id="pesanKelas" role="status">Memuat kelas…</p><button id="ulangKelas" hidden onclick="location.reload()">Coba lagi</button> <a href="./loginBeratideal.html">Kembali ke login</a></section>
+<section id="statusKelas" hidden style="margin:10vh auto;text-align:center">
+  <p role="alert">Kelas belum dapat dimuat.</p>
+  <button type="button" onclick="location.reload()">Coba lagi</button>
+  <a href="./loginBeratideal.html">Kembali ke login</a>
+</section>
 
 <div class="container" hidden id=app21>
   <div class="row justify-content-center">
@@ -21926,8 +21931,8 @@ async function start21() {
   } catch (error) {
     if (/Sesi berakhir|Akses ditolak|sesi tidak|token/i.test(error.message))
       return end26();
-    document.getElementById('pesanKelas').textContent = 'Kelas belum dapat dimuat.';
-    document.getElementById('ulangKelas').hidden = false;
+    // Tampilkan opsi pemulihan hanya ketika permintaan data gagal.
+    document.getElementById('statusKelas').hidden = false;
   }
 }
 // Verifikasi ulang jika browser mengembalikan halaman dari cache navigasi.
