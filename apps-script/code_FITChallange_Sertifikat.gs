@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.37 | 23 Desember 2026 | Gunakan tab SERTIFIKAT di dbProgram tanpa akhiran versi.
 // R67.36 | 23 Desember 2026 | Kapital awal nama peserta dan coach pada PDF.
@@ -34,7 +35,7 @@ function pindahkanSertifikatUji() {
   lock.waitLock(20000);
   try {
     const dir = folderSertifikatProyek_();
-    const tab = table64_('PROGRAM').getParent().getSheetByName('SERTIFIKAT');
+    const tab = tabelDashboard_('PROGRAM').getParent().getSheetByName('SERTIFIKAT');
     require_(tab && tab.getLastRow() > 1, 'Register kosong.');
     const rows = tab
       .getRange(2, 2, tab.getLastRow() - 1, 4)
@@ -57,7 +58,7 @@ function pindahkanSertifikatUji() {
     const asal = file.getParents().next().getId();
     if (asal === dir.getId()) return console.log('PDF sudah di SERTIFIKAT.');
     require_(
-      asal === folder64_().getId() && !dir.getFilesByName(file.getName()).hasNext(),
+      asal === folderDashboard_().getId() && !dir.getFilesByName(file.getName()).hasNext(),
       'Periksa sumber atau duplikat.'
     );
     file.moveTo(dir);
@@ -76,10 +77,10 @@ function pindahkanSertifikatUji() {
 function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
   // FIT Challenge R67.17. Semua fungsi di berkas ini hanya dipanggil di server.
   // Template PDF asli milik Beratidealku, satu halaman A4 lanskap.
-  const certTemplate17_ = '1G-gGvqq0nlaOIsUi1Nk2zWaIS1l4KaUC';
-  const certHash17_ =
+  const idTemplatSertifikat_ = '1G-gGvqq0nlaOIsUi1Nk2zWaIS1l4KaUC';
+  const hashTemplatSertifikat_ =
     'f439608492883de8d66138d79e6ed731a23260335e56d104eb5cfb550546e1e3';
-  const widths17_ = [
+  const lebarHurufPdf_ = [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333,
     278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584,
@@ -96,7 +97,7 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
     556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500
   ];
   // Menyiapkan nilai clean dari v.
-  function clean17_(v) {
+  function bersihkanTeksSertifikat_(v) {
     return String(v || '')
       .normalize('NFC')
       .replace(/[\u0000-\u001f\u007f]/g, ' ')
@@ -109,8 +110,8 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
 
   // Gunakan kata terakhir untuk kode dan nama berkas. Nama pada halaman tetap lengkap.
   // Menyiapkan nama peserta untuk nama berkas sertifikat.
-  function slug17_(name) {
-    const words = clean17_(name)
+  function namaBerkasPeserta_(name) {
+    const words = bersihkanTeksSertifikat_(name)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toUpperCase()
@@ -124,7 +125,7 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
     return words[words.length - 1];
   }
   // Menyusun nomor sertifikat dan memeriksa keunikannya.
-  function number17_(slug, date, used) {
+  function nomorSertifikat_(slug, date, used) {
     const prefix = slug.slice(0, 3).padEnd(3, 'X') + date + '-';
     const start = Math.floor(Math.random() * 900);
     for (let i = 0; i < 900; i++) {
@@ -136,29 +137,29 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
 
   // Tanggal berasal dari waktu penyimpanan terakhir Hari 10 yang telah dikunci.
   // Mengumpulkan nama peserta, tanggal selesai dan coach untuk dicetak.
-  function facts17_(id, name) {
-    const user = id64_(id);
-    const program = table64_('PROGRAM');
+  function dataSertifikat_(id, name) {
+    const user = normalisasiIdPeserta_(id);
+    const program = tabelDashboard_('PROGRAM');
     const hits = program
       .getRange(2, 1, Math.max(1, program.getLastRow() - 1), 5)
       .getValues()
-      .filter((r) => id64_(r[1]) === user && Number(r[2]) === 10);
+      .filter((r) => normalisasiIdPeserta_(r[1]) === user && Number(r[2]) === 10);
     require_(
       hits.length === 1 && hits[0][0] instanceof Date && !isNaN(+hits[0][0]),
       'Periksa tanggal selesai Hari 10 di PROGRAM.'
     );
-    const crm = rows64_('DATAKONSUMEN').filter((r) => id64_(r[12]) === user);
+    const crm = barisDashboard_('DATAKONSUMEN').filter((r) => normalisasiIdPeserta_(r[12]) === user);
     require_(crm.length === 1, 'Periksa User ID peserta di DATAKONSUMEN.');
     const r = crm[0];
-    // Menentukan usable melalui clean17_().
-    const usable = (v) => !['', '-', '·'].includes(clean17_(v));
+    // Menentukan usable melalui bersihkanTeksSertifikat_().
+    const usable = (v) => !['', '-', '·'].includes(bersihkanTeksSertifikat_(v));
     let coach = [r[23], r[19]].find(usable);
     if (!coach && r[26]) {
-      const refs = rows64_('REFERRAL').filter((x) => norm_(x[2]) === norm_(r[26]));
+      const refs = barisDashboard_('REFERRAL').filter((x) => norm_(x[2]) === norm_(r[26]));
       if (refs.length === 1) coach = refs[0][3];
     }
     require_(usable(coach), 'Nama coach atau sponsor belum tersedia.');
-    const full = clean17_(name);
+    const full = bersihkanTeksSertifikat_(name);
     const stamp = Utilities.formatDate(hits[0][0], 'Asia/Makassar', 'ddMMyyyy');
     const months =
       'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(
@@ -166,8 +167,8 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
       );
     return {
       name: full,
-      coach: clean17_(coach),
-      slug: slug17_(full),
+      coach: bersihkanTeksSertifikat_(coach),
+      slug: namaBerkasPeserta_(full),
       date:
         stamp.slice(0, 2) + ' ' + months[+stamp.slice(2, 4) - 1] + ' ' + stamp.slice(4),
       short: stamp.slice(0, 4) + stamp.slice(-2)
@@ -176,14 +177,14 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
 
   // Konten hanya berupa teks PDF heksadesimal. Ukuran menyusut mengikuti lebar isian.
   // Mengubah masukan menjadi teks.
-  function text17_(value, x, y, size, max, align = 'center', color = '0 0 0') {
+  function teksPdfSertifikat_(value, x, y, size, max, align = 'center', color = '0 0 0') {
     const codes = Array.from(value, (c) => c.codePointAt(0));
     require_(
       codes.length &&
         codes.every((n) => n >= 32 && (n <= 126 || (n >= 160 && n <= 255))),
       'Nama memuat karakter yang belum didukung font sertifikat.'
     );
-    const width = codes.reduce((a, n) => a + widths17_[n], 0) / 1000;
+    const width = codes.reduce((a, n) => a + lebarHurufPdf_[n], 0) / 1000;
     const font = Math.min(size, max / width);
     require_(
       font >= 8,
@@ -211,7 +212,7 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
   // Format hanya untuk cetak, termasuk nama keluarga dan nama bersambung.
   // Menyesuaikan kapitalisasi nama pada sertifikat.
   function namaCetak_(nilai) {
-    return clean17_(nilai)
+    return bersihkanTeksSertifikat_(nilai)
       .toLowerCase()
       .replace(
         /(^|[\s.'-])([a-zà-öø-ÿ])/g,
@@ -220,7 +221,7 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
   }
 
   // Menyusun isi PDF sertifikat dari templat dan data peserta.
-  function build17_(original, f, code) {
+  function buatPdfSertifikat_(original, f, code) {
     // Gunakan bagian kosong template untuk menutup baris lama.
     // Tulis label sebagai teks PDF agar ukuran huruf tepat 16 pt.
     // Menyiapkan nilai area dari box, dx, dy.
@@ -234,16 +235,16 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
       ' cm /Img1 Do Q\n';
     const layout =
       area('300 292 242 28', 220, 0) +
-      text17_('Diserahkan kepada:', 421.05, 281, 18, 242) +
+      teksPdfSertifikat_('Diserahkan kepada:', 421.05, 281, 18, 242) +
       area('105 92 172 26', 0, -31);
     const content =
       layout +
       'q\n' +
-      text17_(namaCetak_(f.name), 421.05, 243, 33, 423) +
-      text17_(f.date, 403, 139.6, 17, 205, 'left') +
-      text17_('Hesty & Amin', 190.5, 96, 22, 164) +
-      text17_(namaCetak_(f.coach), 643, 96, 22, 164) +
-      text17_(
+      teksPdfSertifikat_(namaCetak_(f.name), 421.05, 243, 33, 423) +
+      teksPdfSertifikat_(f.date, 403, 139.6, 17, 205, 'left') +
+      teksPdfSertifikat_('Hesty & Amin', 190.5, 96, 22, 164) +
+      teksPdfSertifikat_(namaCetak_(f.coach), 643, 96, 22, 164) +
+      teksPdfSertifikat_(
         'Nomor Sertifikat : ' + code,
         421.05,
         313,
@@ -307,13 +308,13 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
     const parent = file.getParents().next().getId();
     return target && parent === target
       ? tujuan_().getId() === parent
-      : parent === folder64_().getId();
+      : parent === folderDashboard_().getId();
   }
   const lock = LockService.getScriptLock();
   const own = !lock.hasLock();
   if (own) lock.waitLock(20000);
   try {
-    const book = table64_('PROGRAM').getParent();
+    const book = tabelDashboard_('PROGRAM').getParent();
     const headers = [
       'Kode hasil',
       'User ID',
@@ -364,18 +365,18 @@ function terbitkanSertifikatPeserta_(result, id, name, bacaSaja = false) {
       }
     }
     require_(!bacaSaja, 'Arsip tidak ditemukan atau berada di sampah.');
-    const f = old ? { date: old[5], name: old[6], coach: old[7] } : facts17_(id, name);
+    const f = old ? { date: old[5], name: old[6], coach: old[7] } : dataSertifikat_(id, name);
     const code = old
       ? old[2]
-      : number17_(f.slug, f.short, new Set(all.map((r) => r[2])));
+      : nomorSertifikat_(f.slug, f.short, new Set(all.map((r) => r[2])));
     const filename = old ? old[3] : f.slug + '-' + code + '.pdf';
-    const bytes = DriveApp.getFileById(certTemplate17_).getBlob().getBytes();
+    const bytes = DriveApp.getFileById(idTemplatSertifikat_).getBlob().getBytes();
     const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)
       .map((v) => (v & 255).toString(16).padStart(2, '0'))
       .join('');
-    require_(digest === certHash17_, 'Template sertifikat berubah. Periksa file asli.');
+    require_(digest === hashTemplatSertifikat_, 'Template sertifikat berubah. Periksa file asli.');
     const blob = Utilities.newBlob(
-      build17_(bytes, f, code),
+      buatPdfSertifikat_(bytes, f, code),
       'application/pdf',
       filename
     );

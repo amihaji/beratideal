@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
@@ -82,7 +83,7 @@ function execute_(user, request) {
   // Menyiapkan nilai safe dari t.
   const safe = (t) => (typeof t === 'string' && /^\s*[=+@-]/.test(t) ? "'" + t : t);
   if (request.op === 'load') {
-    const profile = legacyProfile27_(login);
+    const profile = profilRiwayat_(login);
     const fb = own('FEEDBACK')[0]?.r;
     const cert = own('HASIL_QUIZ').find((o) => o.r[3] === 'OK');
     const questions = finished ? bank_().map((q) => q.slice(0, 2)) : [];
@@ -115,7 +116,7 @@ function execute_(user, request) {
     );
     const file = DriveApp.getFileById(ref);
     if (data[day].legacy === true) {
-      image27_(file, login, day, request.slot);
+      fotoRiwayat_(file, login, day, request.slot);
     }
     return {
       image: Utilities.base64Encode(file.getBlob().getBytes())

@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
@@ -16,7 +17,7 @@
  */
 // Menyimpan feedback.
 function saveFeedback_(login, value, own, safe, id) {
-  require_(!legacyProfile27_(login).used, 'Testimoni sudah diterima sebelumnya.');
+  require_(!profilRiwayat_(login).used, 'Testimoni sudah diterima sebelumnya.');
   require_(
     typeof value.story === 'string' &&
       typeof value.extra === 'string' &&

@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.46 | 24 Desember 2026 | Verifikasi admin, CRM dan aktivasi peserta. Timpa Dashboard.gs, deploy ulang lalu unggah kedua file web.
 // R67.45 | 24 Desember 2026 | Audit CRUD. Tambah satu baris relasi, validasi sponsor dan kolom.
@@ -5,13 +6,13 @@
 // R67.42 | 24 Desember 2026 | Cek Link Sponsor dan tabel Referral sesuai akses.
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 // R67.20 | Seluruh fungsi privat. Satu pintu melalui fitApi R48.
-const source64_ = {
+const sumberDashboard_ = {
   DAFTAR: '1Kqi2rnXgNByYEKW3eT5rivnH4KfuL-94C-ep15_BFHg',
   REFERRAL: '1QBXPEYLNDYuu_dsoyTE6cgshLLq_fpNA7QNEWXXUuJc',
   DataWE: '1Oto0_yxgJID5GD08EwE4509_A5MSN7vXp3havvUoAco'
 };
-const menus64_ = [0, 14, 15, 2, 7, 12, 6, 5];
-const master64_ = [
+const menuDashboard_ = [0, 14, 15, 2, 7, 12, 6, 5];
+const masterDashboard_ = [
   'foods',
   'units',
   'products',
@@ -22,39 +23,39 @@ const master64_ = [
   'media',
   'follow'
 ];
-const profile64_ =
+const kolomProfil_ =
   'user name gender birth phone mail address village sub city province holder bank number holder2 bank2 number2 alias'.split(
     ' '
   );
 // Mencari sheet yang digunakan oleh modul dashboard.
-function table64_(name) {
+function tabelDashboard_(name) {
   const s = sheet_(
     name,
-    source64_[name] ||
-      (['TabelUser', 'LogNotif'].includes(name) ? userDB26 : DB.production)
+    sumberDashboard_[name] ||
+      (['TabelUser', 'LogNotif'].includes(name) ? idDatabasePengguna : DB.production)
   );
   require_(s, 'Tidak ada tabel ' + name);
   return s;
 }
 // Mengambil baris data yang akan diproses.
-function rows64_(name) {
-  const s = table64_(name);
+function barisDashboard_(name) {
+  const s = tabelDashboard_(name);
   return s.getDataRange().getDisplayValues().slice(1);
 }
 // Dijalankan pemilik satu kali. Tidak menimpa header yang sudah berisi data.
 // Memasang dashboard.
-function pasangDashboard64_() {
+function pasangDashboard_() {
   const specs = [
     ['REFERRAL', 25, 'Link Member Herbalife'],
     ['DAFTAR', 27, 'SponsorID64'],
     ['DataWE', 43, 'SponsorID64'],
     ['DATAKONSUMEN', 27, 'SponsorID64']
   ];
-  table64_('PROGRAM');
-  table64_('TabelUser');
-  table64_('DataWE');
+  tabelDashboard_('PROGRAM');
+  tabelDashboard_('TabelUser');
+  tabelDashboard_('DataWE');
   specs.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ ([n, c, h]) => {
-    const s = table64_(n);
+    const s = tabelDashboard_(n);
     if (s.getMaxColumns() < c)
       s.insertColumnsAfter(s.getMaxColumns(), c - s.getMaxColumns());
     const cell = s.getRange(1, c);
@@ -67,22 +68,22 @@ function pasangDashboard64_() {
   });
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('FOLDER64'))
-    p.setProperty('FOLDER64', DriveApp.createFolder('Beratidealku R64 Privat').getId());
-  folder64_();
+    p.setProperty('FOLDER64', DriveApp.createFolder('Beratidealku Privat').getId());
+  folderDashboard_();
 }
 // Mengambil folder penyimpanan dashboard.
-function folder64_() {
+function folderDashboard_() {
   const f = DriveApp.getFolderById(
     PropertiesService.getScriptProperties().getProperty('FOLDER64')
   );
   require_(
     f.getSharingAccess() === DriveApp.Access.PRIVATE,
-    'Periksa izin folder R64.'
+    'Periksa izin folder dashboard.'
   );
   return f;
 }
 // Menentukan kolom yang tersedia pada tabel.
-function fields64_(keys, r) {
+function kolomDashboard_(keys, r) {
   const o = {};
   keys.split(' ').forEach((k, i) => {
     if (k !== '_') o[k] = String(r[i] || '');
@@ -90,7 +91,7 @@ function fields64_(keys, r) {
   return o;
 }
 // Memproses tautan dengan memanggil k.split().
-function link64_(v) {
+function validasiLinkSponsor_(v) {
   try {
     if (
       !/^https:\/\/accounts\.myherbalife\.com\/Account\/Create\?[a-zA-Z0-9_.~%=&+\/-]+$/.test(
@@ -112,15 +113,15 @@ function link64_(v) {
   }
 }
 // Menentukan id melalui norm_().
-function id64_(v) {
+function normalisasiIdPeserta_(v) {
   return norm_(v).replace(/^r32\./, '');
 }
 // Mencari sponsor yang terkait dengan peserta.
-function sponsor64_(id, crm) {
+function cariSponsor_(id, crm) {
   const ids = [
     ...new Set(
       crm
-        .filter((r) => id64_(r[12]) === id)
+        .filter((r) => normalisasiIdPeserta_(r[12]) === id)
         .map((r) => norm_(r[26]))
         .filter(Boolean)
     )
@@ -128,30 +129,30 @@ function sponsor64_(id, crm) {
   return ids.length === 1 ? ids[0] : '';
 }
 // Menentukan tujuan pembelian berdasarkan sponsor.
-function buy64_(owner, refs) {
+function tautanPembelian_(owner, refs) {
   const a = refs.filter(
     (r) => owner && norm_(r[2]) === owner && norm_(r[23]) === 'aktif'
   );
-  return a.length === 1 ? link64_(a[0][24]) : '';
+  return a.length === 1 ? validasiLinkSponsor_(a[0][24]) : '';
 }
-// Memproses product dengan memanggil id64_().
-function product64_(id) {
+// Memproses product dengan memanggil normalisasiIdPeserta_().
+function tujuanProdukPeserta_(id) {
   try {
-    return buy64_(sponsor64_(id64_(id), rows64_('DATAKONSUMEN')), rows64_('REFERRAL'));
+    return tautanPembelian_(cariSponsor_(normalisasiIdPeserta_(id), barisDashboard_('DATAKONSUMEN')), barisDashboard_('REFERRAL'));
   } catch (e) {
     return '';
   }
 }
 // Menyimpan profil referral.
-function profileSave64_(id, x, refs) {
-  const s = table64_('REFERRAL');
+function simpanProfilReferral_(id, x, refs) {
+  const s = tabelDashboard_('REFERRAL');
   require_(
     s.getRange('Y1').getValue() === 'Link Member Herbalife',
-    'Jalankan pasangDashboard64_ dahulu.'
+    'Jalankan pasangDashboard_ dahulu.'
   );
   const a = norm_(x.alias);
   require_(
-    x.name && /^[a-z0-9_-]{2,40}$/.test(a) && link64_(x.herbalife),
+    x.name && /^[a-z0-9_-]{2,40}$/.test(a) && validasiLinkSponsor_(x.herbalife),
     'Periksa nama, kode dan URL Herbalife.'
   );
   require_(
@@ -164,7 +165,7 @@ function profileSave64_(id, x, refs) {
     'Periksa status profil dengan Admin.'
   );
   const i = prior.length ? refs.indexOf(prior[0]) + 2 : s.getLastRow() + 1;
-  const values = profile64_.map((k) =>
+  const values = kolomProfil_.map((k) =>
     String(k === 'user' ? id : k === 'alias' ? a : x[k] || '').trim()
   );
   require_(
@@ -186,13 +187,13 @@ function profileSave64_(id, x, refs) {
 }
 // ID pengguna dan sandi tidak dapat diganti melalui editor izin.
 // Menentukan hak akses pengguna.
-function rights64_(r) {
-  const rights = menus64_.filter((n, i) => norm_(r[9 + i]) === 'y');
+function hakAksesDashboard_(r) {
+  const rights = menuDashboard_.filter((n, i) => norm_(r[9 + i]) === 'y');
   if (rights.includes(2)) rights.push(3);
   return rights;
 }
 // Menyimpan perubahan akun pengguna.
-function userSave64_(uid, x, rows) {
+function simpanAkunDashboard_(uid, x, rows) {
   require_(
     x && Array.isArray(x.rights) && ['Aktif', 'Nonaktif'].includes(x.status),
     'Periksa izin dan status.'
@@ -205,7 +206,7 @@ function userSave64_(uid, x, rows) {
     'Akun tidak dapat diubah.'
   );
   const r = hits[0],
-    s = table64_('TabelUser'),
+    s = tabelDashboard_('TabelUser'),
     i = rows.indexOf(r) + 2;
   require_(
     norm_(x.role) === norm_(r[5]) && x.name === r[1],
@@ -215,7 +216,7 @@ function userSave64_(uid, x, rows) {
     x.rights.includes(2) === x.rights.includes(3),
     'Peserta dan Aktivitas memakai satu izin. Pilih keduanya atau kosongkan keduanya.'
   );
-  const flags = menus64_.map((n, i) =>
+  const flags = menuDashboard_.map((n, i) =>
     norm_(r[5]) === 'admin' ? r[9 + i] || 'N' : x.rights.includes(n) ? 'Y' : 'N'
   );
   require_(
@@ -228,14 +229,14 @@ function userSave64_(uid, x, rows) {
 }
 // Satu revisi Drive per penyimpanan. Berkas lama dipertahankan untuk pemulihan.
 // Membaca konfigurasi yang digunakan dashboard.
-function config64_(rev) {
+function konfigurasiDashboard_(rev) {
   return rev
     ? JSON.parse(DriveApp.getFileById(rev).getBlob().getDataAsString())
-    : Object.fromEntries(master64_.map((k) => [k, []]));
+    : Object.fromEntries(masterDashboard_.map((k) => [k, []]));
 }
 // Memperbarui x.asset saat memproses store.
-function store64_(cfg) {
-  master64_.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (k) => {
+function simpanMasterDashboard_(cfg) {
+  masterDashboard_.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (k) => {
     const a = cfg[k];
     require_(Array.isArray(a) && new Set(a.map((x) => x.id)).size === a.length);
     a.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (x) => {
@@ -260,24 +261,24 @@ function store64_(cfg) {
           m[1],
           Utilities.getUuid() + (m[1] === 'video/mp4' ? '.mp4' : '.pdf')
         );
-        x.asset = folder64_().createFile(blob).getId();
+        x.asset = folderDashboard_().createFile(blob).getId();
         delete x.file;
       }
       if (x.asset)
         require_(
           k === 'media' &&
-            folder64_()
+            folderDashboard_()
               .getFilesByName(DriveApp.getFileById(x.asset).getName())
               .hasNext() &&
             DriveApp.getFileById(x.asset).getParents().next().getId() ===
-              folder64_().getId() &&
+              folderDashboard_().getId() &&
             ['application/pdf', 'video/mp4'].includes(
               DriveApp.getFileById(x.asset).getMimeType()
             )
         );
     });
   });
-  const f = folder64_().createFile(
+  const f = folderDashboard_().createFile(
     'Master-' + Date.now() + '.json',
     JSON.stringify(cfg),
     MimeType.PLAIN_TEXT
@@ -285,12 +286,12 @@ function store64_(cfg) {
   PropertiesService.getScriptProperties().setProperty('MASTER64', f.getId());
 }
 // Menyusun daftar peserta sesuai hak akses.
-function participants64_(crm, refs, allowed) {
+function daftarPeserta_(crm, refs, allowed) {
   const people = new Map();
   // Menyiapkan identitas pengguna dari data akun.
   function person(id, name, goal) {
     if (!id || id === '-' || people.has(id)) return people.get(id);
-    const owner = sponsor64_(id, crm);
+    const owner = cariSponsor_(id, crm);
     if (!allowed(owner)) return;
     const p = {
       id,
@@ -300,7 +301,7 @@ function participants64_(crm, refs, allowed) {
         ? goal
         : 'Belum tercatat',
       owner,
-      product64: buy64_(owner, refs),
+      product64: tautanPembelian_(owner, refs),
       last: '',
       month: '-1',
       status: 'Jeda',
@@ -314,7 +315,7 @@ function participants64_(crm, refs, allowed) {
     people.set(id, p);
     return p;
   }
-  crm.forEach((r) => person(id64_(r[12]), r[4], r[2]));
+  crm.forEach((r) => person(normalisasiIdPeserta_(r[12]), r[4], r[2]));
   const now = new Date(),
     tasks = [
       'Materi',
@@ -326,13 +327,13 @@ function participants64_(crm, refs, allowed) {
       'Tanya',
       'Selesai'
     ];
-  table64_('PROGRAM')
+  tabelDashboard_('PROGRAM')
     .getDataRange()
     .getValues()
     .slice(1)
     .forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (r, index) => {
       const d = Number(r[2]),
-        p = person(id64_(r[1]), String(r[4]), r[3]);
+        p = person(normalisasiIdPeserta_(r[1]), String(r[4]), r[3]);
       if (!p || !Number.isInteger(d) || d < 1 || d > 10) return;
       if (r[53]) {
         let z;
@@ -365,7 +366,7 @@ function participants64_(crm, refs, allowed) {
 }
 // Hak akses diperiksa ulang dalam kunci sebelum menulis.
 // Memperbarui tahap saat memproses manage.
-function manage64_(user, q) {
+function kelolaDashboard_(user, q) {
   require_(['admin', 'member'].includes(user.role), 'Akses ditolak.');
   const lock = LockService.getScriptLock();
   let tahap = 'TabelUser';
@@ -373,13 +374,13 @@ function manage64_(user, q) {
   try {
     const uid = norm_(user.userId),
       admin = user.role === 'admin';
-    const all = rows64_('TabelUser'),
+    const all = barisDashboard_('TabelUser'),
       self = all.filter((r) => norm_(r[0]) === uid);
     require_(
       self.length === 1 && norm_(self[0][5]) === user.role && norm_(self[0][7]) === 'y',
       'Sesi berakhir.'
     );
-    const rights = rights64_(self[0]),
+    const rights = hakAksesDashboard_(self[0]),
       // Memeriksa izin untuk tindakan yang diminta.
       can = (i) => admin || rights.includes(i);
     // Memeriksa apakah tindakan diizinkan untuk pengguna.
@@ -389,9 +390,9 @@ function manage64_(user, q) {
     tahap = 'MASTER64 di Drive';
     let rev = cepat ? '' : props.getProperty('MASTER64') || '',
       cfg =
-        cepat || q.change === 'addRecord' ? {} : admin || can(7) ? config64_(rev) : {};
+        cepat || q.change === 'addRecord' ? {} : admin || can(7) ? konfigurasiDashboard_(rev) : {};
     tahap = 'REFERRAL';
-    const refs = cepat || q.change === 'addRecord' ? [] : rows64_('REFERRAL');
+    const refs = cepat || q.change === 'addRecord' ? [] : barisDashboard_('REFERRAL');
     tahap = 'Quiz.gs dan QUIZ';
     if (!cepat && q.change !== 'addRecord' && admin && !rev)
       cfg.quiz = bank_().map(([name, choices, answer], i) => ({
@@ -407,17 +408,17 @@ function manage64_(user, q) {
       const k = q.change;
       if (k === 'addRecord' && admin) {
         tambahRelasi_(q.value, all);
-      } else if (k === 'newUser' && admin) createUser64_(q.value, all);
+      } else if (k === 'newUser' && admin) buatAkunDashboard_(q.value, all);
       else if (k === 'verifyOrder' && admin) verifyOrder_(q.value, all, refs, uid);
-      else if (k === 'profiles' && can(6)) profileSave64_(uid, q.value, refs);
-      else if (k === 'users' && admin) userSave64_(uid, q.value, all);
+      else if (k === 'profiles' && can(6)) simpanProfilReferral_(uid, q.value, refs);
+      else if (k === 'users' && admin) simpanAkunDashboard_(uid, q.value, all);
       else {
-        require_(admin && (master64_.includes(k) || k === 'restore'), 'Akses ditolak.');
+        require_(admin && (masterDashboard_.includes(k) || k === 'restore'), 'Akses ditolak.');
         require_(q.rev === rev, 'Master berubah. Muat ulang dahulu.');
         if (k === 'restore')
-          cfg = Object.fromEntries(master64_.map((n) => [n, q.value[n]]));
+          cfg = Object.fromEntries(masterDashboard_.map((n) => [n, q.value[n]]));
         else cfg[k] = q.value;
-        store64_(cfg);
+        simpanMasterDashboard_(cfg);
       }
       SpreadsheetApp.flush();
       return {
@@ -428,7 +429,7 @@ function manage64_(user, q) {
       require_(admin && cfg.media.some((x) => x.asset === q.asset));
       const f = DriveApp.getFileById(q.asset);
       require_(
-        f.getParents().next().getId() === folder64_().getId() &&
+        f.getParents().next().getId() === folderDashboard_().getId() &&
           ['application/pdf', 'video/mp4'].includes(f.getMimeType())
       );
       return {
@@ -450,7 +451,7 @@ function manage64_(user, q) {
       crm: []
     };
     if (!cepat)
-      master64_.forEach(
+      masterDashboard_.forEach(
         (k) =>
           (db[k] = admin
             ? cfg[k]
@@ -465,7 +466,7 @@ function manage64_(user, q) {
         name: r[1],
         role: norm_(r[5]) === 'admin' ? 'Admin' : 'Member',
         status: norm_(r[7]) === 'y' ? 'Aktif' : 'Nonaktif',
-        rights: rights64_(r)
+        rights: hakAksesDashboard_(r)
       }));
     if (!cepat && can(6))
       refs.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (r, i) => {
@@ -481,16 +482,16 @@ function manage64_(user, q) {
         if (id === uid)
           db.profiles.push({
             id,
-            ...fields64_(profile64_.join(' '), r.slice(2)),
+            ...kolomDashboard_(kolomProfil_.join(' '), r.slice(2)),
             herbalife: r[24] || ''
           });
       });
     const base =
       'date number goal amount name address phone mail village sub city province ';
     tahap = 'DATAKONSUMEN';
-    const crm = rows64_('DATAKONSUMEN');
+    const crm = barisDashboard_('DATAKONSUMEN');
     tahap = 'PROGRAM';
-    if ([0, 2, 3, 14, 15].some(can)) db.people = participants64_(crm, refs, allowed);
+    if ([0, 2, 3, 14, 15].some(can)) db.people = daftarPeserta_(crm, refs, allowed);
     if (!can(3))
       db.people.forEach((p) => {
         delete p.notes;
@@ -520,7 +521,7 @@ function manage64_(user, q) {
         db.refChildren = [];
         const parents = new Map();
         for (const r of crm) {
-          const child = id64_(r[12]),
+          const child = normalisasiIdPeserta_(r[12]),
             parent = norm_(r[26]);
           if (!child || child === '-' || !parent || parent === '-') continue;
           if (!parents.has(child)) parents.set(child, new Set());
@@ -541,12 +542,12 @@ function manage64_(user, q) {
             status: r[23],
             link: r[20],
             url: r[24] || '',
-            usable: !!link64_(r[24])
+            usable: !!validasiLinkSponsor_(r[24])
           });
         }
         const seen = new Set();
         for (const r of crm) {
-          const child = id64_(r[12]),
+          const child = normalisasiIdPeserta_(r[12]),
             parent = norm_(r[26]);
           if (
             !child ||
@@ -569,7 +570,7 @@ function manage64_(user, q) {
             sponsor: (a && a[3]) || parent,
             alias: (a && a[19]) || '',
             url: (a && a[24]) || '',
-            usable: !!(a && link64_(a[24]))
+            usable: !!(a && validasiLinkSponsor_(a[24]))
           });
         }
       }
@@ -586,7 +587,7 @@ function manage64_(user, q) {
         .filter((r) => allowed(norm_(r[26])))
         .map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (r, i) => ({
           id: 'c' + i,
-          ...fields64_(
+          ...kolomDashboard_(
             base +
               'user gender birth story feedback cert course _ sphone level smail coach coachPhone',
             r
@@ -596,10 +597,10 @@ function manage64_(user, q) {
         }));
     tahap = 'FEEDBACK';
     if (can(12)) {
-      const feedback = rows64_('FEEDBACK');
+      const feedback = barisDashboard_('FEEDBACK');
       db.crm.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (r) => {
         const a = feedback.find(
-          (z) => id64_(z[0]) === id64_(r.user) && r.user && r.user !== '-'
+          (z) => normalisasiIdPeserta_(z[0]) === normalisasiIdPeserta_(r.user) && r.user && r.user !== '-'
         );
         if (a) {
           r.story = a[2];
@@ -609,11 +610,11 @@ function manage64_(user, q) {
     }
     tahap = 'DAFTAR';
     if (can(5))
-      db.orders = rows64_('DAFTAR')
+      db.orders = barisDashboard_('DAFTAR')
         .filter((r) => allowed(norm_(r[26])))
         .map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (r, i) => ({
           id: 'o' + i,
-          ...fields64_(
+          ...kolomDashboard_(
             base +
               'bank receiver account transfer wa emailStatus paid _ status received _ receivedState',
             r
@@ -630,14 +631,14 @@ function manage64_(user, q) {
         }));
     tahap = 'DataWE';
     if (can(7)) {
-      const [head, ...we] = table64_('DataWE').getDataRange().getDisplayValues();
+      const [head, ...we] = tabelDashboard_('DataWE').getDataRange().getDisplayValues();
       // Menentukan col melalui norm_().
       const col = (v) => head.findIndex((h) => norm_(h) === v);
       db.we = we
         .filter((r) => allowed(norm_(r[col('sponsorid64')])))
         .map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (r, i) => ({
           id: 'w' + i,
-          ...fields64_('date name phone mail', r),
+          ...kolomDashboard_('date name phone mail', r),
           owner: norm_(r[col('sponsorid64')]) || r[28],
           sphone: r[29],
           bmi: r[col('imt')] || r[31],
@@ -650,7 +651,7 @@ function manage64_(user, q) {
       db.candidates = all
         .filter((r) => norm_(r[5]) === 'peserta')
         .map((r) => [norm_(r[0]), r[0] + ' · ' + r[1]]);
-      const log = sheet_('LogNotif', userDB26);
+      const log = sheet_('LogNotif', idDatabasePengguna);
       if (log)
         db.logs = log
           .getDataRange()
@@ -658,7 +659,7 @@ function manage64_(user, q) {
           .slice(1)
           .map((r, i) => ({
             id: 'l' + i,
-            ...fields64_('name userid by mail phone _ status', r)
+            ...kolomDashboard_('name userid by mail phone _ status', r)
           }));
     }
     return {
@@ -677,7 +678,7 @@ function manage64_(user, q) {
 
 // Hubungkan pesanan setelah Admin memeriksa identitas. Tidak mengalihkan sponsor lama.
 
-// Semua penulisan verifikasi berada di dalam ScriptLock manage64_.
+// Semua penulisan verifikasi berada di dalam ScriptLock kelolaDashboard_.
 // Jangan menerima nominal pesanan, identitas, atau peran akun dari formulir sebagai sumber data.
 // Membaca nominal pesanan untuk pemeriksaan pembayaran.
 function amountOrder_(value) {
@@ -709,9 +710,9 @@ function verifyOrder_(x, users, refs, actor) {
       !/^[=]/.test(uid),
     'Periksa pesanan dan akun.'
   );
-  const od = table64_('DAFTAR'),
-    crm = table64_('DATAKONSUMEN'),
-    us = table64_('TabelUser');
+  const od = tabelDashboard_('DAFTAR'),
+    crm = tabelDashboard_('DATAKONSUMEN'),
+    us = tabelDashboard_('TabelUser');
   const [h, ...orders] = od.getDataRange().getDisplayValues();
   const [hc, ...rows] = crm.getDataRange().getDisplayValues();
   const hu = us.getRange(1, 1, 1, 9).getDisplayValues()[0];
@@ -797,7 +798,7 @@ function verifyOrder_(x, users, refs, actor) {
     owners.length === 1 &&
       norm_(sponsor[7]) === 'y' &&
       ['member', 'admin'].includes(norm_(sponsor[5])) &&
-      buy64_(owner, refs),
+      tautanPembelian_(owner, refs),
     'Sponsor harus aktif dengan link Herbalife valid.'
   );
   require_(!norm_(r[26]) || same(r[26], owner), 'Sponsor pesanan berbeda.');
@@ -822,11 +823,11 @@ function verifyOrder_(x, users, refs, actor) {
       compatible(prior[4], prior[6], prior[7]) &&
         same(prior[2], r[2]) &&
         (!norm_(prior[26]) || same(prior[26], owner)) &&
-        ['', '-', uid].includes(id64_(prior[12])),
+        ['', '-', uid].includes(normalisasiIdPeserta_(prior[12])),
       'Data CRM, sponsor atau akun tidak cocok.'
     );
   require_(
-    !rows.some((z) => z !== prior && id64_(z[12]) === uid),
+    !rows.some((z) => z !== prior && normalisasiIdPeserta_(z[12]) === uid),
     'Akun sudah terhubung ke pesanan lain.'
   );
   const props = PropertiesService.getScriptProperties(),
@@ -839,7 +840,7 @@ function verifyOrder_(x, users, refs, actor) {
       !users.some((u) => norm_(u[5]) === 'peserta' && compatible(u[1], u[3], u[2])),
       'Peserta sudah memiliki akun. Pilih akun yang ada.'
     );
-    createUser64_(
+    buatAkunDashboard_(
       {
         login: uid,
         role: 'peserta',
@@ -865,12 +866,12 @@ function verifyOrder_(x, users, refs, actor) {
       'Periksa status atau penguncian akun.'
     );
   }
-  const current = rows64_('DAFTAR')[pos - 2];
+  const current = barisDashboard_('DAFTAR')[pos - 2];
   require_(
     current && JSON.stringify(current) === JSON.stringify(r),
     'Pesanan berubah saat diproses. Muat ulang dan pilih akun yang sudah dibuat.'
   );
-  const currentCRM = rows64_('DATAKONSUMEN');
+  const currentCRM = barisDashboard_('DATAKONSUMEN');
   require_(
     JSON.stringify(currentCRM.filter(match)) === JSON.stringify(existing) &&
       (!prior ||
@@ -906,25 +907,25 @@ function verifyOrder_(x, users, refs, actor) {
     dest.setNumberFormat('@').setValues([line]);
   } else {
     if (!norm_(prior[26])) crm.getRange(idx, 27).setNumberFormat('@').setValue(owner);
-    if (!['', '-'].includes(id64_(prior[12]))) require_(id64_(prior[12]) === uid);
+    if (!['', '-'].includes(normalisasiIdPeserta_(prior[12]))) require_(normalisasiIdPeserta_(prior[12]) === uid);
     else crm.getRange(idx, 13).setNumberFormat('@').setValue(uid);
   }
   if (!norm_(r[26])) od.getRange(pos, 27).setNumberFormat('@').setValue(owner);
   if (!r[18] || r[18] === '-') od.getRange(pos, 19).setValue(new Date());
   if (r[20] !== 'Lunas') od.getRange(pos, 21).setValue('Lunas');
   SpreadsheetApp.flush();
-  const persisted = rows64_('DAFTAR').filter(match),
-    connected = rows64_('DATAKONSUMEN').filter(match);
+  const persisted = barisDashboard_('DAFTAR').filter(match),
+    connected = barisDashboard_('DATAKONSUMEN').filter(match);
   require_(
     persisted.length === 1 &&
       persisted[0][20] === 'Lunas' &&
       same(persisted[0][26], owner) &&
       connected.length === 1 &&
-      id64_(connected[0][12]) === uid &&
+      normalisasiIdPeserta_(connected[0][12]) === uid &&
       same(connected[0][26], owner),
     'Periksa penyimpanan pembayaran dan CRM sebelum aktivasi.'
   );
-  const fresh = rows64_('TabelUser'),
+  const fresh = barisDashboard_('TabelUser'),
     f = fresh.filter((u) => same(u[0], uid));
   require_(
     f.length === 1 &&
@@ -939,7 +940,7 @@ function verifyOrder_(x, users, refs, actor) {
     us.getRange(fresh.indexOf(f[0]) + 2, 8).setValue('Y');
     SpreadsheetApp.flush();
   }
-  const active = rows64_('TabelUser').filter((u) => same(u[0], uid));
+  const active = barisDashboard_('TabelUser').filter((u) => same(u[0], uid));
   require_(
     active.length === 1 && norm_(active[0][7]) === 'y' && norm_(active[0][8]) === 'y',
     'Periksa akses peserta.'
@@ -950,7 +951,7 @@ function verifyOrder_(x, users, refs, actor) {
 
 // Akun baru menggunakan verifier bcrypt yang dibaca Authentication.gs R48.
 // Membuat akun pengguna setelah memeriksa data yang diperlukan.
-function createUser64_(x, all) {
+function buatAkunDashboard_(x, all) {
   const id = norm_(x.login),
     role = norm_(x.role);
   require_(
@@ -978,10 +979,10 @@ function createUser64_(x, all) {
     .replace(/-/g, '')
     .match(/../g)
     .map((v) => parseInt(v, 16));
-  const salt = '$2a$10$' + bcrypt30_.encodeBase64(random, 16);
-  const verifier = bcrypt30_.hashSync(x.pass, salt);
-  require_(verify30_(verifier, x.pass), 'Pembuatan akun gagal.');
-  const flags = menus64_.map((n) =>
+  const salt = '$2a$10$' + pustakaBcrypt_.encodeBase64(random, 16);
+  const verifier = pustakaBcrypt_.hashSync(x.pass, salt);
+  require_(verifikasiSandi_(verifier, x.pass), 'Pembuatan akun gagal.');
+  const flags = menuDashboard_.map((n) =>
     role === 'admin' || (role === 'member' && [0, 2, 6].includes(n)) ? 'Y' : 'N'
   );
   const row = [
@@ -999,7 +1000,7 @@ function createUser64_(x, all) {
     role === 'admin' ? 'Y' : 'N',
     'N'
   ];
-  const s = table64_('TabelUser'),
+  const s = tabelDashboard_('TabelUser'),
     i = s.getLastRow() + 1;
   s.getRange(i, 1, 1, 6).setNumberFormat('@');
   s.getRange(i, 1, 1, 20).setValues([row]);
@@ -1007,7 +1008,7 @@ function createUser64_(x, all) {
     PropertiesService.getScriptProperties().setProperty('pending.' + id, 'new');
 }
 
-// Hanya dipanggil dari cabang admin manage64_ di dalam ScriptLock.
+// Hanya dipanggil dari cabang admin kelolaDashboard_ di dalam ScriptLock.
 // Tanda _ adalah kolom yang tidak diisi dari formulir manual.
 // Menambahkan satu baris pada tabel relasi.
 function tambahRelasi_(request, users) {
@@ -1087,7 +1088,7 @@ function tambahRelasi_(request, users) {
     if (kind === 'orders')
       require_(['Menunggu', 'Ditolak'].includes(x.status), 'Periksa status bayar.');
   }
-  const s = table64_(name);
+  const s = tabelDashboard_(name);
   const [head, ...existing] = s.getDataRange().getDisplayValues();
   // Memeriksa data sesuai masukan fungsi.
   const check = (h) => columns.indexOf(h);
@@ -1120,7 +1121,7 @@ function tambahRelasi_(request, users) {
       !existing.some((r) => norm_(r[1]) === norm_(x.number)),
       'Nomor pesanan sudah ada di ' + name + '.'
     );
-    const other = rows64_(kind === 'orders' ? 'DATAKONSUMEN' : 'DAFTAR').filter(
+    const other = barisDashboard_(kind === 'orders' ? 'DATAKONSUMEN' : 'DAFTAR').filter(
       (r) => norm_(r[1]) === norm_(x.number)
     );
     require_(

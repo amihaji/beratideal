@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.32 | 23 Desember 2026 | Gunakan penerbit di Sertifikat.gs, pertahankan penilaian.
 /* FIT Challenge R67.20 | Quiz.gs | Publikasi R67.16 dan sertifikat R67.17 */
@@ -8,8 +9,8 @@
  */
 // Menyiapkan kumpulan soal kuis.
 function bank_() {
-  if (typeof currentQuiz6716_ !== 'undefined' && currentQuiz6716_)
-    return currentQuiz6716_;
+  if (typeof kuisAktif_ !== 'undefined' && kuisAktif_)
+    return kuisAktif_;
   return sheet_('QUIZ', DB.dbQuiz)
     .getDataRange()
     .getDisplayValues()

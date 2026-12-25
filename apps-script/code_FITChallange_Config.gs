@@ -1,10 +1,11 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
  * 02 / 15     Config.gs
  * ID spreadsheet, kolom status dan tingkat aktivitas
  *
- *   DB, COL, LEVELS, userDB26, deny30_
+ *   DB, COL, LEVELS, idDatabasePengguna, pesanLoginDitolak_
  *
  * R48 memakai satu spreadsheet untuk progres dan riwayat konsumen.
  ======================================================================*/
@@ -25,5 +26,5 @@ const LEVELS = ['Sedikit/Tidak Olahraga',
   'Olahraga berat 6-7 hari per minggu',
   'Olahraga sangat aktif + Kegiatan fisik'
 ];
-const userDB26 = '1oNOSh0L9HkXDpEXGMAZOVRMw7crMGWbuOKUu7f4sSqY';
-const deny30_ = 'User ID atau password salah, atau akses belum aktif.';
+const idDatabasePengguna = '1oNOSh0L9HkXDpEXGMAZOVRMw7crMGWbuOKUu7f4sSqY';
+const pesanLoginDitolak_ = 'User ID atau password salah, atau akses belum aktif.';

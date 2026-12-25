@@ -1,15 +1,16 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
  * 14 / 15     Library_Bcrypt.gs
  * Pustaka pihak ketiga untuk verifikasi kata sandi
  *
- *   bcrypt30_.compareSync
+ *   pustakaBcrypt_.compareSync
  *
  * R44 mempertahankan data Water lama. R45 memisahkan tugas dan dokumentasi.
  ======================================================================*/
 // Angka di dalam pustaka ini adalah konstanta algoritme. Pertahankan isi dan lisensinya.
 // bcryptjs, synchronous verification only. Adapted wrapper for Apps Script.
-const bcrypt30_=(function(){const setTimeout=()=>{throw Error("sync only")};
+const pustakaBcrypt_=(function(){const setTimeout=()=>{throw Error("sync only")};
 /*
  bcrypt.js (c) 2013 Daniel Wirtz <dcode@dcode.io>
  Released under the Apache License, Version 2.0

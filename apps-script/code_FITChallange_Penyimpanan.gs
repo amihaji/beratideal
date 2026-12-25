@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.37 | 23 Desember 2026 | Gunakan tab SERTIFIKAT di dbProgram tanpa akhiran versi.
 /**
@@ -8,13 +9,13 @@
  */
 // Memeriksa lokasi folder proyek dan konfigurasi arsip.
 function periksaPenyimpanan() {
-  periksaPenyimpanan6725_();
+  auditFolderProyek_();
 }
 
 // R67.25 | Jalankan dari editor gsFITChallenge sebagai pemilik.
 // Hanya membaca konfigurasi dan akses. Tidak mengubah data atau izin.
 // Memeriksa lokasi folder proyek dan konfigurasi arsip.
-function periksaPenyimpanan6725_() {
+function auditFolderProyek_() {
   const induk = '1nc6p0sisOfx_nBl8PtthEGj06PCrhtam';
   const properti = PropertiesService.getScriptProperties();
   const folder = {
@@ -30,7 +31,7 @@ function periksaPenyimpanan6725_() {
           (id
             ? ' berbeda dari folder proyek. Periksa arsip sebelum mengganti ID.'
             : key === 'FOLDER_SERTIFIKAT'
-              ? ' kosong. R67.24 memakai FOLDER64.'
+              ? ' kosong. Periksa folder cadangan FOLDER64.'
               : ' belum diisi.')
       );
       continue;
@@ -53,7 +54,7 @@ function periksaPenyimpanan6725_() {
       console.log(key + ' gagal dibaca. Periksa akses akun pelaksana.');
     }
   }
-  const tab = table64_('PROGRAM').getParent().getSheetByName('SERTIFIKAT');
+  const tab = tabelDashboard_('PROGRAM').getParent().getSheetByName('SERTIFIKAT');
   if (!tab) return console.log('Tab sertifikat belum ditemukan.');
   const jumlah = Math.max(0, tab.getLastRow() - 1);
   const terisi = jumlah

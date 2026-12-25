@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
@@ -5,7 +6,7 @@
  * Pembacaan tabel dan penulisan progres harian
  *
  *   sheet_
- *   read27_
+ *   bacaRiwayat_
  *   saveProgramRow_
  *
  * R48 memakai satu spreadsheet untuk progres dan riwayat konsumen.
@@ -26,7 +27,7 @@ function sheet_(name, db = DB.production) {
  * Hasil: Daftar baris dalam bentuk teks tampilan.
  */
 // Membaca nilai yang dibutuhkan proses.
-function read27_(table, col, login, width) {
+function bacaRiwayat_(table, col, login, width) {
   require_(table === 'DATAKONSUMEN');
   const sheet = sheet_(table);
   const lastRow = sheet.getLastRow();

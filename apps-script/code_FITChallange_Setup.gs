@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
@@ -20,7 +21,7 @@ function aktifkanProduksi_() {
   const properties = PropertiesService.getScriptProperties();
   require_(bank_().length === 10);
   require_(
-    sheet_('PROGRAM') && sheet_('DATAKONSUMEN') && sheet_('TabelUser', userDB26)
+    sheet_('PROGRAM') && sheet_('DATAKONSUMEN') && sheet_('TabelUser', idDatabasePengguna)
   );
   require_(
     sheet_('FEEDBACK').getRange('A1').getValue() === 'User ID' &&
@@ -37,7 +38,7 @@ function aktifkanProduksi_() {
   for (const id of ['baru', 'selesai']) {
     let rejected = false;
     try {
-      login30_(
+      loginPengguna_(
         {
           id,
           pass: 'fit123'
@@ -46,19 +47,19 @@ function aktifkanProduksi_() {
         ''
       );
     } catch (e) {
-      rejected = e.message === deny30_;
+      rejected = e.message === pesanLoginDitolak_;
     }
     require_(rejected);
   }
   properties.setProperty('READY32', 'yes');
   console.log(
-    'R32 OK | PROGRAM, FEEDBACK, HASIL_QUIZ, 10 soal, akses privat, demo ditolak'
+    'Pemeriksaan OK | PROGRAM, FEEDBACK, HASIL_QUIZ, 10 soal, akses privat, demo ditolak'
   );
 }
 
 // Pemeriksaan baca saja. Tidak mencetak identitas peserta.
 // Memeriksa migrasi R.
-function periksaMigrasiR48_() {
+function periksaMigrasiProgram_() {
   const p = sheet_('PROGRAM'),
     k = sheet_('DATAKONSUMEN');
   require_(

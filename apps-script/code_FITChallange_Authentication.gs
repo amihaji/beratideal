@@ -1,12 +1,13 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R45     21 Desember 2026
  * 04 / 15     Authentication.gs
  * Akun, hak akses dan pemeriksaan kata sandi
  *
- *   account30_
- *   verify30_
- *   login30_
+ *   bacaAkun_
+ *   verifikasiSandi_
+ *   loginPengguna_
  *
  * R44 mempertahankan data Water lama. R45 memisahkan tugas dan dokumentasi.
  ======================================================================*/
@@ -16,8 +17,8 @@
  * Hasil: Profil akun atau null jika akses tidak sah.
  */
 // Menentukan akun melalui sheet_().
-function account30_(login, withPassword = false) {
-  const tab = sheet_('TabelUser', userDB26);
+function bacaAkun_(login, withPassword = false) {
+  const tab = sheet_('TabelUser', idDatabasePengguna);
   const lastRow = tab.getLastRow();
   if (lastRow < 2) {
     return null;
@@ -83,7 +84,7 @@ function account30_(login, withPassword = false) {
  * Hasil: true bila cocok, false bila ditolak.
  */
 // Menguji kondisi saved === pass.
-function verify30_(saved, pass) {
+function verifikasiSandi_(saved, pass) {
   if (!saved || !pass) {
     return false;
   }
@@ -95,7 +96,7 @@ function verify30_(saved, pass) {
     ) {
       return false;
     }
-    return bcrypt30_.compareSync(pass, saved);
+    return pustakaBcrypt_.compareSync(pass, saved);
   }
   // Dukung format lama. Jangan tulis kata sandi ke cache.
   return saved === pass;
@@ -107,7 +108,7 @@ function verify30_(saved, pass) {
  * Hasil: Status berhasil dan token sesi.
  */
 // Memeriksa data masuk pengguna.
-function login30_(request, cache, binding) {
+function loginPengguna_(request, cache, binding) {
   const login = typeof request.id === 'string' ? norm_(request.id) : '';
   require_(
     !request.demo &&
@@ -118,7 +119,7 @@ function login30_(request, cache, binding) {
       request.pass.length > 0 &&
       request.pass !== 'fit123' &&
       request.pass.length <= 256,
-    deny30_
+    pesanLoginDitolak_
   );
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -128,10 +129,10 @@ function login30_(request, cache, binding) {
     const key = 'uid32.attempt.' + login;
     const count = Number(rc.get(key) || 0);
     require_(count < 5, 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.');
-    const user = account30_(login, true);
-    if (!user || !verify30_(user.verifier, request.pass)) {
+    const user = bacaAkun_(login, true);
+    if (!user || !verifikasiSandi_(user.verifier, request.pass)) {
       rc.put(key, String(count + 1), 600);
-      require_(false, deny30_);
+      require_(false, pesanLoginDitolak_);
     }
     rc.remove(key);
     const token = Utilities.getUuid() + Utilities.getUuid();

@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
 /**
@@ -20,7 +21,7 @@ function periksaPortal() {
  * Hasil: Respons JSON, termasuk portal bila login berhasil.
  */
 // Menangani permintaan web portal.
-function web36_(e) {
+function prosesPermintaanWeb_(e) {
   let out = {
     ok: false,
     message: 'Data tidak valid.'
@@ -59,7 +60,7 @@ function doPost(e) {
     /^text\/plain/i.test(e.postData.type || '') &&
     !e.queryString
   ) {
-    return web36_(e);
+    return prosesPermintaanWeb_(e);
   }
   const input = (e && e.parameter) || {};
   const result =
@@ -107,7 +108,7 @@ function doGet(e) {
     return HtmlService.createHtmlOutput(
       b.getDataAsString('UTF-8').replaceAll('FITURL27', ScriptApp.getService().getUrl())
     )
-      .setTitle('Beratidealku | FIT Challenge R32')
+      .setTitle('Beratidealku | FIT Challenge')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   return siapkan_(true)
@@ -117,11 +118,11 @@ function doGet(e) {
 
 /**
  * Memeriksa struktur data dan berkas portal, lalu menyiapkan halaman.
- * Masukan: web menandai akses web, entryToken membawa sesi, raw36 meminta HTML mentah.
+ * Masukan: web menandai akses web, entryToken membawa sesi, htmlMentah meminta HTML mentah.
  * Hasil: Teks HTML atau objek HtmlOutput.
  */
 // Membaca dan memeriksa berkas HTML portal peserta.
-function siapkan_(web = false, entryToken = null, raw36 = false) {
+function siapkan_(web = false, entryToken = null, htmlMentah = false) {
   require_(
     sheet_('PROGRAM').getRange('BB1').getValue() === 'R21 JSON' &&
       sheet_('FEEDBACK') &&
@@ -138,7 +139,7 @@ function siapkan_(web = false, entryToken = null, raw36 = false) {
   // Cocokkan sidik berkas portal sebelum mengirim HTML ke browser.
   require_(
     sha === 'bec9ff9bf105606be781c3d3d927c891f5a5071888721b475128d1f486230e19',
-    'File tampilan berubah. Gunakan versi asli R32.'
+    'File tampilan berubah. Gunakan templat portal lama yang sesuai.'
   );
   const properties = PropertiesService.getScriptProperties();
   if (!properties.getProperty('FILES32')) {
@@ -149,17 +150,18 @@ function siapkan_(web = false, entryToken = null, raw36 = false) {
       if (!properties.getProperty('FILES32')) {
         properties.setProperty(
           'FILES32',
-          DriveApp.createFolder('FIT Challenge - Foto Peserta R32').getId()
+          DriveApp.createFolder('FIT Challenge - Foto Peserta').getId()
         );
       }
     } finally {
       lock.releaseLock();
     }
   }
-  if (raw36) {
+  if (htmlMentah) {
     return file.getDataAsString('UTF-8');
   }
   const url = ScriptApp.getService().getUrl() || '';
+  // Pertahankan teks penanda persis seperti templat lama di Drive.
   const html = file
     .getDataAsString('UTF-8')
     .replaceAll('fitID31', 'fitID32')
@@ -222,11 +224,11 @@ function fitApi(request) {
       ].includes(request.op)
     );
     if (request.op === 'login') {
-      const result = login30_(request, c, binding);
+      const result = loginPengguna_(request, c, binding);
       if (result.ok && request.dashboard64 === true) {
         const s = readSession_(result, c, binding).session;
         result.role = s.role;
-        if (s.role === 'peserta') result.product64 = product64_(s.id);
+        if (s.role === 'peserta') result.product64 = tujuanProdukPeserta_(s.id);
       }
       return result;
     }
@@ -239,15 +241,15 @@ function fitApi(request) {
     }
     // Baca ulang hak akses agar perubahan peran langsung terdeteksi.
     tahap = 'D02 akun';
-    const user = account30_(session.id.slice(4));
+    const user = bacaAkun_(session.id.slice(4));
     require_(
       user && session.role === user.role && session.id === user.id,
       'Sesi berakhir. Masuk kembali.'
     );
-    if (request.op === 'publish6716') return publish6716_(user, request);
+    if (request.op === 'publish6716') return terbitkanMateriKuis_(user, request);
     if (request.op === 'manage64') {
-      tahap = 'D03 Dashboard64.gs';
-      const response = manage64_(user, request);
+      tahap = 'D03 Dashboard.gs';
+      const response = kelolaDashboard_(user, request);
       if (
         !response.fitOnly &&
         user.role === 'admin' &&
@@ -256,9 +258,9 @@ function fitApi(request) {
       ) {
         // Metadata publikasi bersifat tambahan. Jangan tampilkan kontrol jika rusak.
         try {
-          response.live = summary6716_(state6716_());
+          response.live = ringkasanPublikasi_(bacaPublikasi_());
         } catch (err) {
-          console.warn('D04 Periksa Publikasi6716.gs dan LIVE6716');
+          console.warn('D04 Periksa Publikasi.gs dan LIVE6716');
           response.live = null;
         }
       }
@@ -323,7 +325,7 @@ function fitApi(request) {
     if (['photo', 'load', 'material6716'].includes(request.op)) {
       return {
         ok: true,
-        ...execute6716_(user, request)
+        ...prosesAktivitasKelas_(user, request)
       };
     }
     // Kunci proses tulis agar dua permintaan tidak mengubah baris bersamaan.
@@ -332,7 +334,7 @@ function fitApi(request) {
     try {
       return {
         ok: true,
-        ...execute6716_(user, request)
+        ...prosesAktivitasKelas_(user, request)
       };
     } finally {
       SpreadsheetApp.flush();

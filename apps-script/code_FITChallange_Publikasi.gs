@@ -1,14 +1,15 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.16. Semua fungsi privat. ID revisi Drive dan kunci tidak dikirim ke peserta.
 // MASTER64 menunjuk file baru setiap kali Simpan. Publikasi hanya menunjuk revisi terpilih.
 // Menyiapkan status publikasi.
-function state6716_() {
+function bacaPublikasi_() {
   const raw = PropertiesService.getScriptProperties().getProperty('LIVE6716');
   return raw ? JSON.parse(raw) : { version: '', quiz: null, media: null };
 }
 
 // Menyusun ringkasan data.
-function summary6716_(state) {
+function ringkasanPublikasi_(state) {
   const out = { version: state.version };
   for (const k of ['quiz', 'media']) {
     const row = state[k];
@@ -18,7 +19,7 @@ function summary6716_(state) {
 }
 
 // Menentukan terpilih melalui Array.isArray().
-function selected6716_(bank, ids) {
+function pilihSoal_(bank, ids) {
   require_(
     Array.isArray(ids) &&
       ids.length === 10 &&
@@ -29,7 +30,7 @@ function selected6716_(bank, ids) {
   return ids.map((i) => bank[i]);
 }
 // Menyiapkan daftar pertanyaan kuis.
-function questions6716_(rows) {
+function validasiSoal_(rows) {
   require_(Array.isArray(rows) && rows.length === 10, 'Terbitkan tepat 10 soal.');
   const seen = new Set();
   return rows.map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (item, i) => {
@@ -50,7 +51,7 @@ function questions6716_(rows) {
 
 // Hanya berkas di folder privat yang berasal dari master, bukan ID kiriman peserta.
 // Mengambil sumber berkas yang dibutuhkan.
-function asset6716_(row) {
+function periksaAsetMateri_(row) {
   require_(
     row.asset &&
       ['PDF', 'Video'].includes(row.type) &&
@@ -63,7 +64,7 @@ function asset6716_(row) {
   require_(
     !file.isTrashed() &&
       parents.hasNext() &&
-      parents.next().getId() === folder64_().getId() &&
+      parents.next().getId() === folderDashboard_().getId() &&
       file.getMimeType() === (row.type === 'PDF' ? 'application/pdf' : 'video/mp4') &&
       file.getSize() > 0 &&
       file.getSize() <= 20971520,
@@ -73,7 +74,7 @@ function asset6716_(row) {
 }
 
 // Memperbarui state.version saat memproses publish.
-function publish6716_(user, q) {
+function terbitkanMateriKuis_(user, q) {
   require_(
     user.role === 'admin' &&
       ['media', 'quiz'].includes(q.kind) &&
@@ -83,11 +84,11 @@ function publish6716_(user, q) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    const fresh = account30_(user.id.slice(4));
+    const fresh = bacaAkun_(user.id.slice(4));
     require_(fresh && fresh.id === user.id && fresh.role === 'admin', 'Sesi berakhir.');
     const props = PropertiesService.getScriptProperties();
     const rev = props.getProperty('MASTER64') || '';
-    const state = state6716_();
+    const state = bacaPublikasi_();
     require_(
       q.rev === rev && q.version === state.version,
       'Data berubah. Muat ulang dashboard.'
@@ -98,11 +99,11 @@ function publish6716_(user, q) {
       state[k] = null;
     } else {
       require_(rev, 'Simpan draf terlebih dahulu.');
-      const rows = config64_(rev)[k];
-      if (k === 'quiz') questions6716_(selected6716_(rows, q.indices));
+      const rows = konfigurasiDashboard_(rev)[k];
+      if (k === 'quiz') validasiSoal_(pilihSoal_(rows, q.indices));
       else {
         require_(rows.length > 0, 'Tambahkan materi terlebih dahulu.');
-        rows.forEach(asset6716_);
+        rows.forEach(periksaAsetMateri_);
       }
       state[k] = {
         rev,
@@ -114,18 +115,18 @@ function publish6716_(user, q) {
     }
     state.version = Utilities.getUuid();
     props.setProperty('LIVE6716', JSON.stringify(state));
-    return { ok: true, live: summary6716_(state) };
+    return { ok: true, live: ringkasanPublikasi_(state) };
   } finally {
     lock.releaseLock();
   }
 }
 
 // Berlaku hanya selama execute_ berjalan. Bank bawaan tetap digunakan oleh setup dan draf awal.
-let currentQuiz6716_ = null;
+let kuisAktif_ = null;
 // Menjalankan operasi sesuai jenis permintaan.
-function execute6716_(user, q) {
+function prosesAktivitasKelas_(user, q) {
   if (!['load', 'quiz', 'material6716'].includes(q.op)) return execute_(user, q);
-  const state = state6716_();
+  const state = bacaPublikasi_();
   const tag = state.quiz ? state.quiz.tag : '';
   if (q.op === 'quiz')
     require_(
@@ -137,25 +138,25 @@ function execute6716_(user, q) {
       state.media && q.version === state.media.tag && Number.isInteger(q.index),
       'Muat ulang materi.'
     );
-    const row = config64_(state.media.rev).media[q.index];
+    const row = konfigurasiDashboard_(state.media.rev).media[q.index];
     require_(
       row && +row.day <= execute_(user, { op: 'load' }).limit,
       'Modul belum terbuka.'
     );
-    const file = asset6716_(row);
+    const file = periksaAsetMateri_(row);
     return { bytes: Utilities.base64Encode(file.getBlob().getBytes()), type: row.type };
   }
   try {
     if (state.quiz)
-      currentQuiz6716_ = questions6716_(
-        selected6716_(config64_(state.quiz.rev).quiz, state.quiz.indices)
+      kuisAktif_ = validasiSoal_(
+        pilihSoal_(konfigurasiDashboard_(state.quiz.rev).quiz, state.quiz.indices)
       );
     const out = execute_(user, q);
     if (q.op === 'load') {
       out.quizVersion = tag;
       out.materials = [];
       if (state.media)
-        config64_(state.media.rev).media.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (r, index) => {
+        konfigurasiDashboard_(state.media.rev).media.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (r, index) => {
           if (+r.day <= out.limit)
             out.materials.push({
               index,
@@ -169,6 +170,6 @@ function execute6716_(user, q) {
     }
     return out;
   } finally {
-    currentQuiz6716_ = null;
+    kuisAktif_ = null;
   }
 }

@@ -1,11 +1,12 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
  * BERATIDEALKU | FIT CHALLENGE     R48     21 Desember 2026
  * 12 / 15     Legacy.gs
  * Riwayat konsumen dan validasi foto kelas lama
  *
- *   legacyProfile27_
- *   image27_
+ *   profilRiwayat_
+ *   fotoRiwayat_
  *
  * R48 memakai satu spreadsheet untuk progres dan riwayat konsumen.
  ======================================================================*/
@@ -15,8 +16,8 @@
  * Hasil: Status used dan tautan cert jika tersedia.
  */
 // Menyusun objek berisi used, cert.
-function legacyProfile27_(login) {
-  const records = read27_('DATAKONSUMEN', 13, login, 18);
+function profilRiwayat_(login) {
+  const records = bacaRiwayat_('DATAKONSUMEN', 13, login, 18);
   const cert = records
     .map((r) => r[17])
     .find((v) =>
@@ -34,7 +35,7 @@ function legacyProfile27_(login) {
  * Hasil: Menghentikan proses bila foto tidak cocok.
  */
 // Memperbarui folder saat memproses gambar.
-function image27_(file, login, day, slot) {
+function fotoRiwayat_(file, login, day, slot) {
   const parents = file.getParents();
   let folder = false;
   while (parents.hasNext())
