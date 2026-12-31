@@ -1,3 +1,4 @@
+// R67.55 | 31 Desember 2026 | Aktivasi UAT khusus admin tanpa pembayaran.
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.46 | Verifikasi pembayaran melalui Pendaftaran dan CRM.
@@ -1074,7 +1075,7 @@ function tampilkanBaris() {
           (k === 'people' ? btn('Cek Link Sponsor', call('cekLinkSponsor', r.id)) : '') +
           (k === 'people' && can(3) ? btn('Pantau', call('go', 3, r.id)) : '') +
           (k === 'media' ? btn('Lihat', call('preview', r.id)) : '') +
-          (k === 'orders' && admin() && r.status !== 'Lunas'
+          (k === 'orders' && admin() && !pesananUat(r) && r.status !== 'Lunas'
             ? btn('Verifikasi', call('edit', r.id))
             : '') +
           (admin() && (daftarMaster.includes(k) || (k === 'users' && r.id !== uid))
@@ -2297,7 +2298,7 @@ function directoryRows() {
           ',this.checked)">',
         ...fields.map((f) => esc(f === 'owner' ? owner(r[f]) : r[f] || '') || '·'),
         btn('Detail', call('readRow', r.id)) +
-          (admin() && k === 'orders' ? btn('Verifikasi', call('paymentForm', i)) : '') +
+          (admin() && k === 'orders' ? aksiPendaftaran(r, i) : '') +
           (admin() && k === 'crm' && r.number && (!r.bound || !r.user || r.user === '-')
             ? btn('Hubungkan Akun', call('hubungkanAkun', i))
             : '') +
@@ -2357,7 +2358,8 @@ function normalizePesertaWhatsAppNumber(phoneNumber) {
 
 // Memproses compose dengan memanggil relasiTerpilih().
 function tulisPesanRelasi() {
-  const a = relasiTerpilih();
+  // Jangan kirim pesan ke nomor simulasi.
+  const a = relasiTerpilih().filter((r) => !pesananUat(r));
   if (!a.length) return toast('Pilih penerima terlebih dahulu');
   box(
     'FollowUp · ' + a.length + ' penerima',
@@ -2839,7 +2841,7 @@ async function save(note, key = tab || keys[page], value) {
     value = change === 'profiles' ? db.profiles.find((x) => x.id === uid) : db[change];
   document.body.inert = true;
   const button = document.querySelector(
-    '#verifyOrder button.hot,#editor button.hot,#formAkunBaru button.hot,#formHubungAkun button.hot,#refForm button.hot,#importNow,#deleteNow'
+    '#formUat button.hot,#verifyOrder button.hot,#editor button.hot,#formAkunBaru button.hot,#formHubungAkun button.hot,#refForm button.hot,#importNow,#deleteNow'
   );
   if (button) button.innerHTML = '<span class=indikatorProses></span>';
   let committed = false;
@@ -2972,11 +2974,77 @@ function hubungkanAkun(i) {
   if (orders.length !== 1) return toast('Periksa nomor pesanan di Pendaftaran.');
   paymentForm(-1, orders[0]);
 }
-// Membuka formulir verifikasi pembayaran.
+// Revisi 31 Desember 2026. Pisahkan simulasi dari konfirmasi dana.
+function pesananUat(r) {
+  return r.number === 'UAT-311226-ABDULLAH' || r.bank === 'UAT - tanpa transaksi';
+}
+
+// Ambil keadaan pesanan saat formulir dibuka untuk diperiksa kembali oleh server.
+function dataPesananAktivasi(r) {
+  return [
+    r.number,
+    r.goal,
+    r.amount,
+    r.name,
+    r.phone,
+    r.mail,
+    r.transfer,
+    r.proof,
+    r.status,
+    r.sponsor,
+    r.sponsorPhone,
+    r.bound
+  ].map((v) => v || '');
+}
+
+// Tampilkan tindakan sesuai jenis dan status pesanan.
+function aksiPendaftaran(r, i) {
+  if (!pesananUat(r)) return btn('Verifikasi', call('paymentForm', i));
+  if (r.status === 'UAT' && !r.lanjutUat) return '<strong>UAT</strong>';
+  return btn('Aktivasi UAT', call('paymentForm', i));
+}
+
+// Buat akun uji tanpa memasukkan nominal atau mengonfirmasi transfer.
+function formAktivasiUat(r) {
+  if (!admin()) return;
+  if (r.status === 'UAT' && !r.lanjutUat) return toast('Simulasi sudah diproses.');
+  box(
+    'Aktivasi UAT',
+    '<form id=formUat>' +
+      '<p>testAbdullah · Jaga Stamina · Sponsor hestiy</p>' +
+      '<p>User ID <strong>testabdullah</strong></p>' +
+      (r.lanjutUat
+        ? '<p>Lanjutkan dengan kata sandi yang telah dibuat sebelumnya.</p>'
+        : '<label>Kata sandi uji<input id=sandiUat type=password required minlength=12 maxlength=72 autocomplete=new-password placeholder="Minimal 12 karakter"></label>') +
+      '<label><input id=setujuUat type=checkbox required> Aktifkan akun uji tanpa transaksi. Status menjadi UAT dan nilai CRM Rp0.</label>' +
+      '<div class=actions>' + btn('Batal', 'closeBox()') +
+      '<button type=submit class=hot>Aktivasi UAT</button></div></form>'
+  );
+  // Kirim permintaan khusus UAT. Jangan simpan kata sandi di halaman.
+  $('formUat').onsubmit = (event) => {
+    event.preventDefault();
+    if (!$('setujuUat').checked) return;
+    const value = {
+      number: r.number,
+      user: 'testabdullah',
+      owner: r.bound,
+      confirmUat: true,
+      snapshot: dataPesananAktivasi(r)
+    };
+    if (!r.lanjutUat) {
+      value.pass = $('sandiUat').value;
+      $('sandiUat').value = '';
+    }
+    save('Akun UAT aktif tanpa transaksi', 'activateUat', value);
+  };
+}
+
+// Formulir pembayaran reguler juga dapat dibuka dari CRM.
 function paymentForm(i, fromCRM) {
   if (!admin()) return;
   const r = fromCRM || (page === 5 && dataRelasi[i]);
   if (!r) return;
+  if (pesananUat(r)) return formAktivasiUat(r);
   const customer = db.crm.find((c) => c.number === r.number);
   const linked =
     customer?.user && customer.user !== '-'
@@ -3054,20 +3122,7 @@ function paymentForm(i, fromCRM) {
       user: create ? $('payLogin').value.trim() : $('payUser').value,
       amount: $('payAmount').value.trim(),
       confirm: $('payConfirm').checked,
-      snapshot: [
-        r.number,
-        r.goal,
-        r.amount,
-        r.name,
-        r.phone,
-        r.mail,
-        r.transfer,
-        r.proof,
-        r.status,
-        r.sponsor,
-        r.sponsorPhone,
-        r.bound
-      ].map((v) => v || '')
+      snapshot: dataPesananAktivasi(r)
     };
     if (create) value.pass = $('payPass').value;
     $('payPass').value = '';

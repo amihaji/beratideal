@@ -1,3 +1,4 @@
+// R67.55 | 31 Desember 2026 | Aktivasi UAT khusus admin tanpa pembayaran.
 // R67.54 | 31 Desember 2026 | Validasi kontak sebelum pendaftaran manual dan aktivasi akun baru.
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
@@ -410,7 +411,10 @@ function kelolaDashboard_(user, q) {
       if (k === 'addRecord' && admin) {
         tambahRelasi_(q.value, all);
       } else if (k === 'newUser' && admin) buatAkunDashboard_(q.value, all);
-      else if (k === 'verifyOrder' && admin) verifyOrder_(q.value, all, refs, uid);
+      else if (k === 'activateUat' && admin) {
+        // Hanya rute admin ini yang boleh meminta simulasi.
+        verifyOrder_(q.value, all, refs, uid, true);
+      } else if (k === 'verifyOrder' && admin) verifyOrder_(q.value, all, refs, uid);
       else if (k === 'profiles' && can(6)) simpanProfilReferral_(uid, q.value, refs);
       else if (k === 'users' && admin) simpanAkunDashboard_(uid, q.value, all);
       else {
@@ -623,6 +627,8 @@ function kelolaDashboard_(user, q) {
           owner: norm_(r[26]) || r[24],
           ...(admin
             ? {
+                lanjutUat: r[1] === nomorUat_ &&
+                  props.getProperty('pending.testabdullah') === 'new',
                 proof: r[19] || '',
                 bound: norm_(r[26]),
                 sponsor: r[24] || '',
@@ -707,10 +713,14 @@ function periksaKontakAktivasi_(nomor, email) {
   );
 }
 
-// Memeriksa pembayaran sebelum menghubungkan pesanan dengan akun peserta.
-function verifyOrder_(x, users, refs, actor) {
+// Revisi 31 Desember 2026. Batasi simulasi pada satu pendaftaran internal.
+const nomorUat_ = 'UAT-311226-ABDULLAH';
+
+// Periksa pesanan, lalu aktifkan akun sesudah data CRM tersimpan.
+function verifyOrder_(x, users, refs, actor, uji = false) {
   require_(
-    x && x.confirm === true && x.snapshot,
+    x && (uji ? x.confirmUat === true : x.confirm === true) && x.snapshot,
+    uji ? 'Konfirmasi simulasi diperlukan.' :
     'Konfirmasi penerimaan dana diperlukan.'
   );
   const order = String(x.number || '').trim(),
@@ -781,8 +791,31 @@ function verifyOrder_(x, users, refs, actor) {
     JSON.stringify(before) === JSON.stringify(x.snapshot),
     'Pesanan berubah. Muat ulang dan periksa kembali.'
   );
+  // Gunakan identitas dari sheet. Tolak simulasi jika ada bukti pembayaran.
+  if (uji) {
+    require_(
+      r[1] === nomorUat_ &&
+        r[2] === 'Jaga Stamina' &&
+        r[4] === 'testAbdullah' &&
+        mobile(r[6]) === '99900000001' &&
+        r[7] === 'testabdullah@example.invalid' &&
+        r[12] === 'UAT - tanpa transaksi' &&
+        uid === 'testabdullah' &&
+        owner === 'hestiy' &&
+        same(r[26], owner) &&
+        ['menunggu', 'uat'].includes(norm_(r[20])) &&
+        [15, 18, 19].every((kolom) => ['', '-'].includes(norm_(r[kolom]))),
+      'Pesanan tidak sesuai dengan data uji.'
+    );
+  } else {
+    require_(
+      !same(r[1], nomorUat_) && !same(r[12], 'UAT - tanpa transaksi') &&
+        uid !== 'testabdullah',
+      'Data uji tidak dapat diverifikasi sebagai pembayaran.'
+    );
+  }
   require_(
-    [
+    uji || [
       '',
       '-',
       'menunggu',
@@ -802,12 +835,14 @@ function verifyOrder_(x, users, refs, actor) {
       ['Turun Berat Badan', 'Naik Berat Badan', 'Jaga Stamina'].includes(r[2]),
     'Periksa profil dan program.'
   );
-  const price = amountOrder_(r[3]);
-  const target = amountOrder_(r[15] && r[15] !== '-' ? r[15] : r[3]);
-  require_(
-    price > 0 && amountOrder_(x.amount) === target,
-    'Nominal dana masuk berbeda dari tagihan.'
-  );
+  if (!uji) {
+    const price = amountOrder_(r[3]);
+    const target = amountOrder_(r[15] && r[15] !== '-' ? r[15] : r[3]);
+    require_(
+      price > 0 && amountOrder_(x.amount) === target,
+      'Nominal dana masuk berbeda dari tagihan.'
+    );
+  }
   const owners = users.filter((u) => same(u[0], owner)),
     sponsor = owners[0];
   require_(
@@ -850,7 +885,17 @@ function verifyOrder_(x, users, refs, actor) {
     marker = 'pending.' + uid;
   const matches = users.filter((u) => same(u[0], uid));
   const account = matches[0];
-  if (x.create) {
+  if (uji) {
+    // Pemulihan hanya untuk akun belum aktif dengan identitas yang sama.
+    require_(
+      account
+        ? props.getProperty(marker) === 'new' && norm_(account[7]) === 'n'
+        : !prior && norm_(r[20]) === 'menunggu',
+      'Akun uji sudah aktif atau perlu diperiksa.'
+    );
+    require_(!prior || prior[3] === '0', 'Periksa nominal CRM uji.');
+  }
+  if (uji ? !account : x.create) {
     // Tolak sebelum membuat akun, menulis CRM atau mengubah status pembayaran.
     periksaKontakAktivasi_(r[6], r[7]);
     require_(!matches.length, 'User ID sudah ada. Pilih akun yang sesuai.');
@@ -920,6 +965,8 @@ function verifyOrder_(x, users, refs, actor) {
       line.every((v) => !/^\s*=/.test(String(v))),
       'Periksa nilai CRM.'
     );
+    // Nilai CRM simulasi selalu nol. Harga katalog di DAFTAR tetap asli.
+    if (uji) line[3] = '0';
     const dest = crm.getRange(crm.getLastRow() + 1, 1, 1, 27);
     require_(dest.isBlank(), 'Baris CRM berubah.');
     dest.setNumberFormat('@').setValues([line]);
@@ -929,16 +976,20 @@ function verifyOrder_(x, users, refs, actor) {
     else crm.getRange(idx, 13).setNumberFormat('@').setValue(uid);
   }
   if (!norm_(r[26])) od.getRange(pos, 27).setNumberFormat('@').setValue(owner);
-  if (!r[18] || r[18] === '-') od.getRange(pos, 19).setValue(new Date());
-  if (r[20] !== 'Lunas') od.getRange(pos, 21).setValue('Lunas');
+  const statusAkhir = uji ? 'UAT' : 'Lunas';
+  if (!uji && (!r[18] || r[18] === '-')) {
+    od.getRange(pos, 19).setValue(new Date());
+  }
+  if (r[20] !== statusAkhir) od.getRange(pos, 21).setValue(statusAkhir);
   SpreadsheetApp.flush();
   const persisted = barisDashboard_('DAFTAR').filter(match),
     connected = barisDashboard_('DATAKONSUMEN').filter(match);
   require_(
     persisted.length === 1 &&
-      persisted[0][20] === 'Lunas' &&
+      persisted[0][20] === statusAkhir &&
       same(persisted[0][26], owner) &&
       connected.length === 1 &&
+      (!uji || connected[0][3] === '0') &&
       normalisasiIdPeserta_(connected[0][12]) === uid &&
       same(connected[0][26], owner),
     'Periksa penyimpanan pembayaran dan CRM sebelum aktivasi.'
@@ -964,7 +1015,7 @@ function verifyOrder_(x, users, refs, actor) {
     'Periksa akses peserta.'
   );
   if (props.getProperty(marker)) props.deleteProperty(marker);
-  console.log('Verifikasi pesanan %s oleh %s', order, actor);
+  console.log(uji ? 'Aktivasi UAT %s oleh %s' : 'Verifikasi pesanan %s oleh %s', order, actor);
 }
 
 // Akun baru menggunakan verifier bcrypt yang dibaca Authentication.gs R48.
