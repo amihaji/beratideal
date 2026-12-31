@@ -1,3 +1,4 @@
+// R67.54 | 31 Desember 2026 | Validasi kontak sebelum pendaftaran manual dan aktivasi akun baru.
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.46 | 24 Desember 2026 | Verifikasi admin, CRM dan aktivasi peserta. Timpa Dashboard.gs, deploy ulang lalu unggah kedua file web.
@@ -691,6 +692,21 @@ function amountOrder_(value) {
   require_(Number.isSafeInteger(n) && n > 0, 'Nominal harus positif.');
   return n;
 }
+// Pastikan kontak akun baru dapat dibaca kembali setelah nomor dinormalisasi.
+// Nomor dengan awalan ganda dapat berubah saat dicek ulang di tabel pengguna.
+function periksaKontakAktivasi_(nomor, email) {
+  const angka = String(nomor || '').replace(/\D/g, '');
+  const lokal = angka.replace(/^(62|0)/, '');
+  require_(
+    /^\d{9,15}$/.test(lokal) && !/^(62|0)/.test(lokal),
+    'Periksa nomor HP peserta. Gunakan satu awalan 0 atau 62.'
+  );
+  require_(
+    /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email || '')),
+    'Email peserta diperlukan untuk membuat akun baru.'
+  );
+}
+
 // Memeriksa pembayaran sebelum menghubungkan pesanan dengan akun peserta.
 function verifyOrder_(x, users, refs, actor) {
   require_(
@@ -835,6 +851,8 @@ function verifyOrder_(x, users, refs, actor) {
   const matches = users.filter((u) => same(u[0], uid));
   const account = matches[0];
   if (x.create) {
+    // Tolak sebelum membuat akun, menulis CRM atau mengubah status pembayaran.
+    periksaKontakAktivasi_(r[6], r[7]);
     require_(!matches.length, 'User ID sudah ada. Pilih akun yang sesuai.');
     require_(
       !users.some((u) => norm_(u[5]) === 'peserta' && compatible(u[1], u[3], u[2])),
@@ -1075,6 +1093,11 @@ function tambahRelasi_(request, users) {
       /^\d{9,15}$/.test(text(x.phone).replace(/\D/g, '')),
     'Periksa nomor HP.'
   );
+  // Pesanan manual baru harus siap dipakai untuk aktivasi.
+  // Pesanan historis tetap dapat dikaitkan ke akun lama sesuai aturan semula.
+  if (kind === 'orders') {
+    periksaKontakAktivasi_(text(x.phone), text(x.mail));
+  }
   if (text(x.mail))
     require_(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text(x.mail)), 'Periksa email.');
   if (kind !== 'we') {
