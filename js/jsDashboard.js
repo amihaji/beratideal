@@ -1,3 +1,4 @@
+// R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.46 | Verifikasi pembayaran melalui Pendaftaran dan CRM.
 // R67.45 | 24 Desember 2026 | Audit CRUD. Tambah satu baris relasi, validasi sponsor dan kolom.
@@ -304,9 +305,9 @@ function drawer(v) {
 }
 // Menutup dialog yang sedang terbuka.
 function closeBox() {
-  if ($('hint61').parentNode === $('modal')) {
-    document.body.append($('hint61'));
-    $('hint61').hidden = true;
+  if ($('petunjukRelasi').parentNode === $('modal')) {
+    document.body.append($('petunjukRelasi'));
+    $('petunjukRelasi').hidden = true;
   }
   $('modal').close();
   $('content').replaceChildren();
@@ -341,22 +342,22 @@ async function go(i, t = '', f = '') {
   if (i !== -1 && !can(i)) return;
   if (t && i !== 3 && !Object.hasOwn(tabs[i] || {}, t)) return;
   if (fitOnly && i !== 0) {
-    if (busy64) return;
-    busy64 = true;
+    if (sedangMenyimpan) return;
+    sedangMenyimpan = true;
     drawer(false);
     toast('Memuat data menu…');
     try {
-      await load64(false);
+      await muatDashboard(false);
       if (!can(i)) return;
     } catch (err) {
       toast(err.message || 'Gagal memuat menu. Silakan coba lagi.');
       return;
     } finally {
-      busy64 = false;
+      sedangMenyimpan = false;
     }
     toast('');
   }
-  selection61.clear();
+  pilihanBaris.clear();
   page = i;
   tab = t;
   filter = f;
@@ -366,14 +367,14 @@ async function go(i, t = '', f = '') {
   draw();
   window.scrollTo(0, 0);
 }
-const compact62 = window.matchMedia(
+const layarRingkas = window.matchMedia(
   '(max-width: 1060px), (pointer: coarse) and (max-height: 600px) and (orientation: landscape)'
 );
 // Mengatur menu dan navigasi sesuai ukuran layar.
-function navigation62() {
-  const mobile = compact62.matches,
+function aturNavigasi() {
+  const mobile = layarRingkas.matches,
     shortcuts = [0, 14, 15, 1].filter(can);
-  const dock = $('dock62');
+  const dock = $('navigasiBawah');
   const enabled = mobile && shortcuts.length > 0;
   dock.hidden = !enabled;
   document.body.classList.toggle('dockOn', enabled);
@@ -427,23 +428,23 @@ function navigation62() {
       .join('');
 }
 // Menyesuaikan tata letak dengan ukuran layar.
-function resize62() {
+function sesuaikanDashboard() {
   drawer(false);
-  navigation62();
+  aturNavigasi();
 }
-if (compact62.addEventListener) compact62.addEventListener('change', resize62);
-else compact62.addListener(resize62);
+if (layarRingkas.addEventListener) layarRingkas.addEventListener('change', sesuaikanDashboard);
+else layarRingkas.addListener(sesuaikanDashboard);
 
 // Memilih halaman berdasarkan izin sesi.
 // R67.16. Menyimpan draf dan menerbitkan merupakan dua tindakan terpisah.
-let live6716;
+let statusTerbit;
 // Menyiapkan kontrol untuk mengelola publikasi.
-function controls6716() {
+function kontrolPublikasi() {
   if (!admin()) return;
   const kind = tab === 'quiz' ? 'quiz' : 'media';
-  const row = live6716?.[kind];
+  const row = statusTerbit?.[kind];
   const label = kind === 'quiz' ? 'kuis' : 'materi';
-  const note = !live6716
+  const note = !statusTerbit
     ? 'Publikasi belum tersedia. Periksa versi Apps Script.'
     : row
       ? 'Terbit terakhir · ' +
@@ -453,9 +454,9 @@ function controls6716() {
         ' · ' +
         new Date(row.at).toLocaleString('id-ID')
       : 'Portal masih memakai ' + label + ' bawaan.';
-  const tools = live6716
-    ? btn('Terbitkan ' + label, call('ask6716', kind, 'publish'), 'hot') +
-      (row ? btn('Kembali ke bawaan', call('ask6716', kind, 'reset')) : '')
+  const tools = statusTerbit
+    ? btn('Terbitkan ' + label, call('konfirmasiPublikasi', kind, 'publish'), 'hot') +
+      (row ? btn('Kembali ke bawaan', call('konfirmasiPublikasi', kind, 'reset')) : '')
     : '';
   $('view').insertAdjacentHTML(
     'afterbegin',
@@ -467,12 +468,12 @@ function controls6716() {
   );
 }
 // Meminta konfirmasi sebelum melanjutkan tindakan.
-function ask6716(kind, mode) {
+function konfirmasiPublikasi(kind, mode) {
   const quiz = kind === 'quiz',
     reset = mode === 'reset';
-  if (!reset && (!revision64 || (quiz ? db.quiz.length < 10 : !db.media.length))) {
+  if (!reset && (!revisiMaster || (quiz ? db.quiz.length < 10 : !db.media.length))) {
     return toast(
-      !revision64
+      !revisiMaster
         ? 'Simpan draf terlebih dahulu.'
         : quiz
           ? 'Tambahkan hingga minimal 10 soal.'
@@ -482,7 +483,7 @@ function ask6716(kind, mode) {
   const what = quiz ? 'kuis' : 'materi';
   const picker =
     quiz && !reset
-      ? '<h3 id="picked6716">Pilih 10 soal</h3><div id="questions6716" style="max-height:38vh;overflow:auto">' +
+      ? '<h3 id="jumlahSoalTerpilih">Pilih 10 soal</h3><div id="daftarSoalTerbit" style="max-height:38vh;overflow:auto">' +
         db.quiz
           .map(
             /* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (q, i) =>
@@ -515,7 +516,7 @@ function ask6716(kind, mode) {
       btn('Batal', 'closeBox()') +
       btn(
         reset ? 'Gunakan bawaan' : 'Terbitkan',
-        call('commit6716', kind, mode),
+        call('terbitkanKonten', kind, mode),
         'hot'
       ) +
       '</div>'
@@ -523,32 +524,32 @@ function ask6716(kind, mode) {
   if (picker) {
     // Menyelaraskan data dengan kondisi terbaru.
     const sync = () => {
-      const n = $('questions6716').querySelectorAll('input:checked').length;
-      $('picked6716').textContent = n + ' dari 10 soal dipilih';
+      const n = $('daftarSoalTerbit').querySelectorAll('input:checked').length;
+      $('jumlahSoalTerpilih').textContent = n + ' dari 10 soal dipilih';
       $('content').querySelector('.hot').disabled = n !== 10;
     };
-    $('questions6716').onchange = sync;
+    $('daftarSoalTerbit').onchange = sync;
     sync();
   }
 }
 // Menyimpan perubahan publikasi setelah konfirmasi.
-async function commit6716(kind, mode) {
-  if (busy64) return;
-  busy64 = true;
+async function terbitkanKonten(kind, mode) {
+  if (sedangMenyimpan) return;
+  sedangMenyimpan = true;
   const action = $('content').querySelector('.hot');
   const text = action.textContent;
   action.disabled = true;
-  action.innerHTML = '<span class=spin64></span>';
+  action.innerHTML = '<span class=indikatorProses></span>';
   try {
     const indices = Array.from(
-      document.querySelectorAll('#questions6716 input:checked'),
+      document.querySelectorAll('#daftarSoalTerbit input:checked'),
       (el) => Number(el.value)
     );
-    const out = await api64(
-      { kind, mode, indices, rev: revision64, version: live6716.version },
+    const out = await apiDashboard(
+      { kind, mode, indices, rev: revisiMaster, version: statusTerbit.version },
       'publish6716'
     );
-    live6716 = out.live;
+    statusTerbit = out.live;
     closeBox();
     draw();
     toast('Publikasi diperbarui. Peserta dapat masuk ulang.');
@@ -558,7 +559,7 @@ async function commit6716(kind, mode) {
     if (action.isConnected) $('error').textContent = e.message;
     else toast(e.message);
   } finally {
-    busy64 = false;
+    sedangMenyimpan = false;
   }
 }
 
@@ -568,7 +569,7 @@ function draw() {
   $('roleTitle').textContent = admin() ? 'DASHBOARD ADMIN' : 'DASHBOARD MEMBER';
   $('account').innerHTML = options([[uid, me().role + ' · ' + me().name]], uid);
   $('exit').innerHTML = icon(13);
-  navigation62();
+  aturNavigasi();
   if (!can(page)) {
     $('app').innerHTML =
       '<section><h1>' +
@@ -584,18 +585,18 @@ function draw() {
     '</small><h1>' +
     titles[page] +
     '</h1></div>' +
-    btn('Muat ulang', 'reload64()') +
+    btn('Muat ulang', 'muatUlangDashboard()') +
     '</div><div id=view></div>';
-  if (page === 14) programs61();
-  else if (page === 15) analytics61();
-  else if ([5, 7, 12, 13].includes(page) && !tab) directory61();
-  else if (page === 6 && !tab) referral61();
+  if (page === 14) tampilkanProgram();
+  else if (page === 15) tampilkanAnalitik();
+  else if ([5, 7, 12, 13].includes(page) && !tab) tampilkanRelasi();
+  else if (page === 6 && !tab) tampilkanReferral();
   else if (page === 0) overview();
   else if (page === 10) backup();
   else if (page === 11) tests();
   else if (page === 3) monitor();
   else list();
-  if (page === 9) controls6716();
+  if (page === 9) kontrolPublikasi();
   if (page === 4)
     $('view').insertAdjacentHTML(
       'afterbegin',
@@ -670,7 +671,7 @@ function overview() {
     '</article></div>' +
     (can(2)
       ? '<section><div class=spread><h2>Progres peserta</h2><div class=row>' +
-        btn('Download Excel', 'export62()', 'excel62') +
+        btn('Download Excel', 'eksporAnalitik()', 'tombolExcel') +
         btn('Semua peserta', 'go(2)') +
         '</div></div>' +
         table(
@@ -855,7 +856,7 @@ const followFields = {
 // Menyusun opsi bahan makanan untuk dipilih.
 function choices(k, f, b = db) {
   if (['ingredient', 'second'].includes(f)) return b.foods.map((x) => [x.id, x.name]);
-  if (k === 'logs' && f === 'status') return [...notif61, 'Aktivitas'];
+  if (k === 'logs' && f === 'status') return [...jenisNotifikasi, 'Aktivitas'];
   if (f === 'status')
     return (
       {
@@ -936,9 +937,9 @@ function list() {
       : '') +
     '<section><div class=spread><div class=row><input id=q type=search placeholder="Cari data…" aria-label="Cari" value="' +
     esc(search) +
-    '" oninput="search=this.value;rows60()">' +
+    '" oninput="search=this.value;tampilkanBaris()">' +
     (flt
-      ? '<select aria-label="Filter" onchange="filter=this.value;rows60()">' +
+      ? '<select aria-label="Filter" onchange="filter=this.value;tampilkanBaris()">' +
         options(
           [
             ['', 'Semua ' + schema[k][flt]],
@@ -957,13 +958,13 @@ function list() {
     (admin() && ['users', 'people'].includes(k)
       ? btn(
           '+ Tambah',
-          call('newAccount64', k === 'users' ? 'member' : 'peserta'),
+          call('buatAkunDashboard', k === 'users' ? 'member' : 'peserta'),
           'hot'
         )
       : '') +
-    (admin() && master64.includes(k) ? btn('+ Tambah', 'edit()', 'hot') : '') +
+    (admin() && daftarMaster.includes(k) ? btn('+ Tambah', 'edit()', 'hot') : '') +
     '</div></div><div id=rows></div></section>';
-  rows60();
+  tampilkanBaris();
 }
 // Menampilkan bagian nutrisi dan rencana makan.
 function nutrition(r) {
@@ -1017,7 +1018,7 @@ function participantMeals() {
   );
 }
 // Mengambil baris data yang akan diproses.
-function rows60() {
+function tampilkanBaris() {
   const k = tab || keys[page],
     fields = Object.keys(schema[k]),
     data = visible(k).filter(
@@ -1040,7 +1041,7 @@ function rows60() {
       );
     if (f === 'amount') return fmt(v);
     if (['ingredient', 'second'].includes(f)) return b.foods.map((x) => [x.id, x.name]);
-    if (k === 'logs' && f === 'status') return [...notif61, 'Aktivitas'];
+    if (k === 'logs' && f === 'status') return [...jenisNotifikasi, 'Aktivitas'];
     if (f === 'status')
       return pill(
         v,
@@ -1070,13 +1071,13 @@ function rows60() {
         ...fields.map((f) => cell(r, f)),
         ...(['recipes', 'meals'].includes(k) ? [nutrition(r)] : []),
         (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '') +
-          (k === 'people' ? btn('Cek Link Sponsor', call('discount63', r.id)) : '') +
+          (k === 'people' ? btn('Cek Link Sponsor', call('cekLinkSponsor', r.id)) : '') +
           (k === 'people' && can(3) ? btn('Pantau', call('go', 3, r.id)) : '') +
           (k === 'media' ? btn('Lihat', call('preview', r.id)) : '') +
           (k === 'orders' && admin() && r.status !== 'Lunas'
             ? btn('Verifikasi', call('edit', r.id))
             : '') +
-          (admin() && (master64.includes(k) || (k === 'users' && r.id !== uid))
+          (admin() && (daftarMaster.includes(k) || (k === 'users' && r.id !== uid))
             ? btn('Edit', call('edit', r.id))
             : k !== 'logs'
               ? btn('Detail', call('readRow', r.id))
@@ -1249,7 +1250,7 @@ function edit(id) {
           ? '<div class=tip>Simpan dengan status Menunggu. Setelah dana masuk, pilih Verifikasi di kolom Aksi.</div>'
           : '') +
       '<div class=actions>' +
-      (id && admin() && master64.includes(k) && uid !== id
+      (id && admin() && daftarMaster.includes(k) && uid !== id
         ? btn('Hapus', call('removeRow', id), 'danger')
         : '') +
       btn('Batal', 'closeBox()') +
@@ -1355,7 +1356,7 @@ function edit(id) {
 function removeRow(id) {
   if (!admin() || id === uid) return;
   const k = tab || keys[page];
-  if (!master64.includes(k)) return;
+  if (!daftarMaster.includes(k)) return;
   if (
     Object.values(db).some(
       (a) =>
@@ -1483,7 +1484,7 @@ function download(name, data, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 // Menyusun ringkasan hasil pemantauan.
-function insights62(a) {
+function ringkasanAnalitik(a) {
   const n = a.length,
     // Menyiapkan nilai aktif dari p.
     active = (p) => p.last !== '' && +p.last <= 7;
@@ -1511,7 +1512,7 @@ function insights62(a) {
   // Menyusun kartu ringkasan berisi judul, nilai dan keterangan.
   function card(title, value, desc, extra = '') {
     return (
-      '<div class=metric62><small>' +
+      '<div class=kartuMetrik><small>' +
       title +
       '</small><strong>' +
       (n ? value : empty) +
@@ -1536,7 +1537,7 @@ function insights62(a) {
     );
   }
   return (
-    '<div class="charts insights62"><article><h2>Insight &amp; Rekomendasi</h2><div class=pair>' +
+    '<div class="charts ringkasanAnalitik"><article><h2>Insight &amp; Rekomendasi</h2><div class=pair>' +
     card(
       'Retensi Tengah Program',
       modules[4] + ' peserta',
@@ -1546,7 +1547,7 @@ function insights62(a) {
       'Peserta Perlu Follow Up',
       waiting.length + ' peserta',
       'Tidak aktif dalam 7 hari terakhir.',
-      waiting.length && can(2) ? btn('Lihat peserta', 'followList62()') : ''
+      waiting.length && can(2) ? btn('Lihat peserta', 'daftarFollowUp()') : ''
     ) +
     card(
       'Program dengan Performa Terbaik',
@@ -1571,14 +1572,14 @@ function insights62(a) {
             ' peserta dibandingkan modul sebelumnya. Cek materi dan tindak lanjut.'
         : 'Jumlah penyelesaian tidak turun antarmodul.'
     ) +
-    '</div></article><article><h2>Sorotan Modul</h2><div class=high62>' +
+    '</div></article><article><h2>Sorotan Modul</h2><div class=sorotanData>' +
     moduleCard('Modul Paling Banyak Diselesaikan', Math.max(...modules)) +
     moduleCard('Modul Paling Berat', Math.min(...modules)) +
     '</div></article></div>'
   );
 }
 // Menampilkan daftar tindak lanjut.
-function followList62() {
+function daftarFollowUp() {
   if (!can(2) || !can(15)) return;
   box(
     'Peserta Perlu Follow Up',
@@ -1596,7 +1597,7 @@ function followList62() {
 }
 // Susun arsip XLSX lokal tanpa layanan eksternal.
 // Mengemas berkas menjadi arsip ZIP untuk ekspor.
-function zip62(files) {
+function arsipExcel(files) {
   const chunks = [],
     central = [],
     encoder = new TextEncoder();
@@ -1652,7 +1653,7 @@ function zip62(files) {
   ]);
 }
 // Mengekspor data sesuai masukan fungsi.
-function export62() {
+function eksporAnalitik() {
   if (page !== 0 || !can(0) || !can(2)) return;
   const participants = visible('people').filter((p) => !filter || p.goal === filter);
   if (!participants.length) return toast('Tidak ada peserta untuk diunduh.');
@@ -1664,7 +1665,7 @@ function export62() {
       'xl/theme/theme1.xml':
         '<?xml version="1.0"?>\n<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">\n  <a:themeElements>\n    <a:clrScheme name="Office">\n      <a:dk1>\n        <a:sysClr val="windowText" lastClr="000000"/>\n      </a:dk1>\n      <a:lt1>\n        <a:sysClr val="window" lastClr="FFFFFF"/>\n      </a:lt1>\n      <a:dk2>\n        <a:srgbClr val="1F497D"/>\n      </a:dk2>\n      <a:lt2>\n        <a:srgbClr val="EEECE1"/>\n      </a:lt2>\n      <a:accent1>\n        <a:srgbClr val="4F81BD"/>\n      </a:accent1>\n      <a:accent2>\n        <a:srgbClr val="C0504D"/>\n      </a:accent2>\n      <a:accent3>\n        <a:srgbClr val="9BBB59"/>\n      </a:accent3>\n      <a:accent4>\n        <a:srgbClr val="8064A2"/>\n      </a:accent4>\n      <a:accent5>\n        <a:srgbClr val="4BACC6"/>\n      </a:accent5>\n      <a:accent6>\n        <a:srgbClr val="F79646"/>\n      </a:accent6>\n      <a:hlink>\n        <a:srgbClr val="0000FF"/>\n      </a:hlink>\n      <a:folHlink>\n        <a:srgbClr val="800080"/>\n      </a:folHlink>\n    </a:clrScheme>\n    <a:fontScheme name="Office">\n      <a:majorFont>\n        <a:latin typeface="Cambria"/>\n        <a:ea typeface=""/>\n        <a:cs typeface=""/>\n        <a:font script="Jpan" typeface="&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;"/>\n        <a:font script="Hang" typeface="&#xB9D1;&#xC740; &#xACE0;&#xB515;"/>\n        <a:font script="Hans" typeface="&#x5B8B;&#x4F53;"/>\n        <a:font script="Hant" typeface="&#x65B0;&#x7D30;&#x660E;&#x9AD4;"/>\n        <a:font script="Arab" typeface="Times New Roman"/>\n        <a:font script="Hebr" typeface="Times New Roman"/>\n        <a:font script="Thai" typeface="Tahoma"/>\n        <a:font script="Ethi" typeface="Nyala"/>\n        <a:font script="Beng" typeface="Vrinda"/>\n        <a:font script="Gujr" typeface="Shruti"/>\n        <a:font script="Khmr" typeface="MoolBoran"/>\n        <a:font script="Knda" typeface="Tunga"/>\n        <a:font script="Guru" typeface="Raavi"/>\n        <a:font script="Cans" typeface="Euphemia"/>\n        <a:font script="Cher" typeface="Plantagenet Cherokee"/>\n        <a:font script="Yiii" typeface="Microsoft Yi Baiti"/>\n        <a:font script="Tibt" typeface="Microsoft Himalaya"/>\n        <a:font script="Thaa" typeface="MV Boli"/>\n        <a:font script="Deva" typeface="Mangal"/>\n        <a:font script="Telu" typeface="Gautami"/>\n        <a:font script="Taml" typeface="Latha"/>\n        <a:font script="Syrc" typeface="Estrangelo Edessa"/>\n        <a:font script="Orya" typeface="Kalinga"/>\n        <a:font script="Mlym" typeface="Kartika"/>\n        <a:font script="Laoo" typeface="DokChampa"/>\n        <a:font script="Sinh" typeface="Iskoola Pota"/>\n        <a:font script="Mong" typeface="Mongolian Baiti"/>\n        <a:font script="Viet" typeface="Times New Roman"/>\n        <a:font script="Uigh" typeface="Microsoft Uighur"/>\n      </a:majorFont>\n      <a:minorFont>\n        <a:latin typeface="Calibri"/>\n        <a:ea typeface=""/>\n        <a:cs typeface=""/>\n        <a:font script="Jpan" typeface="&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;"/>\n        <a:font script="Hang" typeface="&#xB9D1;&#xC740; &#xACE0;&#xB515;"/>\n        <a:font script="Hans" typeface="&#x5B8B;&#x4F53;"/>\n        <a:font script="Hant" typeface="&#x65B0;&#x7D30;&#x660E;&#x9AD4;"/>\n        <a:font script="Arab" typeface="Arial"/>\n        <a:font script="Hebr" typeface="Arial"/>\n        <a:font script="Thai" typeface="Tahoma"/>\n        <a:font script="Ethi" typeface="Nyala"/>\n        <a:font script="Beng" typeface="Vrinda"/>\n        <a:font script="Gujr" typeface="Shruti"/>\n        <a:font script="Khmr" typeface="DaunPenh"/>\n        <a:font script="Knda" typeface="Tunga"/>\n        <a:font script="Guru" typeface="Raavi"/>\n        <a:font script="Cans" typeface="Euphemia"/>\n        <a:font script="Cher" typeface="Plantagenet Cherokee"/>\n        <a:font script="Yiii" typeface="Microsoft Yi Baiti"/>\n        <a:font script="Tibt" typeface="Microsoft Himalaya"/>\n        <a:font script="Thaa" typeface="MV Boli"/>\n        <a:font script="Deva" typeface="Mangal"/>\n        <a:font script="Telu" typeface="Gautami"/>\n        <a:font script="Taml" typeface="Latha"/>\n        <a:font script="Syrc" typeface="Estrangelo Edessa"/>\n        <a:font script="Orya" typeface="Kalinga"/>\n        <a:font script="Mlym" typeface="Kartika"/>\n        <a:font script="Laoo" typeface="DokChampa"/>\n        <a:font script="Sinh" typeface="Iskoola Pota"/>\n        <a:font script="Mong" typeface="Mongolian Baiti"/>\n        <a:font script="Viet" typeface="Arial"/>\n        <a:font script="Uigh" typeface="Microsoft Uighur"/>\n      </a:minorFont>\n    </a:fontScheme>\n    <a:fmtScheme name="Office">\n      <a:fillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val="phClr"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape="1">\n          <a:gsLst>\n            <a:gs pos="0">\n              <a:schemeClr val="phClr">\n                <a:tint val="50000"/>\n                <a:satMod val="300000"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos="35000">\n              <a:schemeClr val="phClr">\n                <a:tint val="37000"/>\n                <a:satMod val="300000"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos="100000">\n              <a:schemeClr val="phClr">\n                <a:tint val="15000"/>\n                <a:satMod val="350000"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang="16200000" scaled="1"/>\n        </a:gradFill>\n        <a:gradFill rotWithShape="1">\n          <a:gsLst>\n            <a:gs pos="0">\n              <a:schemeClr val="phClr">\n                <a:shade val="51000"/>\n                <a:satMod val="130000"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos="80000">\n              <a:schemeClr val="phClr">\n                <a:shade val="93000"/>\n                <a:satMod val="130000"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos="100000">\n              <a:schemeClr val="phClr">\n                <a:shade val="94000"/>\n                <a:satMod val="135000"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang="16200000" scaled="0"/>\n        </a:gradFill>\n      </a:fillStyleLst>\n      <a:lnStyleLst>\n        <a:ln w="9525" cap="flat" cmpd="sng" algn="ctr">\n          <a:solidFill>\n            <a:schemeClr val="phClr">\n              <a:shade val="95000"/>\n              <a:satMod val="105000"/>\n            </a:schemeClr>\n          </a:solidFill>\n          <a:prstDash val="solid"/>\n        </a:ln>\n        <a:ln w="25400" cap="flat" cmpd="sng" algn="ctr">\n          <a:solidFill>\n            <a:schemeClr val="phClr"/>\n          </a:solidFill>\n          <a:prstDash val="solid"/>\n        </a:ln>\n        <a:ln w="38100" cap="flat" cmpd="sng" algn="ctr">\n          <a:solidFill>\n            <a:schemeClr val="phClr"/>\n          </a:solidFill>\n          <a:prstDash val="solid"/>\n        </a:ln>\n      </a:lnStyleLst>\n      <a:effectStyleLst>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad="40000" dist="20000" dir="5400000" rotWithShape="0">\n              <a:srgbClr val="000000">\n                <a:alpha val="38000"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad="40000" dist="23000" dir="5400000" rotWithShape="0">\n              <a:srgbClr val="000000">\n                <a:alpha val="35000"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad="40000" dist="23000" dir="5400000" rotWithShape="0">\n              <a:srgbClr val="000000">\n                <a:alpha val="35000"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n          <a:scene3d>\n            <a:camera prst="orthographicFront">\n              <a:rot lat="0" lon="0" rev="0"/>\n            </a:camera>\n            <a:lightRig rig="threePt" dir="t">\n              <a:rot lat="0" lon="0" rev="1200000"/>\n            </a:lightRig>\n          </a:scene3d>\n          <a:sp3d>\n            <a:bevelT w="63500" h="25400"/>\n          </a:sp3d>\n        </a:effectStyle>\n      </a:effectStyleLst>\n      <a:bgFillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val="phClr"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape="1">\n          <a:gsLst>\n            <a:gs pos="0">\n              <a:schemeClr val="phClr">\n                <a:tint val="40000"/>\n                <a:satMod val="350000"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos="40000">\n              <a:schemeClr val="phClr">\n                <a:tint val="45000"/>\n                <a:shade val="99000"/>\n                <a:satMod val="350000"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos="100000">\n              <a:schemeClr val="phClr">\n                <a:shade val="20000"/>\n                <a:satMod val="255000"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path="circle">\n            <a:fillToRect l="50000" t="-80000" r="50000" b="180000"/>\n          </a:path>\n        </a:gradFill>\n        <a:gradFill rotWithShape="1">\n          <a:gsLst>\n            <a:gs pos="0">\n              <a:schemeClr val="phClr">\n                <a:tint val="80000"/>\n                <a:satMod val="300000"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos="100000">\n              <a:schemeClr val="phClr">\n                <a:shade val="30000"/>\n                <a:satMod val="200000"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path="circle">\n            <a:fillToRect l="50000" t="50000" r="50000" b="50000"/>\n          </a:path>\n        </a:gradFill>\n      </a:bgFillStyleLst>\n    </a:fmtScheme>\n  </a:themeElements>\n  <a:objectDefaults/>\n  <a:extraClrSchemeLst/>\n</a:theme>\n',
       'xl/worksheets/sheet1.xml':
-        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><outlinePr summaryBelow="1" summaryRight="1"/><pageSetUpPr/></sheetPr><dimension ref="A1:IEND62"/><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/><selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="A1" sqref="A1"/></sheetView></sheetViews><sheetFormatPr baseColWidth="8" defaultRowHeight="15"/><cols><col width="8" customWidth="1" min="1" max="1"/><col width="30" customWidth="1" min="2" max="2"/><col width="28" customWidth="1" min="3" max="3"/><col width="22" customWidth="1" min="4" max="4"/><col width="18" customWidth="1" min="5" max="5"/><col width="15" customWidth="1" min="6" max="6"/><col width="12" customWidth="1" min="7" max="7"/><col width="24" customWidth="1" min="8" max="8"/><col width="20" customWidth="1" min="9" max="9"/></cols><sheetData><row r="1" ht="29" customHeight="1"><c r="A1" s="1" t="inlineStr"><is><t>No</t></is></c><c r="B1" s="1" t="inlineStr"><is><t>Nama peserta</t></is></c><c r="C1" s="1" t="inlineStr"><is><t>Target program</t></is></c><c r="D1" s="1" t="inlineStr"><is><t>Sponsor</t></is></c><c r="E1" s="1" t="inlineStr"><is><t>Hari selesai</t></is></c><c r="F1" s="1" t="inlineStr"><is><t>Progres</t></is></c><c r="G1" s="1" t="inlineStr"><is><t>Poin</t></is></c><c r="H1" s="1" t="inlineStr"><is><t>Hari sejak aktivitas</t></is></c><c r="I1" s="1" t="inlineStr"><is><t>Status aktivitas</t></is></c></row>ROW62</sheetData><autoFilter ref="A1:IEND62"/><pageMargins left="0.75" right="0.75" top="1" bottom="1" header="0.5" footer="0.5"/></worksheet>',
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><outlinePr summaryBelow="1" summaryRight="1"/><pageSetUpPr/></sheetPr><dimension ref="A1:ILAST_ROW"/><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/><selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="A1" sqref="A1"/></sheetView></sheetViews><sheetFormatPr baseColWidth="8" defaultRowHeight="15"/><cols><col width="8" customWidth="1" min="1" max="1"/><col width="30" customWidth="1" min="2" max="2"/><col width="28" customWidth="1" min="3" max="3"/><col width="22" customWidth="1" min="4" max="4"/><col width="18" customWidth="1" min="5" max="5"/><col width="15" customWidth="1" min="6" max="6"/><col width="12" customWidth="1" min="7" max="7"/><col width="24" customWidth="1" min="8" max="8"/><col width="20" customWidth="1" min="9" max="9"/></cols><sheetData><row r="1" ht="29" customHeight="1"><c r="A1" s="1" t="inlineStr"><is><t>No</t></is></c><c r="B1" s="1" t="inlineStr"><is><t>Nama peserta</t></is></c><c r="C1" s="1" t="inlineStr"><is><t>Target program</t></is></c><c r="D1" s="1" t="inlineStr"><is><t>Sponsor</t></is></c><c r="E1" s="1" t="inlineStr"><is><t>Hari selesai</t></is></c><c r="F1" s="1" t="inlineStr"><is><t>Progres</t></is></c><c r="G1" s="1" t="inlineStr"><is><t>Poin</t></is></c><c r="H1" s="1" t="inlineStr"><is><t>Hari sejak aktivitas</t></is></c><c r="I1" s="1" t="inlineStr"><is><t>Status aktivitas</t></is></c></row>DATA_ROWS</sheetData><autoFilter ref="A1:ILAST_ROW"/><pageMargins left="0.75" right="0.75" top="1" bottom="1" header="0.5" footer="0.5"/></worksheet>',
       'xl/styles.xml':
         '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="0"/><fonts count="2"><font><name val="Calibri"/><family val="2"/><color theme="1"/><sz val="11"/><scheme val="minor"/></font><font><b val="1"/><color rgb="00FFFFFF"/></font></fonts><fills count="3"><fill><patternFill/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="0014365B"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" pivotButton="0" quotePrefix="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyAlignment="1" pivotButton="0" quotePrefix="0" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1" pivotButton="0" quotePrefix="0" xfId="0"><alignment vertical="center"/></xf><xf numFmtId="9" fontId="0" fillId="0" borderId="0" applyAlignment="1" pivotButton="0" quotePrefix="0" xfId="0"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0" hidden="0"/></cellStyles><tableStyles count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"/><colors><indexedColors><rgbColor rgb="00000000"/><rgbColor rgb="00FFFFFF"/><rgbColor rgb="00FF0000"/><rgbColor rgb="0000FF00"/><rgbColor rgb="000000FF"/><rgbColor rgb="00FFFF00"/><rgbColor rgb="00FF00FF"/><rgbColor rgb="0000FFFF"/><rgbColor rgb="00000000"/><rgbColor rgb="00FFFFFF"/><rgbColor rgb="00FF0000"/><rgbColor rgb="0000FF00"/><rgbColor rgb="000000FF"/><rgbColor rgb="00FFFF00"/><rgbColor rgb="00FF00FF"/><rgbColor rgb="0000FFFF"/><rgbColor rgb="00800000"/><rgbColor rgb="00008000"/><rgbColor rgb="00000080"/><rgbColor rgb="00808000"/><rgbColor rgb="00800080"/><rgbColor rgb="00008080"/><rgbColor rgb="00C0C0C0"/><rgbColor rgb="00808080"/><rgbColor rgb="009999FF"/><rgbColor rgb="00993366"/><rgbColor rgb="00FFFFCC"/><rgbColor rgb="00CCFFFF"/><rgbColor rgb="00660066"/><rgbColor rgb="00FF8080"/><rgbColor rgb="000066CC"/><rgbColor rgb="00CCCCFF"/><rgbColor rgb="00000080"/><rgbColor rgb="00FF00FF"/><rgbColor rgb="00FFFF00"/><rgbColor rgb="0000FFFF"/><rgbColor rgb="00800080"/><rgbColor rgb="00800000"/><rgbColor rgb="00008080"/><rgbColor rgb="000000FF"/><rgbColor rgb="0000CCFF"/><rgbColor rgb="00CCFFFF"/><rgbColor rgb="00CCFFCC"/><rgbColor rgb="00FFFF99"/><rgbColor rgb="0099CCFF"/><rgbColor rgb="00FF99CC"/><rgbColor rgb="00CC99FF"/><rgbColor rgb="00FFCC99"/><rgbColor rgb="003366FF"/><rgbColor rgb="0033CCCC"/><rgbColor rgb="0099CC00"/><rgbColor rgb="00FFCC00"/><rgbColor rgb="00FF9900"/><rgbColor rgb="00FF6600"/><rgbColor rgb="00666699"/><rgbColor rgb="00969696"/><rgbColor rgb="00003366"/><rgbColor rgb="00339966"/><rgbColor rgb="00003300"/><rgbColor rgb="00333300"/><rgbColor rgb="00993300"/><rgbColor rgb="00993366"/><rgbColor rgb="00333399"/><rgbColor rgb="00333333"/></indexedColors></colors></styleSheet>',
       '_rels/.rels':
@@ -1683,7 +1684,7 @@ function export62() {
       owner(p.owner),
       count(p),
       count(p) / 10,
-      score61(p),
+      skorPeserta(p),
       p.last === '' ? 'Belum tercatat' : +p.last,
       +p.last <= 7 && p.last !== '' ? 'Aktif' : 'Tidak aktif'
     ]);
@@ -1712,11 +1713,11 @@ function export62() {
     .join('');
   const key = 'xl/worksheets/sheet1.xml';
   files[key] = files[key]
-    .replace('ROW62', () => xml)
-    .replaceAll('END62', String(rows.length + 1));
+    .replace('DATA_ROWS', () => xml)
+    .replaceAll('LAST_ROW', String(rows.length + 1));
   download(
     'FitTracker-' + (filter || 'Semua-target').replaceAll(' ', '-') + '.xlsx',
-    zip62(files),
+    arsipExcel(files),
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   );
 }
@@ -1947,7 +1948,7 @@ function actionify(html) {
 // Mengatur visibilitas petunjuk pada layar.
 function tip(e) {
   const b = e.target.closest('[data-tip]'),
-    t = $('hint61');
+    t = $('petunjukRelasi');
   if (!b) {
     t.hidden = true;
     return;
@@ -1969,14 +1970,14 @@ document.addEventListener('mouseout', (e) => {
     e.target.closest('[data-tip]') &&
     !e.target.closest('[data-tip]').contains(e.relatedTarget)
   )
-    $('hint61').hidden = true;
+    $('petunjukRelasi').hidden = true;
 });
 for (const ev of ['mouseover', 'focusin', 'touchstart'])
   document.addEventListener(ev, tip);
 for (const ev of ['scroll', 'click', 'focusout'])
-  document.addEventListener(ev, () => ($('hint61').hidden = true), true);
+  document.addEventListener(ev, () => ($('petunjukRelasi').hidden = true), true);
 // Menghitung skor berdasarkan data masukan.
-const score61 = (p) =>
+const skorPeserta = (p) =>
     p.done.flat().reduce(
       (n, t) =>
         n +
@@ -1992,7 +1993,7 @@ const score61 = (p) =>
   pct = (a, n) => Math.round((a * 100) / (n || 1));
 // Statistik mengikuti cakupan peserta akun yang sedang masuk.
 // Menampilkan ringkasan program.
-function programs61() {
+function tampilkanProgram() {
   const people = visible('people');
   const descriptions = [
     'Pengaturan pola makan dan aktivitas untuk menurunkan berat badan.',
@@ -2005,7 +2006,7 @@ function programs61() {
     'M2 12h5l3-8 4 16 3-8h5'
   ];
   $('view').innerHTML =
-    '<div class="programs15">' +
+    '<div class="programPrograms">' +
     goals
       .map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (goal, i) => {
         const group = people.filter((p) => p.goal === goal);
@@ -2021,31 +2022,31 @@ function programs61() {
           .map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (day, j) => {
             const completed = group.filter((p) => p.done[j].includes('Selesai')).length;
             const percent = pct(completed, total);
-            return `<div class="module15">
+            return `<div class="programModule">
         <span>Modul ${day}</span>
-        <span class="rail15" aria-hidden="true"><i style="width:${percent}%"></i></span>
+        <span class="programRail" aria-hidden="true"><i style="width:${percent}%"></i></span>
         <span aria-label="${completed} dari ${total} peserta">${completed}/${total}</span>
         <b>${percent}%</b></div>`;
           })
           .join('');
-        return `<section class="goal15" style="--tone:${colors[i]}" aria-labelledby="goal15-${i}">
-      <div class="title15"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbols[i]}"/></svg>
-        <h2 id="goal15-${i}">${goal}</h2></div>
+        return `<section class="programGoal" style="--tone:${colors[i]}" aria-labelledby="programGoal-${i}">
+      <div class="programTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbols[i]}"/></svg>
+        <h2 id="programGoal-${i}">${goal}</h2></div>
       <p>${descriptions[i]}</p>
-      <div class="summary15"><div><small>Tingkat penyelesaian</small><strong>${rate}</strong></div>
+      <div class="programSummary"><div><small>Tingkat penyelesaian</small><strong>${rate}</strong></div>
         <span>${finished} dari ${total} peserta selesai</span></div>
-      <div class="stats15"><div><small>Rata-rata progres</small><b>${total ? average + '%' : '—'}</b></div>
+      <div class="programStats"><div><small>Rata-rata progres</small><b>${total ? average + '%' : '—'}</b></div>
         <div><small>Peserta aktif</small><b>${active}</b></div></div>
       <h3>Penyelesaian modul</h3>
       ${total ? '<small>Selesai / total peserta</small>' + bars : '<p>Belum ada peserta untuk program ini.</p>'}
-      ${can(2) ? btn('Lihat peserta', call('go', 2, '', goal), 'view15') : ''}
+      ${can(2) ? btn('Lihat peserta', call('go', 2, '', goal), 'programView') : ''}
     </section>`;
       })
       .join('') +
     '</div>';
 }
 // Menampilkan hasil analisis peserta.
-function analytics61() {
+function tampilkanAnalitik() {
   const a = visible('people').filter((p) => !filter || p.goal === filter),
     n = a.length,
     active = a.filter((p) => p.last !== '' && +p.last <= 7).length,
@@ -2074,7 +2075,7 @@ function analytics61() {
   });
   const pts = trend.map(([, v], i) => [30 + i * 88, 155 - v * 1.25]);
   $('view').innerHTML =
-    '<div class=gap><select aria-label="Target analisis" onchange="filter=this.value;analytics61()">' +
+    '<div class=gap><select aria-label="Target analisis" onchange="filter=this.value;tampilkanAnalitik()">' +
     options([['', 'Semua target'], ...goals], filter) +
     '</select></div><div class=stats>' +
     ['Mulai Modul', 'Tembus Modul 5', 'Lulus Modul 10', 'Rata-rata poin']
@@ -2083,7 +2084,7 @@ function analytics61() {
           '<article><small>' +
           t +
           '</small><strong>' +
-          (levels[i] ?? fmt(a.reduce((s, p) => s + score61(p), 0) / (n || 1))) +
+          (levels[i] ?? fmt(a.reduce((s, p) => s + skorPeserta(p), 0) / (n || 1))) +
           '</strong></article>'
       )
       .join('') +
@@ -2114,7 +2115,7 @@ function analytics61() {
       .join('') +
     '</svg></article><article><h2>Top Performers</h2>' +
     a
-      .sort((p, q) => score61(q) - score61(p))
+      .sort((p, q) => skorPeserta(q) - skorPeserta(p))
       .slice(0, 5)
       .map(
         /* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (p, i) =>
@@ -2125,7 +2126,7 @@ function analytics61() {
           '<small>' +
           count(p) +
           '/10 modul · ' +
-          score61(p) +
+          skorPeserta(p) +
           ' poin</small></span>' +
           pill(count(p) * 10 + '%') +
           '</div>'
@@ -2151,9 +2152,9 @@ function analytics61() {
     pill(active + ' aktif') +
     pill(n - active + ' tidak aktif', 'wait') +
     '</div></article></div>' +
-    insights62(a);
+    ringkasanAnalitik(a);
 }
-const address61 = {
+const kolomAlamat = {
     address: 'Alamat',
     phone: 'Telp',
     mail: 'Email',
@@ -2162,16 +2163,16 @@ const address61 = {
     city: 'Kota',
     province: 'Provinsi'
   },
-  base61 = {
+  kolomDasar = {
     date: 'Tanggal',
     number: 'No Pesanan',
     goal: 'Program',
     amount: 'Harga',
     name: 'Nama',
-    ...address61
+    ...kolomAlamat
   };
 schema.orders = {
-  ...base61,
+  ...kolomDasar,
   date: 'Tgl Daftar',
   bank: 'Pembayaran',
   receiver: 'Nama Penerima',
@@ -2186,7 +2187,7 @@ schema.orders = {
   owner: 'Sponsor'
 };
 schema.crm = {
-  ...base61,
+  ...kolomDasar,
   user: 'User ID',
   gender: 'Jenis kelamin',
   birth: 'Tgl lahir',
@@ -2215,7 +2216,7 @@ schema.we = {
   note: 'Evaluasi',
   status: 'Tindak lanjut'
 };
-const notif61 = ['Aktifasi', 'Tereset', 'Terkunci'];
+const jenisNotifikasi = ['Aktifasi', 'Tereset', 'Terkunci'];
 schema.logs = {
   name: 'Waktu',
   userid: 'User ID',
@@ -2225,10 +2226,10 @@ schema.logs = {
   status: 'Status',
   note: 'Keterangan'
 };
-let selection61 = new Set(),
-  data61 = [];
+let pilihanBaris = new Set(),
+  dataRelasi = [];
 // Menampilkan daftar data sesuai menu relasi.
-function directory61() {
+function tampilkanRelasi() {
   const k = keys[page],
     logs = k === 'logs',
     title = {
@@ -2246,11 +2247,11 @@ function directory61() {
       : '') +
     '<section><div class=row><input type=search id=keyword placeholder="Filter berdasarkan nama" value="' +
     esc(search) +
-    '" oninput="search=this.value;selection61.clear();directoryRows()">' +
+    '" oninput="search=this.value;pilihanBaris.clear();directoryRows()">' +
     btn('Filter', 'directoryRows()') +
     (logs
-      ? '<select aria-label="Filter status" onchange="filter=this.value;selection61.clear();directoryRows()">' +
-        options([['', 'Semua'], ...notif61, 'Aktivitas'], filter) +
+      ? '<select aria-label="Filter status" onchange="filter=this.value;pilihanBaris.clear();directoryRows()">' +
+        options([['', 'Semua'], ...jenisNotifikasi, 'Aktivitas'], filter) +
         '</select>'
       : btn(
           {
@@ -2258,10 +2259,10 @@ function directory61() {
             we: 'Follow WE',
             crm: 'Follow CRM'
           }[k],
-          'compose61()',
+          'tulisPesanRelasi()',
           'hot'
         )) +
-    btn('Ekspor', 'export61()') +
+    btn('Ekspor', 'eksporRelasi()') +
     (admin() && !logs ? btn('+ Tambah', 'edit()') : '') +
     '</div></section><section><h2>' +
     title +
@@ -2273,55 +2274,55 @@ function directoryRows() {
   const k = keys[page],
     fields = Object.keys(schema[k]),
     logs = k === 'logs';
-  data61 = visible(k).filter(
+  dataRelasi = visible(k).filter(
     (r) =>
       (logs ? r.by : r.name).toLowerCase().includes(search.trim().toLowerCase()) &&
       (!filter || r.status === filter)
   );
   $('dirRows').innerHTML =
     '<small id=selCount>' +
-    data61.length +
+    dataRelasi.length +
     ' data · ' +
-    selection61.size +
+    pilihanBaris.size +
     ' dipilih</small>' +
     table(
       ['Pilih', ...Object.values(schema[k]), 'Aksi'],
-      data61.map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (r, i) => [
+      dataRelasi.map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (r, i) => [
         '<input aria-label="Pilih baris ' +
           (i + 1) +
-          '" type=checkbox class=pick61 ' +
-          (selection61.has(r.id) ? 'checked' : '') +
-          ' onchange="select61(' +
+          '" type=checkbox class=pilihanRelasi ' +
+          (pilihanBaris.has(r.id) ? 'checked' : '') +
+          ' onchange="pilihRelasi(' +
           i +
           ',this.checked)">',
         ...fields.map((f) => esc(f === 'owner' ? owner(r[f]) : r[f] || '') || '·'),
         btn('Detail', call('readRow', r.id)) +
           (admin() && k === 'orders' ? btn('Verifikasi', call('paymentForm', i)) : '') +
           (admin() && k === 'crm' && r.number && (!r.bound || !r.user || r.user === '-')
-            ? btn('Hubungkan Akun', call('bindAccount64', i))
+            ? btn('Hubungkan Akun', call('hubungkanAkun', i))
             : '') +
           (k === 'we' && admin() ? btn('Tindak lanjut', call('followWE', r.id)) : '')
       ])
     );
   const th = $('dirRows').querySelector('th');
   th.innerHTML =
-    '<input type=checkbox id=all61 aria-label="Pilih semua hasil" onchange="selection61=this.checked?new Set(data61.map(x=>x.id)):new Set();directoryRows()" ' +
-    (data61.length && selection61.size === data61.length ? 'checked' : '') +
+    '<input type=checkbox id=pilihSemuaRelasi aria-label="Pilih semua hasil" onchange="pilihanBaris=this.checked?new Set(dataRelasi.map(x=>x.id)):new Set();directoryRows()" ' +
+    (dataRelasi.length && pilihanBaris.size === dataRelasi.length ? 'checked' : '') +
     '>';
 }
 // Memilih data sesuai masukan fungsi.
-function select61(i, state) {
-  selection61[state ? 'add' : 'delete'](data61[i].id);
-  $('all61').checked = selection61.size === data61.length;
+function pilihRelasi(i, state) {
+  pilihanBaris[state ? 'add' : 'delete'](dataRelasi[i].id);
+  $('pilihSemuaRelasi').checked = pilihanBaris.size === dataRelasi.length;
   $('selCount').textContent =
-    data61.length + ' data · ' + selection61.size + ' dipilih';
+    dataRelasi.length + ' data · ' + pilihanBaris.size + ' dipilih';
 }
 // Mengambil baris yang dipilih pada tabel.
-const chosen61 = () => data61.filter((r) => selection61.has(r.id));
+const relasiTerpilih = () => dataRelasi.filter((r) => pilihanBaris.has(r.id));
 // Mengekspor data sesuai masukan fungsi.
-function export61() {
+function eksporRelasi() {
   const k = keys[page],
-    rows = selection61.size ? chosen61() : data61;
+    rows = pilihanBaris.size ? relasiTerpilih() : dataRelasi;
   const csv = [
     Object.values(schema[k]),
     ...rows.map((r) =>
@@ -2354,9 +2355,9 @@ function normalizePesertaWhatsAppNumber(phoneNumber) {
   return digitsOnly;
 }
 
-// Memproses compose dengan memanggil chosen61().
-function compose61() {
-  const a = chosen61();
+// Memproses compose dengan memanggil relasiTerpilih().
+function tulisPesanRelasi() {
+  const a = relasiTerpilih();
   if (!a.length) return toast('Pilih penerima terlebih dahulu');
   box(
     'FollowUp · ' + a.length + ' penerima',
@@ -2368,7 +2369,7 @@ function compose61() {
           : 'perkembangan program Anda.') +
       '</textarea></label><small>Gunakan {nama} dan {sponsor} untuk personalisasi.</small><div id=msgPreview class=tip></div><div class=actions>' +
       btn('Batal', 'closeBox()') +
-      '<button class=hot id=send61>Siapkan WhatsApp</button></div>'
+      '<button class=hot id=kirimPesanRelasi>Siapkan WhatsApp</button></div>'
   );
   // Menampilkan pratinjau sebelum melanjutkan.
   const preview = () => {
@@ -2390,7 +2391,7 @@ function compose61() {
   $('message').oninput = preview;
   preview();
   // Menangani klik pada elemen ini.
-  $('send61').onclick = () => {
+  $('kirimPesanRelasi').onclick = () => {
     if (!$('message').value.trim())
       return ($('error').textContent = 'Tulis pesan terlebih dahulu.');
     box(
@@ -2424,7 +2425,7 @@ const profileFields = {
   name: 'Nama lengkap',
   gender: 'Jenis kelamin',
   birth: 'Tanggal lahir',
-  ...address61,
+  ...kolomAlamat,
   holder: 'Atas nama rekening 1',
   bank: 'Nama bank 1',
   number: 'Nomor rekening 1',
@@ -2436,7 +2437,7 @@ const profileFields = {
 };
 // Profil milik pemilik sesi aktif.
 // Menampilkan daftar referral sesuai hak akses pengguna.
-function referral61(mode = '') {
+function tampilkanReferral(mode = '') {
   if (!can(6)) return;
   if (!mode || mode === 'children' || mode === 'directory') {
     const children = mode === 'children' || (!mode && !admin());
@@ -2445,11 +2446,11 @@ function referral61(mode = '') {
       '<section class="row gap"><input type=search id=refFind aria-label="Cari referral" placeholder="Cari nama, ID, atau kode">' +
       btn(
         children ? 'Daftar sponsor' : 'Peserta binaan',
-        children ? "referral61('directory')" : "referral61('children')"
+        children ? "tampilkanReferral('directory')" : "tampilkanReferral('children')"
       ) +
       btn(
         db.profiles.length ? 'Profil saya' : '+ Input profil saya',
-        "referral61('profile')",
+        "tampilkanReferral('profile')",
         'hot'
       ) +
       '</section><section><h2>' +
@@ -2512,10 +2513,10 @@ function referral61(mode = '') {
     locked = !!saved && !mode;
   $('view').innerHTML =
     '<div class="row gap">' +
-    btn('Kembali ke daftar', 'referral61()') +
+    btn('Kembali ke daftar', 'tampilkanReferral()') +
     '</div><section><div class=spread><h2>Setup Data Referral</h2><div class=row>' +
-    btn('+ Input', "referral61('new')") +
-    btn('Edit', "referral61('edit')") +
+    btn('+ Input', "tampilkanReferral('new')") +
+    btn('Edit', "tampilkanReferral('edit')") +
     btn(
       'Panduan Referral',
       call(
@@ -2565,21 +2566,21 @@ function referral61(mode = '') {
           '</div>'
       )
       .join('') +
-    '<p id=feedback61></p><div class=actions>' +
-    btn('Buat link referral', 'make61()') +
-    btn('Salin link', 'copy61()') +
+    '<p id=pesanRelasi></p><div class=actions>' +
+    btn('Buat link referral', 'buatLinkReferral()') +
+    btn('Salin link', 'salinReferral()') +
     (locked ? '' : '<button class=hot>Simpan</button>') +
     '</div></form></section>';
   $('pherbalife').placeholder = 'https://accounts.myherbalife.com/Account/Create?...';
   // Merespons perubahan isi kolom.
   $('pherbalife').oninput = () => ($('refLink').textContent = '');
-  if (r.alias) make61();
+  if (r.alias) buatLinkReferral();
   // Merespons perubahan isi kolom.
   $('palias').oninput = () => ($('refLink').textContent = '');
   // Menangani pengiriman formulir.
   $('refForm').onsubmit = (e) => {
     e.preventDefault();
-    if (locked || !make61()) return;
+    if (locked || !buatLinkReferral()) return;
     const x = {
       id: uid
     };
@@ -2619,27 +2620,27 @@ function refDetail(children, i) {
   );
 }
 // Menyusun tautan referral dari kode pengguna.
-function make61() {
+function buatLinkReferral() {
   const a = $('palias').value.trim();
   if (
     !/^[a-z0-9_-]{2,40}$/i.test(a) ||
     db.profiles.some((r) => r.id !== uid && r.alias.toLowerCase() === a.toLowerCase())
   ) {
-    $('feedback61').textContent = 'Gunakan kode unik 2 sampai 40 karakter tanpa spasi.';
+    $('pesanRelasi').textContent = 'Gunakan kode unik 2 sampai 40 karakter tanpa spasi.';
     return false;
   }
-  if (!valid63($('pherbalife').value.trim())) {
-    $('feedback61').textContent =
+  if (!linkHerbalifeValid($('pherbalife').value.trim())) {
+    $('pesanRelasi').textContent =
       'Masukkan URL pendaftaran accounts.myherbalife.com dengan satu SponsorId. Gunakan link milik Anda.';
     return false;
   }
-  $('feedback61').textContent = '';
+  $('pesanRelasi').textContent = '';
   $('refLink').textContent = 'https://www.beratidealku.com/?ref=' + a;
   return true;
 }
 // Menyalin teks untuk digunakan kembali.
-async function copy61() {
-  if (!make61()) return;
+async function salinReferral() {
+  if (!buatLinkReferral()) return;
   try {
     await navigator.clipboard.writeText($('refLink').textContent);
     toast('Tautan disalin');
@@ -2653,7 +2654,7 @@ async function copy61() {
   }
 }
 // Memeriksa apakah masukan memenuhi syarat.
-function valid63(link) {
+function linkHerbalifeValid(link) {
   try {
     if (typeof link !== 'string' || /[\s\\]/.test(link)) return false;
     const u = new URL(link),
@@ -2674,7 +2675,7 @@ function valid63(link) {
 // Menentukan status format tautan Herbalife.
 function linkStatus(raw, usable = true) {
   if (!String(raw || '').trim()) return 'Belum tersedia';
-  return usable && valid63(raw) ? 'Format valid' : 'Format tidak valid';
+  return usable && linkHerbalifeValid(raw) ? 'Format valid' : 'Format tidak valid';
 }
 // Menyiapkan informasi sponsor peserta.
 function sponsorInfo(raw, usable = true) {
@@ -2686,14 +2687,14 @@ function sponsorInfo(raw, usable = true) {
     status +
     '</dd></dl>' +
     (status === 'Format valid'
-      ? '<a class=buy63 href="' +
+      ? '<a class=tombolUjiSponsor href="' +
         esc(raw) +
         '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Uji Link Herbalife ↗</a><small>Periksa nama sponsor di halaman Herbalife. Pemeriksaan ini hanya memvalidasi format URL.</small>'
       : '<button disabled>Uji Link Herbalife</button>')
   );
 }
 // Menampilkan tautan Herbalife sponsor untuk diperiksa.
-function discount63(id) {
+function cekLinkSponsor(id) {
   const p = visible('people').find((x) => x.id === id);
   if (!p || !can(2)) return;
   box(
@@ -2711,7 +2712,7 @@ function discount63(id) {
 }
 
 // Komunikasi dengan deployment yang sama seperti halaman login.
-const master64 = [
+const daftarMaster = [
   'foods',
   'units',
   'products',
@@ -2722,11 +2723,11 @@ const master64 = [
   'media',
   'follow'
 ];
-let revision64 = '',
-  busy64 = false,
-  baseline64;
+let revisiMaster = '',
+  sedangMenyimpan = false,
+  dataAwalDashboard;
 // Mengirim permintaan ke layanan aplikasi.
-async function api64(data = {}, op = 'manage64') {
+async function apiDashboard(data = {}, op = 'manage64') {
   const token = sessionStorage.getItem('dash64');
   if (!token) {
     location.replace('./loginBeratideal.html');
@@ -2762,20 +2763,20 @@ async function api64(data = {}, op = 'manage64') {
 // Mengakhiri sesi pengguna.
 async function logout() {
   try {
-    await api64({}, 'logout');
+    await apiDashboard({}, 'logout');
   } finally {
     sessionStorage.removeItem('dash64');
     location.replace('./loginBeratideal.html');
   }
 }
 // Memuat data yang dibutuhkan tampilan.
-async function load64(quick = false) {
+async function muatDashboard(quick = false) {
   const start = performance.now();
-  const result = await api64(quick ? { fitOnly: true } : {});
+  const result = await apiDashboard(quick ? { fitOnly: true } : {});
   const received = performance.now();
   fitOnly = result.fitOnly === true;
   uid = result.uid;
-  live6716 = result.live;
+  statusTerbit = result.live;
   db = result.db;
   // REFERRAL berisi profil pemilik kode. Nama pemilik tetap dipakai saat mengaitkan sponsor.
   for (const row of db.refs) row.sponsorId = row.owner;
@@ -2797,13 +2798,13 @@ async function load64(quick = false) {
       }))
     );
   }
-  baseline64 = structuredClone(db);
-  revision64 = result.rev;
+  dataAwalDashboard = structuredClone(db);
+  revisiMaster = result.rev;
   if (!can(page)) {
     page = titles.findIndex((_, i) => can(i));
     tab = '';
   }
-  selection61.clear();
+  pilihanBaris.clear();
   draw();
   console.info('Dashboard', fitOnly ? 'Fit Tracker' : 'Lengkap', {
     permintaanMs: Math.round(received - start),
@@ -2811,57 +2812,57 @@ async function load64(quick = false) {
   });
 }
 // Memuat ulang data yang sedang ditampilkan.
-async function reload64() {
-  if (busy64) return;
-  busy64 = true;
+async function muatUlangDashboard() {
+  if (sedangMenyimpan) return;
+  sedangMenyimpan = true;
   $('app').textContent = 'Memuat dashboard…';
   try {
-    await load64(page === 0);
+    await muatDashboard(page === 0);
   } catch (e) {
     $('app').innerHTML =
       '<section><h2>Dashboard belum dapat dimuat</h2><p>' +
       esc(e.message) +
       '</p>' +
-      btn('Coba lagi', 'reload64()') +
+      btn('Coba lagi', 'muatUlangDashboard()') +
       '</section>';
     $('exit').textContent = 'Keluar';
   } finally {
-    busy64 = false;
+    sedangMenyimpan = false;
   }
 }
 // Menyimpan perubahan data.
 async function save(note, key = tab || keys[page], value) {
-  if (busy64) return;
-  busy64 = true;
+  if (sedangMenyimpan) return;
+  sedangMenyimpan = true;
   const change = key === 'refs' ? 'profiles' : key;
   if (!value)
     value = change === 'profiles' ? db.profiles.find((x) => x.id === uid) : db[change];
   document.body.inert = true;
   const button = document.querySelector(
-    '#verifyOrder button.hot,#editor button.hot,#new64 button.hot,#pair64 button.hot,#refForm button.hot,#importNow,#deleteNow'
+    '#verifyOrder button.hot,#editor button.hot,#formAkunBaru button.hot,#formHubungAkun button.hot,#refForm button.hot,#importNow,#deleteNow'
   );
-  if (button) button.innerHTML = '<span class=spin64></span>';
+  if (button) button.innerHTML = '<span class=indikatorProses></span>';
   let committed = false;
   try {
-    await api64(
-      !revision64 && master64.includes(change)
+    await apiDashboard(
+      !revisiMaster && daftarMaster.includes(change)
         ? {
             change: 'restore',
-            value: Object.fromEntries(master64.map((k) => [k, db[k]])),
+            value: Object.fromEntries(daftarMaster.map((k) => [k, db[k]])),
             rev: ''
           }
         : {
             change,
             value,
-            rev: revision64
+            rev: revisiMaster
           }
     );
     committed = true;
-    await load64();
+    await muatDashboard();
     closeBox();
     toast(note);
   } catch (e) {
-    db = structuredClone(baseline64);
+    db = structuredClone(dataAwalDashboard);
     closeBox();
     draw();
     box(
@@ -2873,24 +2874,24 @@ async function save(note, key = tab || keys[page], value) {
             : e.message
         ) +
         '</p>' +
-        btn('Muat ulang', 'closeBox();reload64()')
+        btn('Muat ulang', 'closeBox();muatUlangDashboard()')
     );
   } finally {
     document.body.inert = false;
-    busy64 = false;
+    sedangMenyimpan = false;
   }
 }
 // Menampilkan pratinjau sebelum melanjutkan.
 async function preview(id) {
   const r = db.media.find((x) => x.id === id);
-  box(r.name, '<p>' + esc(r.note) + '</p><div id=player64>Memuat berkas…</div>');
-  const node = $('player64');
+  box(r.name, '<p>' + esc(r.note) + '</p><div id=pemutarMateri>Memuat berkas…</div>');
+  const node = $('pemutarMateri');
   if (!r.asset) {
     node.textContent = 'Belum ada berkas.';
     return;
   }
   try {
-    const out = await api64({
+    const out = await apiDashboard({
       asset: r.asset
     });
     node.innerHTML = out.file.startsWith('data:application/pdf;')
@@ -2905,32 +2906,32 @@ async function preview(id) {
 function backup() {
   $('view').innerHTML =
     '<section><h2>Master dashboard</h2><p>Mencakup nutrisi, materi, soal dan jadwal. Berkas media tetap di Drive. Data transaksi dan akun tidak ikut disalin.</p>' +
-    btn('Download JSON', 'download64()', 'hot') +
+    btn('Download JSON', 'unduhCadangan()', 'hot') +
     '<label>Pulihkan dari file JSON<input id=restore type=file accept=".json"></label></section>';
   // Memproses perubahan pilihan atau nilai.
   $('restore').onchange = async (e) => {
     try {
       const x = JSON.parse(await e.target.files[0].text());
-      if (x.version !== 64 || !master64.every((k) => Array.isArray(x.data[k])))
+      if (x.version !== 64 || !daftarMaster.every((k) => Array.isArray(x.data[k])))
         throw Error();
       box(
         'Ganti master dashboard?',
         '<p>Seluruh data master saat ini akan diganti dengan isi cadangan.</p>' +
           btn('Batal', 'closeBox()') +
-          '<button id=restore64 class=danger>Pulihkan</button>'
+          '<button id=pulihkanMaster class=danger>Pulihkan</button>'
       );
       // Menangani klik pada elemen ini.
-      $('restore64').onclick = () => save('Master dipulihkan', 'restore', x.data);
+      $('pulihkanMaster').onclick = () => save('Master dipulihkan', 'restore', x.data);
     } catch {
-      toast('File cadangan tidak sesuai R64.');
+      toast('Format file cadangan tidak sesuai.');
     }
   };
 }
 // Mengunduh berkas yang dipilih.
-function download64() {
-  const data = Object.fromEntries(master64.map((k) => [k, db[k]]));
+function unduhCadangan() {
+  const data = Object.fromEntries(daftarMaster.map((k) => [k, db[k]]));
   download(
-    'Master-R64.json',
+    'Master-Dashboard.json',
     JSON.stringify({
       version: 64,
       data
@@ -2962,19 +2963,19 @@ function tests() {
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload();
 });
-reload64();
+muatUlangDashboard();
 
 // Menghubungkan data peserta ke akun yang dipilih.
-function bindAccount64(i) {
-  if (!admin() || page !== 12 || !data61[i]) return;
-  const orders = db.orders.filter((r) => r.number === data61[i].number);
+function hubungkanAkun(i) {
+  if (!admin() || page !== 12 || !dataRelasi[i]) return;
+  const orders = db.orders.filter((r) => r.number === dataRelasi[i].number);
   if (orders.length !== 1) return toast('Periksa nomor pesanan di Pendaftaran.');
   paymentForm(-1, orders[0]);
 }
 // Membuka formulir verifikasi pembayaran.
 function paymentForm(i, fromCRM) {
   if (!admin()) return;
-  const r = fromCRM || (page === 5 && data61[i]);
+  const r = fromCRM || (page === 5 && dataRelasi[i]);
   if (!r) return;
   const customer = db.crm.find((c) => c.number === r.number);
   const linked =
@@ -3074,12 +3075,12 @@ function paymentForm(i, fromCRM) {
   };
 }
 // Menyiapkan pembuatan akun peserta.
-function newAccount64(role) {
+function buatAkunDashboard(role) {
   if (!admin()) return;
   const participant = role === 'peserta';
   box(
     participant ? 'Tambah akun peserta' : 'Tambah user',
-    '<form id=new64><label>User ID<input name=login required pattern="[a-z][a-z0-9._\\-]{5,29}" placeholder="6 sampai 30 karakter, mulai dengan huruf kecil"></label><label>Nama lengkap<input name=name required maxlength=100></label><label>Email<input type=email name=mail required></label><label>WhatsApp<input type=tel name=phone required pattern="[0-9]{9,15}"></label><label>Kata sandi<input name=pass type=password required minlength=12 maxlength=72 autocomplete=new-password placeholder="Minimal 12 karakter"></label><label>Level<select name=role>' +
+    '<form id=formAkunBaru><label>User ID<input name=login required pattern="[a-z][a-z0-9._\\-]{5,29}" placeholder="6 sampai 30 karakter, mulai dengan huruf kecil"></label><label>Nama lengkap<input name=name required maxlength=100></label><label>Email<input type=email name=mail required></label><label>WhatsApp<input type=tel name=phone required pattern="[0-9]{9,15}"></label><label>Kata sandi<input name=pass type=password required minlength=12 maxlength=72 autocomplete=new-password placeholder="Minimal 12 karakter"></label><label>Level<select name=role>' +
       (participant
         ? '<option value=peserta>Peserta</option>'
         : '<option value=member>Member</option><option value=admin>Admin</option>') +
@@ -3090,7 +3091,7 @@ function newAccount64(role) {
       '</p><div class=actions><button class=hot>Simpan</button></div></form>'
   );
   // Menangani pengiriman formulir.
-  $('new64').onsubmit = (e) => {
+  $('formAkunBaru').onsubmit = (e) => {
     e.preventDefault();
     const x = Object.fromEntries(new FormData(e.currentTarget));
     save(
