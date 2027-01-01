@@ -18553,9 +18553,9 @@ function mealView() {
     opened = box.querySelector('details')?.open;
   box.classList.add('meals');
   box.innerHTML = `<div class=between><h2>Meal Plan · Hari ${d}</h2><button class=dismiss aria-label="Tutup aktivitas" onclick="dismiss()">${icons('close')}</button></div>
- <details ${opened ? 'open' : ''}><summary>Panduan Meal Plan</summary><p>Pilih makanan bergizi dengan porsi sesuai kebutuhan Anda. Ambil satu foto untuk setiap waktu makan, lalu pilih Unggah. Tulis isi makanan dan perkiraan porsinya di bawah foto. Pilih Buka WA untuk meminta masukan dari coach. Anda bisa mengganti foto sebelum selesai.</p></details>
- <div class=between><strong>Jadwal makan</strong><output>${n} dari 5 menu lengkap</output></div><progress aria-label="Menu lengkap" value="${n}" max="5"></progress><small>Foto dan keterangan wajib untuk setiap menu. Buka WA opsional.</small>
- ${schedule.map(([label, time], i) => `<div class=mealentry><div class=mrow><div class=mpic>${files[i] ? '<img alt="Foto ' + label + '" src="' + files[i].url + '">' : icons(done ? 'check' : 'meal')}</div><div class=minfo>${label}<span>${time}</span><em></em></div><div class=mcontrols><button type=button class=madd aria-label="${done ? 'Selesai' : files[i] ? 'Ganti' : 'Unggah'} foto ${label}" ${done ? 'disabled' : ''}>${done ? icons('check') + 'Selesai' : cameraIcon + (files[i] ? 'Ganti' : 'Unggah')}</button><button type=button class=mwa aria-label="Buka WA foto ${label}" ${files[i] ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.4-4.6a9.3 9.3 0 1 1 3.2 3.2Z"/><path fill="currentColor" stroke="none" d="M8 6.5q-3 2 1 7t8 3l.5-2-3-1.5-1.5 1q-2-1-3-3l1-1.5-1.5-3Z"/></svg>${files[i]?.sent ? 'Lihat WA' : 'Buka WA'}</button></div></div><label><span class=mstatus style="float:right;color:#107550"></span>Pilihan Makanan<textarea required rows="1" aria-label="Pilihan Makanan untuk ${label}" placeholder="${done ? 'Tidak ada keterangan' : 'Contoh: ' + mealExamples[i]}" ${done ? 'readonly' : ''}></textarea></label></div>`).join('')}
+ <details ${opened ? 'open' : ''}><summary>Panduan Meal Plan</summary><p>Pilih makanan bergizi dengan porsi sesuai kebutuhan Anda. Ambil satu foto untuk setiap waktu makan, lalu pilih Unggah. Tulis isi makanan dan perkiraan porsinya di bawah foto. Pilih Kirim WA untuk meminta masukan dari coach. Anda bisa mengganti foto sebelum selesai.</p></details>
+ <div class=between><strong>Jadwal makan</strong><output>${n} dari 5 menu lengkap</output></div><progress aria-label="Menu lengkap" value="${n}" max="5"></progress><small>Foto dan keterangan wajib untuk setiap menu. Kirim WA opsional.</small>
+ ${schedule.map(([label, time], i) => `<div class=mealentry><div class=mrow><div class=mpic>${files[i] ? '<img alt="Foto ' + label + '" src="' + files[i].url + '">' : icons(done ? 'check' : 'meal')}</div><div class=minfo>${label}<span>${time}</span><em></em></div><div class=mcontrols><button type=button class=madd aria-label="${done ? 'Selesai' : files[i] ? 'Ganti' : 'Unggah'} foto ${label}" ${done ? 'disabled' : ''}>${done ? icons('check') + 'Selesai' : cameraIcon + (files[i] ? 'Ganti' : 'Unggah')}</button><button type=button class=mwa aria-label="Kirim WA foto ${label}" ${files[i] ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.4-4.6a9.3 9.3 0 1 1 3.2 3.2Z"/><path fill="currentColor" stroke="none" d="M8 6.5q-3 2 1 7t8 3l.5-2-3-1.5-1.5 1q-2-1-3-3l1-1.5-1.5-3Z"/></svg>${files[i]?.sent ? 'Lihat WA' : 'Kirim WA'}</button></div></div><label><span class=mstatus style="float:right;color:#107550"></span>Pilihan Makanan<textarea required rows="1" aria-label="Pilihan Makanan untuk ${label}" placeholder="${done ? 'Tidak ada keterangan' : 'Contoh: ' + mealExamples[i]}" ${done ? 'readonly' : ''}></textarea></label></div>`).join('')}
  <p class=mnote role=status>${done ? 'Meal Plan sudah selesai.' : n === 5 ? 'Lima foto lengkap. Periksa kembali sebelum menyelesaikan Meal Plan.' : 'Lengkapi ' + (5 - n) + ' foto lagi untuk menyelesaikan Meal Plan.'}</p>
  <button class=action ${done || n !== 5 ? 'disabled' : ''}>${icons(done || n === 5 ? 'check' : 'lock')} ${done ? 'Meal Plan selesai' : 'Selesai Meal Plan'}</button>`;
   box.querySelectorAll('.mrow').forEach((row, i) => {
@@ -18575,7 +18575,7 @@ function mealView() {
       entry.nextElementSibling?.matches('.waform') && entry.nextElementSibling.remove();
       if (files[i]?.sent) {
         files[i].sent = false;
-        wa.lastChild.textContent = 'Buka WA';
+        wa.lastChild.textContent = 'Kirim WA';
       }
     };
     wa.onclick = () => {
@@ -18590,16 +18590,20 @@ function mealView() {
       function draw() {
         form.innerHTML = `<div class=between><strong>Draf WhatsApp</strong><button class=dismiss aria-label="Tutup pratinjau WA">${icons('close')}</button></div>
  <p>Tujuan · Coach atau sponsor</p><div class=waLayout><img alt="Foto ${schedule[i][0]}" src="${file.url}"><div class=waCopy>
- <p class=bubble>Halo Coach, saya ${escapeTeksKelas(namaPeserta)}. Ini foto ${schedule[i][0].toLowerCase()} saya untuk hari ke-${d}.<span class=wafood></span>Mohon masukannya, ya.</p>
-<button class=mwa>Buka WhatsApp</button>
-</div></div><small>Lampirkan foto secara manual di WhatsApp.</small>`;
+ <p class=bubble>Halo ${escapeTeksKelas(tujuanWA?.jenis || "Coach")}, saya ${escapeTeksKelas(namaPeserta)}. Ini foto ${schedule[i][0].toLowerCase()} saya untuk hari ke-${d}.<span class=wafood></span>Mohon masukannya, ya.</p>
+<button class=mwa>Kirim foto via WA</button>
+</div></div><small>Foto dan catatan dikirim setelah konfirmasi.</small>`;
         form.querySelector('.wafood').textContent = notes[i].trim();
         form.querySelector('.dismiss').onclick = () => {
           form.remove();
           wa.focus();
         };
         form.querySelector('.mwa').onclick = () =>
-          kirimWhatsApp(form.querySelector('.bubble').innerText);
+          kirimWhatsApp({ day: d, task: 1, slot: i, value: notes[i].trim(), url: file.url }, () => {
+            file.sent = true;
+            form.querySelector('.mwa').textContent = 'Diterima Fonnte';
+            form.querySelector('.mwa').disabled = true;
+          });
         form.querySelector('.dismiss').focus({ preventScroll: true });
         form.scrollIntoView({
           block: 'nearest',
@@ -19260,12 +19264,12 @@ function coachView() {
   const q = (s) => b.querySelector(s);
   b.classList.add('work', 'water', 'coach');
   b.innerHTML = `<div class=between><h2>Tanya Coach · Hari ${d}</h2><button class=dismiss aria-label="Tutup aktivitas" onclick="dismiss()">${icons('close')}</button></div>
- <section class=coachTop><i>${icons('chat')}</i><div><strong>Coach FIT Challenge</strong><span>Balasan lewat WhatsApp peserta</span></div></section>
- <div class=chatPreview><div class=between><strong>Pratinjau WhatsApp</strong><span>Draf</span></div><div class=message>Halo Coach, saya ${escapeTeksKelas(namaPeserta)}, peserta FIT Challenge hari ke-${d}.<div class=question></div><div class=reply> Terima kasih.</div></div></div>
+ <section class=coachTop><i>${icons('chat')}</i><div><strong>Coach FIT Challenge</strong><span>Pengiriman melalui Fonnte</span></div></section>
+ <div class=chatPreview><div class=between><strong>Pratinjau WhatsApp</strong><span>Draf</span></div><div class=message>Halo ${escapeTeksKelas(tujuanWA?.jenis || "Coach")}, saya ${escapeTeksKelas(namaPeserta)}, peserta FIT Challenge hari ke-${d}.<div class=question></div><div class=reply> Terima kasih.</div></div></div>
  <div class="between writeTitle"><label for=coachInput>Pertanyaan Anda</label><button class="wb faceToggle" aria-expanded=false aria-controls=facePanel><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14Q12 19 16 14M9 9v1m6-1v1"/></svg>Emoji</button></div>
- <textarea id=coachInput rows=3 placeholder="Tulis pertanyaan tentang kegiatan hari ini"></textarea>
+ <textarea id=coachInput maxlength=3999 rows=3 placeholder="Tulis pertanyaan tentang kegiatan hari ini"></textarea>
  <div id=facePanel hidden><div class=between><select aria-label="Kategori emoji"><option value=smile>Ekspresi</option><option value=recent>Terbaru</option><option value=hand>Tangan</option><option value=heart>Hati</option><option value=sport>Olahraga</option><option value=food>Makanan</option><option value=activity>Aktivitas</option></select><input type=search aria-label="Cari emoji" placeholder="Cari emoji"></div><div class=faceList></div></div>
- <p class=wstate role=status></p><div class=wpair><button class="wb sendWA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-4-7-7-4Zm7 4L21 3"/></svg>Buka WA</button><button class="wb finish">${icons('check')}Selesai WA</button></div>`;
+ <p class=wstate role=status></p><div class=wpair><button class="wb sendWA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-4-7-7-4Zm7 4L21 3"/></svg>Kirim WA</button><button class="wb finish">${icons('check')}Selesai WA</button></div>`;
   const field = q('#coachInput'),
     send = q('.sendWA'),
     finish = q('.finish'),
@@ -19292,12 +19296,12 @@ function coachView() {
     state.textContent = done
       ? 'Tanya Coach selesai. Pesan terkunci.'
       : sent
-        ? 'Periksa draf WhatsApp. Pilih Selesai WA untuk mengunci pesan.'
+        ? 'Pesan diterima Fonnte. Pilih Selesai WA untuk mengunci pesan.'
         : !text
-          ? 'Tulis pertanyaan untuk mengaktifkan Buka WA.'
+          ? 'Tulis pertanyaan untuk mengaktifkan Kirim WA.'
           : c.sent
             ? 'Pesan berubah. Kirim ulang sebelum menyelesaikan aktivitas.'
-            : 'Periksa pesan di atas sebelum menekan Buka WA.';
+            : 'Periksa pesan di atas sebelum menekan Kirim WA.';
   }
   field.oninput = () => {
     c.text = field.value;
@@ -19352,9 +19356,10 @@ function coachView() {
   };
   search.oninput = faces;
   send.onclick = () => {
+    const value = c.text.trim();
     if (!send.disabled)
-      kirimWhatsApp(q('.message').innerText, () => {
-        c.sent = c.text.trim();
+      kirimWhatsApp({ day: d, task: 6, value }, () => {
+        c.sent = value;
         if (!panel.hidden) toggle.click();
         update();
         finish.focus({ preventScroll: true });
@@ -20625,7 +20630,7 @@ function showQuick(i) {
 let sesiPeserta = sessionStorage.getItem('fitPeserta') || '',
   remote = {},
   quizItems = [],
-  coachPhone = '',
+  tujuanWA = null,
   savedFeedback = null;
 const escapeTeksKelas = (v) =>
   String(v).replace(/[&<>"']/g, (a) => '&#' + a.charCodeAt(0) + ';');
@@ -20718,7 +20723,7 @@ async function muatProgresPeserta() {
   limit = r.limit;
   introStep = remote[0]?.intro || 0;
   namaPeserta = r.name;
-  coachPhone = String(r.coach || '').replace(/\D/g, '');
+  tujuanWA = r.tujuanWA || null;
   redeemed = !!r.feedback;
   savedFeedback = r.feedback;
   window.arsipPeserta = r.archive || '';
@@ -21012,35 +21017,25 @@ function pasangFiturKelas() {
       stop();
     }
   };
-  // Kirim hanya setelah persetujuan. Buka WhatsApp langsung dari klik konfirmasi.
-  // Menyiapkan komunikasi melalui WhatsApp.
-  kirimWhatsApp = function (text, after) {
-    // Memproses lanjut dengan memanggil encodeURIComponent().
-    const lanjut = () => {
-      if (!window.MODE_UJI_KELAS)
-        window.open(
-          'https://wa.me/' + coachPhone + '?text=' + encodeURIComponent(text),
-          '_blank',
-          'noopener,noreferrer'
-        );
-      if (after) after();
-    };
-    if (window.MODE_UJI_KELAS)
-      return tanyaE(
-        'Uji WhatsApp',
-        'Konfirmasi draf tanpa mengirim pesan?',
-        'Konfirmasi',
-        lanjut
-      );
-    if (!coachPhone)
-      return tanyaE(
-        'Pilih kontak coach',
-        'Nomor coach belum tersedia. Pilih kontak secara manual di WhatsApp.',
-        'Buka WhatsApp',
-        lanjut
-      );
-    lanjut();
-    return true;
+  // R67.57 | 1 Januari 2027 | Konfirmasi sebelum mengirim teks atau foto melalui server.
+  kirimWhatsApp = function (opsi, after) {
+    if (!tujuanWA) return msg('Tujuan WA belum valid. Hubungi admin.');
+    const { jenis, nama, akhir, kunci } = tujuanWA;
+    const isi = opsi.url ? 'foto dan catatan makanan' : 'pertanyaan';
+    tanyaE(
+      'Kirim WhatsApp?',
+      'Kirim ' + isi + ' melalui Fonnte ke ' + jenis + ' ' + nama + ' (****' + akhir + ')?',
+      'Kirim',
+      () => jalankanAksiPeserta(async () => {
+        if (window.MODE_UJI_KELAS) return msg('Pengiriman dimatikan dalam simulasi.');
+        const { url, ...data } = opsi;
+        if (url) data.photo = await kompresFoto(url);
+        const hasil = await apiPeserta('pesanWA', { ...data, kunci });
+        if (!hasil.diterima) throw Error('Pengiriman belum terkonfirmasi.');
+        after();
+        msg(hasil.ulang ? 'Pesan sudah diterima Fonnte sebelumnya.' : 'Pesan diterima Fonnte.');
+      })
+    );
   };
 
   // R47C. ID Tracking tetap 5. Semua data peserta hanya dipakai di tab ini.

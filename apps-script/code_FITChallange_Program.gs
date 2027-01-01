@@ -1,39 +1,100 @@
- // R67.56 | 1 Januari 2027 | Tujuan WhatsApp mengikuti sponsor di DATAKONSUMEN.
-// Pemasangan: timpa Program.gs di gsFITChallenge dan perbarui deployment aktif.
-// Hanya kembalikan nomor sponsor aktif yang mempunyai izin Coach.
-function nomorCoachPeserta_(login) {
+// R67.57 | 1 Januari 2027 | WhatsApp peserta melalui Fonnte.
+// Simpan FONNTE_TOKEN di Script Properties. Jangan menuliskannya di website.
+
+// Buat sidik data untuk memeriksa tujuan dan mencegah kirim ulang.
+function sidikWA_(teks) {
+  const bytes = Utilities.newBlob(teks).getBytes();
+  return Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)
+  );
+}
+
+// Baca satu peserta. Kolom Y diutamakan, kolom U hanya jika Y kosong.
+function kontakWA_(login) {
+  const id = normalisasiIdPeserta_(login);
+  const rows = barisDashboard_('DATAKONSUMEN').filter(
+    (r) => normalisasiIdPeserta_(r[12]) === id
+  );
+  if (!id || rows.length !== 1) return null;
+  const r = rows[0];
+  const coach = String(r[24] ?? '').trim();
+  const utama = coach !== '' && coach !== '-';
+  const hp = String(utama ? coach : r[20] ?? '').trim().replace(/[ ().-]/g, '');
+  if (!/^(?:[+]?62|0)?8[1-9][0-9]{7,10}$/.test(hp)) return null;
+  const target = '62' + hp.replace(/^(?:[+]?62|0)/, '');
+  const jenis = utama ? 'Coach' : 'Sponsor';
+  const nama = String(r[utama ? 23 : 19] || '').trim();
+  const kunci = sidikWA_([id, jenis, nama, target].join('|'));
+  return { target, jenis, nama, kunci };
+}
+
+// Portal cukup menampilkan empat angka terakhir. Gangguan kontak tidak memblokir login.
+function ringkasanWA_(login) {
   try {
-    const peserta = normalisasiIdPeserta_(login);
-    if (!peserta) return '';
-
-    // Identitas sponsor harus tunggal agar pesan tidak salah tujuan.
-    const sponsor = cariSponsor_(peserta, barisDashboard_('DATAKONSUMEN'));
-    if (!sponsor || sponsor === peserta) return '';
-
-    // Baca kolom identitas dan hak akses tanpa mengambil kolom kata sandi.
-    const tabel = tabelDashboard_('TabelUser');
-    const jumlah = tabel.getLastRow() - 1;
-    if (jumlah < 1) return '';
-    const baris = tabel.getRange(2, 1, jumlah, 4).getDisplayValues();
-    const posisi = baris
-      .map((data, indeks) => norm_(data[0]) === sponsor ? indeks : -1)
-      .filter((indeks) => indeks >= 0);
-    if (posisi.length !== 1) return '';
-
-    const indeks = posisi[0];
-    const hak = tabel.getRange(indeks + 2, 6, 1, 15).getDisplayValues()[0];
-    if (!['admin', 'member'].includes(norm_(hak[0]))) return '';
-    if (norm_(hak[2]) !== 'y' || norm_(hak[14]) !== 'y') return '';
-
-    // Terima format Indonesia 08, 8, 628, dan +628.
-    const hp = String(baris[indeks][3] || '').trim().replace(/[ ().-]/g, '');
-    if (!/^(?:[+]?62|0)?8[1-9][0-9]{7,10}$/.test(hp)) return '';
-    return '62' + hp.replace(/^(?:[+]?62|0)/, '');
-  } catch (error) {
-    // Portal tetap dapat digunakan bila kontak perlu dipilih secara manual.
-    console.warn('Kontak sponsor belum dapat dibaca.');
-    return '';
+    const tujuan = kontakWA_(login);
+    if (!tujuan) return null;
+    const { jenis, nama, kunci, target } = tujuan;
+    return { jenis, nama, kunci, akhir: target.slice(-4) };
+  } catch (e) {
+    return null;
   }
+}
+
+// Dipanggil dalam penguncian fitApi. Nomor selalu dibaca ulang dari database.
+function kirimPesertaWA_(user, q) {
+  const kontak = kontakWA_(user.id.slice(4));
+  require_(kontak && kontak.kunci === q.kunci, 'Kontak berubah atau tidak valid. Muat ulang.');
+  const foto = q.task === 1;
+  const slot = foto ? q.slot : 5;
+  const menu = ['Sarapan', 'Camilan pagi', 'Makan siang', 'Camilan sore', 'Makan malam'];
+  require_(Number.isInteger(slot) && slot >= 0 && slot < (foto ? 5 : 6));
+  require_(typeof q.value === 'string' && q.value.length < 4000);
+  const isi = q.value.trim();
+  require_(foto || isi, 'Pertanyaan masih kosong.');
+  const salam = 'Halo ' + kontak.jenis + ', saya ' + user.name;
+  const message = foto
+    ? salam + '. Ini foto ' + menu[slot].toLowerCase() + ' saya untuk hari ke-' +
+      q.day + '.\n' + isi + '\nMohon masukannya, ya.'
+    : salam + ', peserta FIT Challenge hari ke-' + q.day + '.\n' + isi + '\nTerima kasih.';
+  const payload = { target: kontak.target, countryCode: '62', message };
+  if (foto) {
+    require_(typeof q.photo === 'string' && q.photo.length <= 1600000 &&
+      /^\/9j\/[A-Za-z0-9+/]+=*$/.test(q.photo), 'Gunakan foto JPEG yang lebih kecil.');
+    payload.file = Utilities.newBlob(Utilities.base64Decode(q.photo), 'image/jpeg', 'meal.jpg');
+  }
+
+  // Simpan hanya sidik kiriman terakhir per peserta, hari dan kegiatan.
+  const props = PropertiesService.getScriptProperties();
+  const token = (props.getProperty('FONNTE_TOKEN') || '').trim();
+  require_(token, 'Admin belum mengatur Fonnte.');
+  const key = ['WA', user.id, q.day, slot].join(':');
+  const hash = sidikWA_(kontak.kunci + '|' + isi + '|' + (foto ? q.photo : ''));
+  const lama = JSON.parse(props.getProperty(key) || '{}');
+  if (lama.ok && lama.hash === hash) return { diterima: true, ulang: true };
+  require_(!lama.pending, 'Status belum pasti. Minta admin memeriksa riwayat Fonnte.');
+  require_(!lama.waktu || Date.now() - lama.waktu >= 30000, 'Tunggu 30 detik sebelum mengirim lagi.');
+  props.setProperty(key, JSON.stringify({ pending: true, hash }));
+  let hasil;
+  try {
+    const res = UrlFetchApp.fetch('https://api.fonnte.com/send', {
+      method: 'post',
+      headers: { Authorization: token },
+      payload,
+      followRedirects: false,
+      muteHttpExceptions: true
+    });
+    hasil = JSON.parse(res.getContentText());
+    if (hasil.status !== false && (res.getResponseCode() < 200 ||
+        res.getResponseCode() >= 300 || hasil.status !== true)) throw Error();
+  } catch (e) {
+    require_(false, 'Status belum pasti. Minta admin memeriksa riwayat Fonnte.');
+  }
+  if (!hasil.status) {
+    props.setProperty(key, JSON.stringify(lama));
+    require_(false, 'Fonnte menolak pesan. Hubungi admin.');
+  }
+  props.setProperty(key, JSON.stringify({ ok: true, hash, waktu: Date.now() }));
+  return { diterima: true };
 }
 
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
@@ -138,8 +199,14 @@ function execute_(user, request) {
           : null,
       passed: !!cert,
       questions,
-      coach: nomorCoachPeserta_(login)
+      tujuanWA: ringkasanWA_(login)
     };
+  }
+  // Batasi kiriman pada kegiatan dan hari yang sudah dibuka untuk sesi peserta.
+  if (request.op === 'pesanWA') {
+    require_(user.role === 'peserta' && Number.isInteger(day) && day >= 1 && day <= limit);
+    require_(task === 1 || (task === 6 && !data[day]?.done[6]), 'Aktivitas terkunci.');
+    return kirimPesertaWA_(user, request);
   }
   if (request.op === 'photo') {
     const ref = data[day]?.files?.[request.slot];
@@ -200,6 +267,15 @@ function execute_(user, request) {
     progress.intro = value;
     progress.done[0] = value === 3;
   } else {
+    // Hanya kunci pertanyaan yang sudah diterima Fonnte untuk peserta dan hari ini.
+    if (task === 6) {
+      const key = ['WA', id, day, 5].join(':');
+      const bukti = JSON.parse(PropertiesService.getScriptProperties().getProperty(key) || '{}');
+      const kontak = kontakWA_(login);
+      require_(bukti.ok && kontak && typeof value === 'string' &&
+        bukti.hash === sidikWA_(kontak.kunci + '|' + value.trim() + '|'),
+        'Kirim pertanyaan ini ke tujuan yang aktif terlebih dahulu.');
+    }
     applyActivity_(task, track, value, progress, request);
   }
   // Ambil salinan untuk portal sebelum menulis data lengkap ke produksi.

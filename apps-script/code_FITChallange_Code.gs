@@ -1,3 +1,4 @@
+// R67.57 | 1 Januari 2027 | Pisahkan WA Coach dan Sponsor untuk pengiriman peserta.
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 // R67.38 | 23 Desember 2026 | Muat Fit Tracker dulu, menu lainnya saat dibuka.
@@ -214,6 +215,7 @@ function fitApi(request) {
         'dashboard',
         'login',
         'logout',
+        'pesanWA',
         'video',
         'photo',
         'load',

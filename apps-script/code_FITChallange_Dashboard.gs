@@ -1,3 +1,4 @@
+// R67.57 | 1 Januari 2027 | Pisahkan WA Coach dan Sponsor untuk pengiriman peserta.
 // R67.55 | 31 Desember 2026 | Aktivasi UAT khusus admin tanpa pembayaran.
 // R67.54 | 31 Desember 2026 | Validasi kontak sebelum pendaftaran manual dan aktivasi akun baru.
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
@@ -589,7 +590,12 @@ function kelolaDashboard_(user, q) {
     }
     if (can(12))
       db.crm = crm
-        .filter((r) => allowed(norm_(r[26])))
+        .filter((r) => {
+          // Jangan sertakan umpan balik jika ID peserta terikat ke dua sponsor.
+          const id = normalisasiIdPeserta_(r[12]);
+          return allowed(norm_(r[26])) &&
+            (admin || !id || id === '-' || cariSponsor_(id, crm) === uid);
+        })
         .map(/* Mengubah setiap elemen menjadi nilai baru untuk daftar hasil. */ (r, i) => ({
           id: 'c' + i,
           ...kolomDashboard_(
@@ -956,8 +962,9 @@ function verifyOrder_(x, users, refs, actor, uji = false) {
       sponsor[3],
       sponsor[5],
       sponsor[2],
-      sponsor[1],
-      sponsor[3],
+      // Biarkan coach kosong sampai ditunjuk secara terpisah.
+      '',
+      '',
       '',
       owner
     ];
