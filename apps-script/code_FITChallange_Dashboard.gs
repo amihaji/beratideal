@@ -1,3 +1,28 @@
+// R67.58 | 1 Januari 2027 | Sesuaikan kolom sponsor tanpa memindahkan data.
+// Timpa Dashboard.gs dan perbarui deployment yang sama. Tidak perlu setup.
+
+// Terima nama kolom aktif dan nama lama, hanya pada posisi yang dikenal.
+function headerSponsor_(judul) {
+  return ['sponsorid', 'sponsorid64'].includes(norm_(judul));
+}
+
+// Indeks dihitung dari nol. Tolak kolom ganda agar pemilik tidak tertukar.
+function indeksSponsorCRM_(judul) {
+  const posisi = [25, 26].filter((i) => headerSponsor_(judul[i]));
+  require_(posisi.length === 1, 'Periksa SponsorID di Z atau AA pada DATAKONSUMEN.');
+  return posisi[0];
+}
+
+// Samakan posisi di salinan memori saja. Nilai asli spreadsheet tetap utuh.
+function barisCRM_(judul, rows) {
+  const indeks = indeksSponsorCRM_(judul);
+  return rows.map((r) => {
+    const salinan = r.slice();
+    salinan[26] = r[indeks] || '';
+    return salinan;
+  });
+}
+
 // R67.57 | 1 Januari 2027 | Pisahkan WA Coach dan Sponsor untuk pengiriman peserta.
 // R67.55 | 31 Desember 2026 | Aktivasi UAT khusus admin tanpa pembayaran.
 // R67.54 | 31 Desember 2026 | Validasi kontak sebelum pendaftaran manual dan aktivasi akun baru.
@@ -43,7 +68,8 @@ function tabelDashboard_(name) {
 // Mengambil baris data yang akan diproses.
 function barisDashboard_(name) {
   const s = tabelDashboard_(name);
-  return s.getDataRange().getDisplayValues().slice(1);
+  const [judul, ...rows] = s.getDataRange().getDisplayValues();
+  return name === 'DATAKONSUMEN' ? barisCRM_(judul, rows) : rows;
 }
 // Dijalankan pemilik satu kali. Tidak menimpa header yang sudah berisi data.
 // Memasang dashboard.
@@ -59,6 +85,13 @@ function pasangDashboard_() {
   tabelDashboard_('DataWE');
   specs.forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ ([n, c, h]) => {
     const s = tabelDashboard_(n);
+    // Jangan membuat AA jika tabel sudah memakai Z.
+    const judul = s.getDataRange().getDisplayValues()[0];
+    if (n === 'DATAKONSUMEN' && headerSponsor_(judul[25])) {
+      indeksSponsorCRM_(judul);
+      return;
+    }
+    if (h === 'SponsorID64' && headerSponsor_(judul[c - 1])) return;
     if (s.getMaxColumns() < c)
       s.insertColumnsAfter(s.getMaxColumns(), c - s.getMaxColumns());
     const cell = s.getRange(1, c);
@@ -746,16 +779,18 @@ function verifyOrder_(x, users, refs, actor, uji = false) {
     crm = tabelDashboard_('DATAKONSUMEN'),
     us = tabelDashboard_('TabelUser');
   const [h, ...orders] = od.getDataRange().getDisplayValues();
-  const [hc, ...rows] = crm.getDataRange().getDisplayValues();
+  const [hc, ...asli] = crm.getDataRange().getDisplayValues();
+  const posisiCRM = indeksSponsorCRM_(hc);
+  const rows = barisCRM_(hc, asli);
   const hu = us.getRange(1, 1, 1, 9).getDisplayValues()[0];
   require_(
     h[1] === 'No Pesanan' &&
       h[18] === 'Tgl Bayar' &&
       h[20] === 'Status Bayar' &&
-      h[26] === 'SponsorID64' &&
+      headerSponsor_(h[26]) &&
       hc[1] === 'No Pesanan' &&
       hc[12] === 'User ID' &&
-      hc[26] === 'SponsorID64' &&
+      headerSponsor_(hc[posisiCRM]) &&
       hu[0] === 'User ID' &&
       hu[7] === 'Login' &&
       /^fit chall/i.test(hu[8]),
@@ -974,11 +1009,13 @@ function verifyOrder_(x, users, refs, actor, uji = false) {
     );
     // Nilai CRM simulasi selalu nol. Harga katalog di DAFTAR tetap asli.
     if (uji) line[3] = '0';
-    const dest = crm.getRange(crm.getLastRow() + 1, 1, 1, 27);
+    // Hilangkan kolom cadangan hanya untuk susunan Z.
+    if (posisiCRM === 25) line.splice(25, 1);
+    const dest = crm.getRange(crm.getLastRow() + 1, 1, 1, line.length);
     require_(dest.isBlank(), 'Baris CRM berubah.');
     dest.setNumberFormat('@').setValues([line]);
   } else {
-    if (!norm_(prior[26])) crm.getRange(idx, 27).setNumberFormat('@').setValue(owner);
+    if (!norm_(prior[26])) crm.getRange(idx, posisiCRM + 1).setNumberFormat('@').setValue(owner);
     if (!['', '-'].includes(normalisasiIdPeserta_(prior[12]))) require_(normalisasiIdPeserta_(prior[12]) === uid);
     else crm.getRange(idx, 13).setNumberFormat('@').setValue(uid);
   }
@@ -1171,10 +1208,12 @@ function tambahRelasi_(request, users) {
   }
   const s = tabelDashboard_(name);
   const [head, ...existing] = s.getDataRange().getDisplayValues();
+  // Form tambah CRM mengikuti susunan yang sama dengan aktivasi.
+  if (kind === 'crm' && indeksSponsorCRM_(head) === 25) columns.splice(25, 1);
   // Memeriksa data sesuai masukan fungsi.
   const check = (h) => columns.indexOf(h);
   require_(
-    head[columns.length - 1] === 'SponsorID64' &&
+    headerSponsor_(head[columns.length - 1]) &&
       head[check('name')] === 'Nama' &&
       (kind === 'we'
         ? head[40] === 'Rekomendasi'
