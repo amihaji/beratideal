@@ -1,3 +1,41 @@
+ // R67.56 | 1 Januari 2027 | Tujuan WhatsApp mengikuti sponsor di DATAKONSUMEN.
+// Pemasangan: timpa Program.gs di gsFITChallenge dan perbarui deployment aktif.
+// Hanya kembalikan nomor sponsor aktif yang mempunyai izin Coach.
+function nomorCoachPeserta_(login) {
+  try {
+    const peserta = normalisasiIdPeserta_(login);
+    if (!peserta) return '';
+
+    // Identitas sponsor harus tunggal agar pesan tidak salah tujuan.
+    const sponsor = cariSponsor_(peserta, barisDashboard_('DATAKONSUMEN'));
+    if (!sponsor || sponsor === peserta) return '';
+
+    // Baca kolom identitas dan hak akses tanpa mengambil kolom kata sandi.
+    const tabel = tabelDashboard_('TabelUser');
+    const jumlah = tabel.getLastRow() - 1;
+    if (jumlah < 1) return '';
+    const baris = tabel.getRange(2, 1, jumlah, 4).getDisplayValues();
+    const posisi = baris
+      .map((data, indeks) => norm_(data[0]) === sponsor ? indeks : -1)
+      .filter((indeks) => indeks >= 0);
+    if (posisi.length !== 1) return '';
+
+    const indeks = posisi[0];
+    const hak = tabel.getRange(indeks + 2, 6, 1, 15).getDisplayValues()[0];
+    if (!['admin', 'member'].includes(norm_(hak[0]))) return '';
+    if (norm_(hak[2]) !== 'y' || norm_(hak[14]) !== 'y') return '';
+
+    // Terima format Indonesia 08, 8, 628, dan +628.
+    const hp = String(baris[indeks][3] || '').trim().replace(/[ ().-]/g, '');
+    if (!/^(?:[+]?62|0)?8[1-9][0-9]{7,10}$/.test(hp)) return '';
+    return '62' + hp.replace(/^(?:[+]?62|0)/, '');
+  } catch (error) {
+    // Portal tetap dapat digunakan bila kontak perlu dipilih secara manual.
+    console.warn('Kontak sponsor belum dapat dibaca.');
+    return '';
+  }
+}
+
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
 /*======================================================================
@@ -100,7 +138,7 @@ function execute_(user, request) {
           : null,
       passed: !!cert,
       questions,
-      coach: PropertiesService.getScriptProperties().getProperty('COACH') || ''
+      coach: nomorCoachPeserta_(login)
     };
   }
   if (request.op === 'photo') {

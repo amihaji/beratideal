@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- R67.56 | 1 Januari 2027 | Tonton video sebelum menyelesaikan materi baru. -->
+<!-- Timpa prog10hari.html di folder utama website lalu push ke GitHub. -->
 <!-- R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca. --><html lang=id><head>
 <!-- R67.49 | Tampilkan pilihan pemulihan hanya bila kelas gagal dimuat. -->
 <!-- R67.48 | Tampilan dan logika kelas peserta dalam satu halaman. -->
@@ -18234,7 +18236,60 @@ let day = 0,
   homeY = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Mengelola advance Intro berdasarkan i.
+// Periksa seluruh rentang yang diputar, termasuk setelah peserta menggeser waktu.
+function videoSudahLengkap(video) {
+  if (!Number.isFinite(video.duration) || video.duration <= 0) return false;
+  const rentang = video.played;
+  let total = 0;
+  for (let i = 0; i < rentang.length; i++) {
+    total += rentang.end(i) - rentang.start(i);
+  }
+  // Toleransi kecil untuk pembulatan waktu pada dekoder browser.
+  return total >= video.duration - Math.min(0.25, video.duration * 0.01);
+}
+
+// Kunci tombol pada panel yang sedang ditampilkan sampai semua videonya selesai.
+function siapkanVideoWajib(panel, jumlah) {
+  const tombol = panel.querySelector('button[data-lanjut-video]');
+  if (!tombol) return;
+  const pesan = document.createElement('p');
+  pesan.setAttribute('role', 'status');
+  tombol.before(pesan);
+  tombol.disabled = jumlah > 0;
+  if (!jumlah) return;
+  pesan.textContent = 'Tonton video sampai selesai untuk melanjutkan.';
+  const selesai = new Set();
+
+  // Setiap pemutar dihitung satu kali meskipun video diputar berulang.
+  tombol.catatVideo = (video) => {
+    if (!tombol.isConnected || !panel.contains(video)) return;
+    if (!videoSudahLengkap(video)) {
+      if (!selesai.has(video)) {
+        pesan.textContent = 'Ada bagian yang terlewat. Putar kembali bagian tersebut hingga akhir.';
+      }
+      return;
+    }
+    selesai.add(video);
+    tombol.disabled = selesai.size < jumlah;
+    pesan.textContent = selesai.size + ' dari ' + jumlah + ' video selesai.';
+  };
+}
+
+// Pasang pemeriksaan hanya pada video materi dan perkenalan yang belum selesai.
+function pantauVideoKelas(video, panel) {
+  const tombol = panel?.querySelector('button[data-lanjut-video]');
+  if (!tombol) return;
+  video.addEventListener('ended', () => tombol.catatVideo?.(video));
+}
+
+// Cegah proses lanjut jika tombol belum tersedia atau masih terkunci.
+function bolehLanjutVideo() {
+  const tombol = document.querySelector('#inlineBox button[data-lanjut-video]');
+  return Boolean(tombol && !tombol.disabled);
+}
+
 async function advanceIntro(i) {
+  if (i === introStep && !bolehLanjutVideo()) return;
   if (day !== -1 || i !== selection || i > introStep) return;
   if (
     i === introStep &&
@@ -18559,6 +18614,8 @@ function mealView() {
       input.onchange = async () => {
         const file = input.files[0];
         if (!file) return;
+        // Izinkan memilih ulang berkas yang sama setelah kesalahan pembacaan.
+        input.value = '';
         const url = URL.createObjectURL(file),
           pic = new Image();
         pic.src = url;
@@ -19381,7 +19438,7 @@ function pickTask(i) {
       h += '<span class=tag>Perkenalan · Video ' + (i + 1) + ' dari 3</span>';
       h +=
         videoCover('intro' + (i + 1)) + '<small>Video contoh dari paket kelas.</small>';
-      h += `<button class=action onclick="advanceIntro(${i})">${i === 2 ? 'Selesai Perkenalan' : 'Video berikutnya'}</button>`;
+      h += `<button class=action ${i === introStep ? "data-lanjut-video disabled" : ""} onclick="advanceIntro(${i})">${i === 2 ? 'Selesai Perkenalan' : 'Video berikutnya'}</button>`;
     } else
       h +=
         '<p>Perkenalan selesai. Anda dapat menonton ulang atau melanjutkan ke Hari 1.</p><button class=action onclick="visit(1)">Buka Hari 1</button>';
@@ -19454,6 +19511,7 @@ function pickTask(i) {
     if (i !== 7)
       h +=
         '<button class=action onclick="markTask()" ' +
+        (i === 0 && !p[i] ? 'data-lanjut-video disabled ' : '') +
         (p[i] ? 'disabled' : '') +
         '>' +
         icons('check') +
@@ -19461,6 +19519,7 @@ function pickTask(i) {
         '</button>';
   }
   box.innerHTML = h;
+  if (day === -1 && i === introStep && i < 3) siapkanVideoWajib(box, 1);
   if (day === -2 && i === 1) {
     const manual = $('#panduanKelas');
     setupPages(manual, halamanPanduan, { page: 0 }, 0, 'penggunaan aplikasi');
@@ -19518,6 +19577,7 @@ async function runVideo(b) {
       msg('Video belum dapat diputar. Ketuk Putar untuk mencoba lagi.');
     };
     b.replaceWith(v);
+    pantauVideoKelas(v, v.closest('#inlineBox'));
     v.play().catch(() => {});
   } catch (e) {
     b.disabled = false;
@@ -19585,6 +19645,7 @@ function cancelDay() {
 }
 // Mengelola mark Task pada halaman peserta.
 async function markTask() {
+  if (selection === 0 && !bolehLanjutVideo()) return;
   if (
     selection === 7 &&
     (stats[day][7] || day > limit || !$('#dayConfirm') || $('#dayConfirm').hidden)
@@ -20754,6 +20815,9 @@ function pasangFiturKelas() {
     if (!region.isConnected) return;
     region.replaceChildren();
     const rows = daftarMateri.filter((x) => x.day === d);
+    // Tanpa video terbit, gunakan pemutar bawaan yang terlihat di panel.
+    const jumlahVideo = rows.filter((x) => x.type === 'Video').length;
+    siapkanVideoWajib(panel, jumlahVideo || Number(anchor.matches('.player')));
     if (rows.some((x) => x.type === 'Video') && anchor.matches('.player')) {
       if (anchor.nextElementSibling?.tagName === 'SMALL')
         anchor.nextElementSibling.remove();
@@ -20800,6 +20864,14 @@ function pasangFiturKelas() {
           else {
             viewer.controls = true;
             viewer.playsInline = true;
+            pantauVideoKelas(viewer, panel);
+            // Izinkan pemuatan ulang bila format berkas gagal diputar.
+            viewer.onerror = () => {
+              if (!viewer.isConnected) return;
+              body.textContent = 'Video gagal diputar. Silakan coba lagi.';
+              trigger.hidden = false;
+              trigger.disabled = false;
+            };
           }
           viewer.src = url;
           body.replaceChildren(viewer);
@@ -21693,6 +21765,9 @@ function pasangFiturKelas() {
       'display:block;overflow:auto;max-width:100%;background:white;border-radius:8px';
     pic.style.cssText =
       'display:block;width:100%;max-width:none;height:auto;margin:0 auto';
+    // Sisakan ruang sebelum panduan dimuat agar posisi tombol unggah tetap stabil.
+    pic.width = 952;
+    pic.height = 1252;
     frame.append(pic);
     let index = d - start;
     // Menampilkan data sesuai masukan fungsi.
@@ -21860,6 +21935,7 @@ function pasangFiturKelas() {
         retry('Video gagal dimuat.');
       };
       button.replaceWith(v);
+      pantauVideoKelas(v, v.closest('#inlineBox'));
       cleanup.observe(document.body, { subtree: true, childList: true });
       const note = v.parentElement.nextElementSibling;
       if (note?.tagName === 'SMALL')
