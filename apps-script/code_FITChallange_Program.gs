@@ -1,3 +1,81 @@
+// R67.59 | 2 Januari 2027 | Diagnostik Fonnte dari editor gsFITChallenge.
+// Jalankan periksaFonnte sebagai pemilik. Tidak mengirim WA atau mengubah data.
+// Token, nomor, foto, isi pesan dan respons mentah tidak dicetak ke log.
+function periksaFonnte() {
+  const properti = PropertiesService.getScriptProperties();
+  const token = (properti.getProperty('FONNTE_TOKEN') || '').trim();
+
+  // Periksa penanda lokal untuk sarapan hari pertama akun uji saja.
+  const kunci = 'WA:r32.testabdullah:1:0';
+  const data = properti.getProperty(kunci);
+  let status = 'tidak ada penanda';
+  if (data) {
+    try {
+      const catatan = JSON.parse(data);
+      if (catatan.pending) status = 'pending, jangan kirim ulang';
+      else if (catatan.ok) status = 'permintaan diterima API';
+      else status = 'belum ada konfirmasi';
+    } catch (error) {
+      status = 'format penanda tidak dikenali';
+    }
+  }
+  console.log('Sarapan UAT hari pertama: ' + status);
+  if (!token) {
+    console.log('FONNTE_TOKEN kosong di proyek ini.');
+    return;
+  }
+
+  // Hanya minta profil perangkat. Tidak menggunakan endpoint pengiriman.
+  let respons;
+  try {
+    respons = UrlFetchApp.fetch('https://api.fonnte.com/device', {
+      method: 'post',
+      headers: { Authorization: token },
+      followRedirects: false,
+      muteHttpExceptions: true
+    });
+  } catch (error) {
+    const detail = String(error.message || '');
+    if (/permission|authorization|scope|izin|otorisasi/i.test(detail)) {
+      console.log('Periksa izin UrlFetchApp dan scope script.external_request.');
+    } else if (/quota|too many|limit exceeded/i.test(detail)) {
+      console.log('Batas pemakaian Apps Script tercapai.');
+    } else {
+      console.log('Tidak memperoleh respons HTTP dari API perangkat.');
+    }
+    return;
+  }
+
+  // Pisahkan gangguan HTTP dari respons API yang tidak dapat dibaca.
+  const kode = respons.getResponseCode();
+  console.log('Profil perangkat HTTP ' + kode);
+  if (kode < 200 || kode >= 300) return;
+  let profil;
+  try {
+    profil = JSON.parse(respons.getContentText());
+  } catch (error) {
+    console.log('Respons API bukan JSON yang valid.');
+    return;
+  }
+  if (profil && profil.status === false) {
+    console.log('Profil ditolak. Periksa token perangkat di Fonnte.');
+    return;
+  }
+  if (!profil || profil.status !== true) {
+    console.log('Struktur respons profil tidak dikenali.');
+    return;
+  }
+
+  // Batasi keluaran ke informasi operasional yang dibutuhkan untuk UAT.
+  const koneksi = ['connect', 'disconnect'].includes(profil.device_status)
+    ? profil.device_status
+    : 'tidak diketahui';
+  const kuota = String(profil.quota ?? '');
+  console.log('Status perangkat: ' + koneksi);
+  console.log('Kuota: ' + (/^[0-9]+$/.test(kuota) ? kuota : 'lihat dashboard Fonnte'));
+  console.log('Profil terbaca. Cocokkan pengiriman lama di Message History.');
+}
+
 // R67.57 | 1 Januari 2027 | WhatsApp peserta melalui Fonnte.
 // Simpan FONNTE_TOKEN di Script Properties. Jangan menuliskannya di website.
 
