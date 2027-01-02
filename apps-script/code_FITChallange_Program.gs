@@ -1,3 +1,70 @@
+// R67.61 | 2 Januari 2027 | Tautan foto privat untuk Fonnte Free.
+// Bersihkan hanya keterangan perhitungan otomatis dari salinan pesan.
+function isiMealWA_(teks) {
+  return teks.split(/\r?\n/)
+    .map(baris => baris.trim().replace(/(?:^|\s*·\s*)\d+ entri belum dihitung$/i, '').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+// Tentukan akun tujuan. Nomor saja tidak cukup karena bisa dipakai beberapa akun.
+function penerimaMealWA_(kontak) {
+  const baris = barisDashboard_('TabelUser');
+  const nama = norm_(kontak.nama).replace(/\s+/g, ' ');
+  const cocok = baris.filter(r => {
+    const hp = String(r[3] || '').trim().replace(/[ ().-]/g, '');
+    const nomor = '62' + hp.replace(/^(?:[+]?62|0)/, '');
+    if (nomor !== kontak.target || norm_(r[7]) !== 'y') return false;
+    if (!['member', 'admin'].includes(norm_(r[5]))) return false;
+    if (kontak.jenis === 'Sponsor') return norm_(r[0]) === kontak.pemilik;
+    return nama && norm_(r[1]).replace(/\s+/g, ' ') === nama;
+  });
+  require_(cocok.length === 1 && norm_(cocok[0][0]),
+    'Periksa nama dan nomor WA akun penerima. Foto belum dibagikan.');
+  return norm_(cocok[0][0]);
+}
+
+// Hanya gunakan ID dari progres server. Untuk draf, simpan JPEG di folder kelas.
+function fotoMealWA_(user, q, hari, props) {
+  const ref = hari?.files?.[q.slot];
+  if (ref) {
+    const file = DriveApp.getFileById(ref);
+    if (hari.legacy) fotoRiwayat_(file, user.id.slice(4), q.day, q.slot);
+    require_(!file.isTrashed() && file.getMimeType() === 'image/jpeg',
+      'Foto tersimpan tidak tersedia.');
+    return file;
+  }
+  require_(typeof q.photo === 'string' && q.photo.length <= 1600000 &&
+    /^\/9j\/[A-Za-z0-9+/]+=*$/.test(q.photo), 'Periksa foto JPEG.');
+  const folder = DriveApp.getFolderById(props.getProperty('FILES32'));
+  const bytes = Utilities.base64Decode(q.photo);
+  require_((bytes[bytes.length - 2] & 255) === 255 &&
+    (bytes[bytes.length - 1] & 255) === 217, 'Foto belum lengkap.');
+  const blob = Utilities.newBlob(bytes, 'image/jpeg', Utilities.getUuid() + '.jpg');
+  return folder.createFile(blob);
+}
+
+// Baca satu file setelah login. Periksa kembali penugasan dan nomor saat tautan dibuka.
+function lihatFotoMealWA_(user, kode) {
+  const gagal = 'Tautan sudah diganti atau akun ini tidak berhak melihat foto.';
+  require_(['admin', 'member'].includes(user.role) &&
+    typeof kode === 'string' && /^[a-f0-9]{64}$/.test(kode), gagal);
+  const props = PropertiesService.getScriptProperties();
+  const info = JSON.parse(props.getProperty('FotoWA:' + kode.slice(0, 32)) || '{}');
+  require_(info.kode === kode && (info.ok || info.pending) &&
+    info.penerima === norm_(user.userId), gagal);
+  const kontak = kontakWA_(info.login);
+  require_(kontak && kontak.kunci === info.kontak &&
+    penerimaMealWA_(kontak) === info.penerima, gagal);
+  const file = DriveApp.getFileById(info.file);
+  require_(!file.isTrashed() && file.getMimeType() === 'image/jpeg', 'Foto tidak tersedia.');
+  return {
+    ok: true,
+    judul: info.judul,
+    foto: Utilities.base64Encode(file.getBlob().getBytes())
+  };
+}
+
 // R67.59 | 2 Januari 2027 | Diagnostik Fonnte dari editor gsFITChallenge.
 // Jalankan periksaFonnte sebagai pemilik. Tidak mengirim WA atau mengubah data.
 // Token, nomor, foto, isi pesan dan respons mentah tidak dicetak ke log.
@@ -109,7 +176,7 @@ function kontakWA_(login) {
   const jenis = utama ? 'Coach' : 'Sponsor';
   const nama = String(r[utama ? 23 : 19] || '').trim();
   const kunci = sidikWA_([id, jenis, nama, target].join('|'));
-  return { target, jenis, nama, kunci };
+  return { target, jenis, nama, kunci, pemilik: norm_(r[26]) };
 }
 
 // Portal cukup menampilkan empat angka terakhir. Gangguan kontak tidak memblokir login.
@@ -125,7 +192,7 @@ function ringkasanWA_(login) {
 }
 
 // Dipanggil dalam penguncian fitApi. Nomor selalu dibaca ulang dari database.
-function kirimPesertaWA_(user, q) {
+function kirimPesertaWA_(user, q, hari) {
   const kontak = kontakWA_(user.id.slice(4));
   require_(kontak && kontak.kunci === q.kunci, 'Kontak berubah atau tidak valid. Muat ulang.');
   const foto = q.task === 1;
@@ -136,28 +203,55 @@ function kirimPesertaWA_(user, q) {
   const isi = q.value.trim();
   require_(foto || isi, 'Pertanyaan masih kosong.');
   const salam = 'Halo ' + kontak.jenis + ', saya ' + user.name;
-  const message = foto
-    ? salam + '. Ini foto ' + menu[slot].toLowerCase() + ' saya untuk hari ke-' +
-      q.day + '.\n' + isi + '\nMohon masukannya, ya.'
-    : salam + ', peserta FIT Challenge hari ke-' + q.day + '.\n' + isi + '\nTerima kasih.';
-  const payload = { target: kontak.target, countryCode: '62', message };
-  if (foto) {
-    require_(typeof q.photo === 'string' && q.photo.length <= 1600000 &&
-      /^\/9j\/[A-Za-z0-9+/]+=*$/.test(q.photo), 'Gunakan foto JPEG yang lebih kecil.');
-    payload.file = Utilities.newBlob(Utilities.base64Decode(q.photo), 'image/jpeg', 'meal.jpg');
-  }
-
-  // Simpan hanya sidik kiriman terakhir per peserta, hari dan kegiatan.
   const props = PropertiesService.getScriptProperties();
   const token = (props.getProperty('FONNTE_TOKEN') || '').trim();
   require_(token, 'Admin belum mengatur Fonnte.');
-  const key = ['WA', user.id, q.day, slot].join(':');
-  const hash = sidikWA_(kontak.kunci + '|' + isi + '|' + (foto ? q.photo : ''));
-  const lama = JSON.parse(props.getProperty(key) || '{}');
-  if (lama.ok && lama.hash === hash) return { diterima: true, ulang: true };
-  require_(!lama.pending, 'Status belum pasti. Minta admin memeriksa riwayat Fonnte.');
-  require_(!lama.waktu || Date.now() - lama.waktu >= 30000, 'Tunggu 30 detik sebelum mengirim lagi.');
-  props.setProperty(key, JSON.stringify({ pending: true, hash }));
+  const awal = ['WA', user.id, q.day, slot].join(':');
+  const lama = JSON.parse(props.getProperty(awal) || '{}');
+  const tunggu = 'Status belum pasti. Minta admin memeriksa riwayat Fonnte.';
+  require_(!lama.pending, tunggu);
+
+  // Satu catatan per waktu makan. Jangan membuka kembali kiriman lama yang pending.
+  const indeks = foto ? sidikWA_(awal).split('').map(
+    huruf => huruf.charCodeAt(0).toString(16).padStart(2, '0')
+  ).join('').slice(0, 32) : '';
+  const key = foto ? 'FotoWA:' + indeks : awal;
+  const sebelumnya = foto ? JSON.parse(props.getProperty(key) || '{}') : lama;
+  require_(!sebelumnya.pending, tunggu);
+  const penerima = foto ? penerimaMealWA_(kontak) : '';
+  const catatan = foto ? isiMealWA_(isi) : isi;
+  const sumber = hari?.files?.[slot] || q.photo || '';
+  const hash = sidikWA_(kontak.kunci + '|' + catatan + '|' +
+    (foto ? penerima + '|' + sumber : ''));
+  if (sebelumnya.ok && sebelumnya.hash === hash) return { diterima: true, ulang: true };
+  require_(!sebelumnya.waktu || Date.now() - sebelumnya.waktu >= 30000,
+    'Tunggu 30 detik sebelum mengirim lagi.');
+
+  const bukti = { hash, pending: true };
+  let message = salam + ', peserta FIT Challenge hari ke-' + q.day + '.\n' + isi + '\nTerima kasih.';
+  if (foto) {
+    require_(catatan, 'Lengkapi catatan makanan.');
+    const file = fotoMealWA_(user, q, hari, props);
+    const kode = indeks + Utilities.getUuid().replace(/-/g, '');
+    const judul = menu[slot] + ' | Hari ke-' + q.day;
+    Object.assign(bukti, {
+      kode, judul, penerima, login: user.id.slice(4), kontak: kontak.kunci, file: file.getId()
+    });
+    // URL hanya ada di badan teks. Baris kosong memisahkan menu, penutup dan tautan.
+    message = [
+      'Halo ' + kontak.jenis + ', saya ' + user.name + '.',
+      '',
+      '*FIT Challenge | ' + judul + '*',
+      catatan,
+      '',
+      'Mohon masukannya, ya. Terima kasih.',
+      '',
+      '*Lihat foto ' + menu[slot].toLowerCase() + '*',
+      'https://www.beratidealku.com/loginBeratideal.html#foto=' + kode
+    ].join('\n');
+  }
+  const payload = { target: kontak.target, countryCode: '62', message };
+  props.setProperty(key, JSON.stringify(bukti));
   let hasil;
   try {
     const res = UrlFetchApp.fetch('https://api.fonnte.com/send', {
@@ -174,10 +268,10 @@ function kirimPesertaWA_(user, q) {
     require_(false, 'Status belum pasti. Minta admin memeriksa riwayat Fonnte.');
   }
   if (!hasil.status) {
-    props.setProperty(key, JSON.stringify(lama));
+    props.setProperty(key, JSON.stringify(sebelumnya));
     require_(false, 'Fonnte menolak pesan. Hubungi admin.');
   }
-  props.setProperty(key, JSON.stringify({ ok: true, hash, waktu: Date.now() }));
+  props.setProperty(key, JSON.stringify({ ...bukti, pending: false, ok: true, waktu: Date.now() }));
   return { diterima: true };
 }
 
@@ -290,7 +384,7 @@ function execute_(user, request) {
   if (request.op === 'pesanWA') {
     require_(user.role === 'peserta' && Number.isInteger(day) && day >= 1 && day <= limit);
     require_(task === 1 || (task === 6 && !data[day]?.done[6]), 'Aktivitas terkunci.');
-    return kirimPesertaWA_(user, request);
+    return kirimPesertaWA_(user, request, data[day]);
   }
   if (request.op === 'photo') {
     const ref = data[day]?.files?.[request.slot];

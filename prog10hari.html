@@ -15145,6 +15145,8 @@ html {
 }
 
 #inlineBox .waform .bubble {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   padding: 10px;
   border-radius: 10px;
   background: #fff
@@ -18590,10 +18592,25 @@ function mealView() {
       function draw() {
         form.innerHTML = `<div class=between><strong>Draf WhatsApp</strong><button class=dismiss aria-label="Tutup pratinjau WA">${icons('close')}</button></div>
  <p>Tujuan · Coach atau sponsor</p><div class=waLayout><img alt="Foto ${schedule[i][0]}" src="${file.url}"><div class=waCopy>
- <p class=bubble>Halo ${escapeTeksKelas(tujuanWA?.jenis || "Coach")}, saya ${escapeTeksKelas(namaPeserta)}. Ini foto ${schedule[i][0].toLowerCase()} saya untuk hari ke-${d}.<span class=wafood></span>Mohon masukannya, ya.</p>
-<button class=mwa>Kirim foto via WA</button>
-</div></div><small>Foto dan catatan dikirim setelah konfirmasi.</small>`;
-        form.querySelector('.wafood').textContent = notes[i].trim();
+ <p class=bubble></p>
+<button class=mwa>Kirim tautan via WA</button>
+</div></div><small>Foto tersimpan di Drive. Penerima perlu masuk ke Beratidealku untuk membukanya.</small>`;
+        // R67.61 | Pratinjau pesan tanpa status kalkulasi internal.
+        const isi = notes[i].split(/\r?\n/)
+          .map(baris => baris.trim().replace(/(?:^|\s*·\s*)\d+ entri belum dihitung$/i, '').trim())
+          .filter(Boolean)
+          .join('\n');
+        form.querySelector('.bubble').textContent = [
+          'Halo ' + (tujuanWA?.jenis || 'Coach') + ', saya ' + namaPeserta + '.',
+          '',
+          'FIT Challenge | ' + schedule[i][0] + ' | Hari ke-' + d,
+          isi,
+          '',
+          'Mohon masukannya, ya. Terima kasih.',
+          '',
+          'Lihat foto ' + schedule[i][0].toLowerCase(),
+          '[Tautan foto otomatis]'
+        ].join('\n');
         form.querySelector('.dismiss').onclick = () => {
           form.remove();
           wa.focus();
@@ -21021,7 +21038,7 @@ function pasangFiturKelas() {
   kirimWhatsApp = function (opsi, after) {
     if (!tujuanWA) return msg('Tujuan WA belum valid. Hubungi admin.');
     const { jenis, nama, akhir, kunci } = tujuanWA;
-    const isi = opsi.url ? 'foto dan catatan makanan' : 'pertanyaan';
+    const isi = opsi.task === 1 ? 'catatan makanan dan tautan foto' : 'pertanyaan';
     tanyaE(
       'Kirim WhatsApp?',
       'Kirim ' + isi + ' melalui Fonnte ke ' + jenis + ' ' + nama + ' (****' + akhir + ')?',
@@ -21029,7 +21046,9 @@ function pasangFiturKelas() {
       () => jalankanAksiPeserta(async () => {
         if (window.MODE_UJI_KELAS) return msg('Pengiriman dimatikan dalam simulasi.');
         const { url, ...data } = opsi;
-        if (url) data.photo = await kompresFoto(url);
+        if (data.task === 1 && !remote[data.day]?.files?.[data.slot]) {
+          data.photo = await kompresFoto(url);
+        }
         const hasil = await apiPeserta('pesanWA', { ...data, kunci });
         if (!hasil.diterima) throw Error('Pengiriman belum terkonfirmasi.');
         after();

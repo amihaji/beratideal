@@ -224,6 +224,11 @@ a {
   font-size: 14px;
 }
 
+    /* R67.61 | Tampilan foto setelah login penerima. */
+    [hidden] { display: none !important; }
+    #fotoMeal { padding: 20px; text-align: center; }
+    #fotoMeal img { width: 100%; height: auto; max-height: 62vh; object-fit: contain; }
+    #fotoMeal a { display: block; margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -242,6 +247,12 @@ a {
       <button id="masuk" type="submit" disabled>Masuk</button>
       <a href="./index.html">← Kembali ke beranda</a>
     </form>
+    <section id="fotoMeal" hidden aria-live="polite">
+      <h1>Foto Meal Plan</h1>
+      <img hidden alt="Foto makanan">
+      <a href="./formDashboard.html">Buka dashboard</a>
+      <a href="" id="gantiAkunFoto">Masuk dengan akun lain</a>
+    </section>
     <footer>Powered by<img src="images/logo-beratidealku.png" alt="Beratidealku" width="199" height="38">
     </footer>
   </main>
@@ -258,6 +269,50 @@ document.getElementById('configError').hidden = ready;
 const pwd = document.getElementById('pass'),
   submitBtn = document.getElementById('masuk'),
   errorBox = document.getElementById('configError');
+// R67.61 | 2 Januari 2027 | Buka foto privat lewat formulir login yang sama.
+const kodeMeal = /^#foto=([a-f0-9]{64})$/.exec(location.hash)?.[1];
+if (kodeMeal) {
+  document.querySelector('h1').textContent = 'Masuk untuk melihat foto';
+}
+
+// Minta satu gambar setelah autentikasi. Server memeriksa akun dan penugasan terbaru.
+async function bukaFotoMeal(token) {
+  const panel = document.getElementById('fotoMeal');
+  const judul = panel.querySelector('h1');
+  const gambar = panel.querySelector('img');
+  form.hidden = true;
+  panel.hidden = false;
+  judul.textContent = 'Memuat foto…';
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ client: 'web36', op: 'fotoMealWA', token, kode: kodeMeal }),
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(60000)
+    });
+    const data = await response.json();
+    if (!data.ok || !data.foto) {
+      judul.textContent = 'Foto tidak tersedia untuk akun ini.';
+      return;
+    }
+    gambar.src = 'data:image/jpeg;base64,' + data.foto;
+    await gambar.decode();
+    gambar.alt = data.judul;
+    judul.textContent = data.judul;
+    gambar.hidden = false;
+  } catch {
+    judul.textContent = 'Foto belum dapat dimuat. Buka kembali tautan dari WhatsApp.';
+  }
+}
+
+// Kembalikan pengguna ke login tanpa kehilangan kode foto.
+document.getElementById('gantiAkunFoto').onclick = (event) => {
+  event.preventDefault();
+  sessionStorage.removeItem('dash64');
+  location.reload();
+};
 // Mengatur ulang login.
 function resetLogin() {
   pwd.value = '';
@@ -334,6 +389,7 @@ form.onsubmit = async (event) => {
       sessionStorage.removeItem('fitPeserta');
       sessionStorage.removeItem('fitSponsor');
       sessionStorage.setItem('dash64', result.token);
+      if (kodeMeal) return await bukaFotoMeal(result.token);
       location.replace('./formDashboard.html');
       return;
     }

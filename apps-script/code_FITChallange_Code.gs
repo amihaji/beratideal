@@ -215,6 +215,7 @@ function fitApi(request) {
         'dashboard',
         'login',
         'logout',
+        'fotoMealWA',
         'pesanWA',
         'video',
         'photo',
@@ -248,6 +249,8 @@ function fitApi(request) {
       user && session.role === user.role && session.id === user.id,
       'Sesi berakhir. Masuk kembali.'
     );
+    // R67.61 | Hanya penerima yang sudah login dapat membuka foto WA.
+    if (request.op === 'fotoMealWA') return lihatFotoMealWA_(user, request.kode);
     if (request.op === 'publish6716') return terbitkanMateriKuis_(user, request);
     if (request.op === 'manage64') {
       tahap = 'D03 Dashboard.gs';
