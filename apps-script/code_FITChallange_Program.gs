@@ -25,6 +25,12 @@ function periksaFonnte() {
     return;
   }
 
+  // R67.60 | 2 Januari 2027 | Minta izin sebelum mengakses API dari editor.
+  // Letakkan di luar try agar dialog persetujuan Google tidak tertutup oleh catch.
+  ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, [
+    'https://www.googleapis.com/auth/script.external_request'
+  ]);
+
   // Hanya minta profil perangkat. Tidak menggunakan endpoint pengiriman.
   let respons;
   try {
