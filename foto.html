@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
+  <!-- R67.64 | Balas Peserta. Nomor tidak dimuat oleh akses foto publik. -->
   <!-- R67.63 | Hanya kode di fragmen yang dikirim langsung ke layanan foto. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,6 +52,19 @@
       cursor: zoom-out;
     }
     .besar img { height: 90%; object-fit: contain; }
+    #balas {
+      display: block;
+      margin-top: 20px;
+      background: #086447;
+      border-radius: 12px;
+      padding: 13px;
+      text-align: center;
+      color: white;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    #balas[hidden] { display: none; }
+    #infoBalas { display: block; text-align: center; margin-top: 8px; }
     footer { text-align: center; margin-top: 20px; font-size: 13px; color: #516a7d; }
     @media(max-width:600px) { main { margin: 12px; } }
   </style>
@@ -66,6 +80,8 @@
         <img alt="Foto makanan peserta">
         <span>Ketuk untuk memperbesar</span>
       </button>
+      <a id="balas" hidden rel="noopener noreferrer">Balas Peserta</a>
+      <small id="infoBalas" role="status"></small>
     </article>
     <footer>Beratidealku</footer>
   </main>
@@ -84,6 +100,43 @@
     document.onkeydown = event => {
       if (event.key === 'Escape') perbesar(false);
     };
+
+    // Foto tetap bisa dibuka tanpa sesi. Akses nomor diperiksa terpisah.
+    async function siapkanBalasan(kode) {
+      const aksi = document.getElementById('balas');
+      const info = document.getElementById('infoBalas');
+      aksi.href = './loginBeratideal.html#balas=' + kode;
+      aksi.hidden = false;
+      info.textContent = 'Masuk sebagai penerima pesan untuk membalas.';
+      try {
+        const token = sessionStorage.getItem('dash64');
+        if (!token) return;
+        info.textContent = 'Memeriksa akun penerima…';
+        const respons = await fetch(URL_loginBeratideal, {
+          method: 'POST',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: AbortSignal.timeout(30000),
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ client: 'web36', op: 'balasMeal', token, kode })
+        });
+        const data = await respons.json();
+        if (!data.ok) {
+          info.textContent = 'Masuk kembali dengan akun penerima pesan.';
+          return;
+        }
+        if (!/^https:\/\/wa\.me\/628[1-9]\d{7,10}$/.test(data.balas)) {
+          aksi.hidden = true;
+          info.textContent = 'Nomor WhatsApp peserta belum tersedia atau tidak valid.';
+          return;
+        }
+        aksi.href = data.balas;
+        aksi.target = '_blank';
+        info.textContent = 'Buka WhatsApp, lalu tulis dan kirim balasan Anda.';
+      } catch (err) {
+        info.textContent = 'Akses balasan belum dapat diperiksa. Silakan masuk kembali.';
+      }
+    }
 
     // Abaikan kode rusak. Tampilkan data sebagai teks biasa.
     async function tampilFoto() {
@@ -114,6 +167,7 @@
         document.getElementById('nama').textContent = data.nama;
         document.getElementById('catatan').textContent = data.catatan;
         document.querySelector('article').hidden = false;
+        siapkanBalasan(kode);
       } catch (err) {
         judul.textContent = 'Foto belum dapat dibuka. Coba muat ulang.';
       }

@@ -2,6 +2,7 @@
 <!-- R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca. -->
 <html lang="id">
 <head>
+  <!-- R67.64 | Balas Peserta. Nomor tidak dimuat oleh akses foto publik. -->
   <!-- R67.48 | Login bersama. Kelas peserta tersedia di prog10hari.html. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -270,6 +271,11 @@ const pwd = document.getElementById('pass'),
   submitBtn = document.getElementById('masuk'),
   errorBox = document.getElementById('configError');
 // R67.61 | 2 Januari 2027 | Buka foto privat lewat formulir login yang sama.
+// Kembali ke foto setelah Coach masuk melalui tombol Balas Peserta.
+const kodeBalas = /^#balas=([a-f0-9]{64})$/.exec(location.hash)?.[1];
+if (kodeBalas) {
+  document.querySelector('h1').textContent = 'Masuk untuk membalas peserta';
+}
 const kodeMeal = /^#foto=([a-f0-9]{64})$/.exec(location.hash)?.[1];
 if (kodeMeal) {
   document.querySelector('h1').textContent = 'Masuk untuk melihat foto';
@@ -389,6 +395,10 @@ form.onsubmit = async (event) => {
       sessionStorage.removeItem('fitPeserta');
       sessionStorage.removeItem('fitSponsor');
       sessionStorage.setItem('dash64', result.token);
+      if (kodeBalas) {
+        location.replace('./foto.html#foto=' + kodeBalas);
+        return;
+      }
       if (kodeMeal) return await bukaFotoMeal(result.token);
       location.replace('./formDashboard.html');
       return;

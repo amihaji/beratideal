@@ -2,6 +2,7 @@
 <!-- R67.56 | 1 Januari 2027 | Tonton video sebelum menyelesaikan materi baru. -->
 <!-- Timpa prog10hari.html di folder utama website lalu push ke GitHub. -->
 <!-- R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca. --><html lang=id><head>
+  <!-- R67.64 | Balas Peserta. Nomor tidak dimuat oleh akses foto publik. -->
 <!-- R67.49 | Tampilkan pilihan pemulihan hanya bila kelas gagal dimuat. -->
 <!-- R67.48 | Tampilan dan logika kelas peserta dalam satu halaman. -->
 <meta name="referrer" content="no-referrer"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>FIT Challenge | Program 10 Hari</title><style>
@@ -18609,7 +18610,8 @@ function mealView() {
           'Mohon masukannya, ya. Terima kasih.',
           '',
           'Lihat foto ' + schedule[i][0].toLowerCase(),
-          '[Tautan foto otomatis]'
+          '[Tautan foto otomatis]',
+          ...(tujuanWA?.bisaBalas ? ['', 'Balas Peserta', '[Tautan WhatsApp otomatis]'] : [])
         ].join('\n');
         form.querySelector('.dismiss').onclick = () => {
           form.remove();
@@ -21041,7 +21043,10 @@ function pasangFiturKelas() {
     const isi = opsi.task === 1 ? 'catatan dan tautan foto tanpa login (siapa pun dengan tautan dapat membukanya)' : 'pertanyaan';
     tanyaE(
       'Kirim WhatsApp?',
-      'Kirim ' + isi + ' melalui Fonnte ke ' + jenis + ' ' + nama + ' (****' + akhir + ')?',
+      'Kirim ' + isi + ' melalui Fonnte ke ' + jenis + ' ' + nama + ' (****' + akhir + ')?' +
+        (tujuanWA.bisaBalas
+          ? ' Tautan balasan berisi nomor WhatsApp Anda akan disertakan.'
+          : ' Tautan balasan tidak tersedia. Periksa nomor peserta.'),
       'Kirim',
       () => jalankanAksiPeserta(async () => {
         if (window.MODE_UJI_KELAS) return msg('Pengiriman dimatikan dalam simulasi.');
