@@ -1,3 +1,4 @@
+// R67.63 | 2 Januari 2027 | Foto makanan melalui tautan dan dashboard.
 // R67.57 | 1 Januari 2027 | Pisahkan WA Coach dan Sponsor untuk pengiriman peserta.
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
@@ -215,6 +216,8 @@ function fitApi(request) {
         'dashboard',
         'login',
         'logout',
+        'fotoPublik',
+        'catatanMeal',
         'fotoMealWA',
         'pesanWA',
         'video',
@@ -226,6 +229,8 @@ function fitApi(request) {
         'write'
       ].includes(request.op)
     );
+    // Tautan baru hanya memberikan satu foto. Semua operasi lain tetap memakai sesi.
+    if (request.op === 'fotoPublik') return fotoPublik_(request.kode);
     if (request.op === 'login') {
       const result = loginPengguna_(request, c, binding);
       if (result.ok && request.dashboard64 === true) {
@@ -250,6 +255,8 @@ function fitApi(request) {
       'Sesi berakhir. Masuk kembali.'
     );
     // R67.61 | Hanya penerima yang sudah login dapat membuka foto WA.
+    // Sesi dan peran telah dibaca ulang. Batasi juga setiap baris di server.
+    if (request.op === 'catatanMeal') return catatanMeal_(user, request);
     if (request.op === 'fotoMealWA') return lihatFotoMealWA_(user, request.kode);
     if (request.op === 'publish6716') return terbitkanMateriKuis_(user, request);
     if (request.op === 'manage64') {

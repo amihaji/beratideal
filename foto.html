@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <!-- R67.63 | Hanya kode di fragmen yang dikirim langsung ke layanan foto. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Foto Makanan | FIT Challenge</title>
+  <meta property="og:title" content="Foto Makanan | FIT Challenge">
+  <meta property="og:description" content="Buka catatan dan foto makanan peserta.">
+  <meta property="og:image" content="https://www.beratidealku.com/images/LogoFITChallenge.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eff5f8;
+      color: #102d48;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    main {
+      max-width: 580px;
+      margin: 4vh auto;
+      background: white;
+      padding: clamp(16px, 4vw, 30px);
+      border-radius: 22px;
+      box-shadow: 0 8px 35px #14345212;
+      overflow-wrap: anywhere;
+    }
+    header { text-align: center; border-bottom: 3px solid #ff963d; }
+    header img { width: 96px; max-height: 96px; object-fit: contain; }
+    h1 { margin: 12px 0 4px; font-size: 1.45rem; }
+    strong { color: #165c99; }
+    p { white-space: pre-line; }
+    button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #185890;
+      cursor: zoom-in;
+    }
+    button img { display: block; width: 100%; border-radius: 14px; margin-bottom: 8px; }
+    button.besar {
+      position: fixed;
+      inset: 0;
+      height: 100%;
+      background: #071b2e;
+      color: white;
+      cursor: zoom-out;
+    }
+    .besar img { height: 90%; object-fit: contain; }
+    footer { text-align: center; margin-top: 20px; font-size: 13px; color: #516a7d; }
+    @media(max-width:600px) { main { margin: 12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><img src="images/LogoFITChallenge.png" alt="FIT Challenge"></header>
+    <h1 id="judul" role="status">Memuat foto…</h1>
+    <article hidden>
+      <strong id="nama"></strong>
+      <p id="catatan"></p>
+      <button type="button" aria-expanded="false">
+        <img alt="Foto makanan peserta">
+        <span>Ketuk untuk memperbesar</span>
+      </button>
+    </article>
+    <footer>Beratidealku</footer>
+  </main>
+  <script src="js/jsLoadUrlPublic.js"></script>
+  <script>
+    const tombol = document.querySelector('button');
+    const judul = document.getElementById('judul');
+
+    // Perbesar foto tanpa membuka alamat Drive.
+    function perbesar(aktif) {
+      tombol.classList.toggle('besar', aktif);
+      tombol.setAttribute('aria-expanded', String(aktif));
+      tombol.querySelector('span').textContent = aktif ? 'Ketuk untuk menutup' : 'Ketuk untuk memperbesar';
+    }
+    tombol.onclick = () => perbesar(!tombol.classList.contains('besar'));
+    document.onkeydown = event => {
+      if (event.key === 'Escape') perbesar(false);
+    };
+
+    // Abaikan kode rusak. Tampilkan data sebagai teks biasa.
+    async function tampilFoto() {
+      const kode = /^#foto=([a-f0-9]{64})$/.exec(location.hash)?.[1];
+      if (!kode) {
+        judul.textContent = 'Tautan foto tidak lengkap.';
+        return;
+      }
+      try {
+        if (!isBeratidealkuScriptUrl(URL_loginBeratideal)) throw Error();
+        const respons = await fetch(URL_loginBeratideal, {
+          method: 'POST',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: AbortSignal.timeout(60000),
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ client: 'web36', op: 'fotoPublik', kode })
+        });
+        const data = await respons.json();
+        if (!data.ok || !data.foto) {
+          judul.textContent = 'Foto tidak tersedia. Periksa tautan terbaru.';
+          return;
+        }
+        const gambar = tombol.querySelector('img');
+        gambar.src = 'data:image/jpeg;base64,' + data.foto;
+        await gambar.decode();
+        judul.textContent = data.judul;
+        document.getElementById('nama').textContent = data.nama;
+        document.getElementById('catatan').textContent = data.catatan;
+        document.querySelector('article').hidden = false;
+      } catch (err) {
+        judul.textContent = 'Foto belum dapat dibuka. Coba muat ulang.';
+      }
+    }
+    window.onhashchange = () => location.reload();
+    tampilFoto();
+  </script>
+</body>
+</html>

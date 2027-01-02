@@ -18594,7 +18594,7 @@ function mealView() {
  <p>Tujuan · Coach atau sponsor</p><div class=waLayout><img alt="Foto ${schedule[i][0]}" src="${file.url}"><div class=waCopy>
  <p class=bubble></p>
 <button class=mwa>Kirim tautan via WA</button>
-</div></div><small>Foto tersimpan di Drive. Penerima perlu masuk ke Beratidealku untuk membukanya.</small>`;
+</div></div><small>Siapa pun yang mendapat tautan dapat melihat nama, catatan dan foto tanpa login. Tautan tidak kedaluwarsa.</small>`;
         // R67.61 | Pratinjau pesan tanpa status kalkulasi internal.
         const isi = notes[i].split(/\r?\n/)
           .map(baris => baris.trim().replace(/(?:^|\s*·\s*)\d+ entri belum dihitung$/i, '').trim())
@@ -21038,7 +21038,7 @@ function pasangFiturKelas() {
   kirimWhatsApp = function (opsi, after) {
     if (!tujuanWA) return msg('Tujuan WA belum valid. Hubungi admin.');
     const { jenis, nama, akhir, kunci } = tujuanWA;
-    const isi = opsi.task === 1 ? 'catatan makanan dan tautan foto' : 'pertanyaan';
+    const isi = opsi.task === 1 ? 'catatan dan tautan foto tanpa login (siapa pun dengan tautan dapat membukanya)' : 'pertanyaan';
     tanyaE(
       'Kirim WhatsApp?',
       'Kirim ' + isi + ' melalui Fonnte ke ' + jenis + ' ' + nama + ' (****' + akhir + ')?',

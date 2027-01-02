@@ -1,3 +1,4 @@
+// R67.63 | 2 Januari 2027 | Foto makanan melalui tautan dan dashboard.
 // R67.62 | Diagnosis penolakan sarapan UAT tanpa mengirim pesan tambahan.
 // Simpan hanya status HTTP dan alasan singkat yang sudah disaring.
 function catatPenolakanSarapan_(props, token, http, hasil) {
@@ -232,9 +233,14 @@ function kirimPesertaWA_(user, q, hari) {
   const indeks = foto ? sidikWA_(awal).split('').map(
     huruf => huruf.charCodeAt(0).toString(16).padStart(2, '0')
   ).join('').slice(0, 32) : '';
-  const key = foto ? 'FotoWA:' + indeks : awal;
+  const key = foto ? 'BagikanMeal:' + indeks : awal;
   const sebelumnya = foto ? JSON.parse(props.getProperty(key) || '{}') : lama;
   require_(!sebelumnya.pending, tunggu);
+  // Jangan mengulang pengiriman lama yang belum jelas hasilnya.
+  if (foto) {
+    const privat = JSON.parse(props.getProperty('FotoWA:' + indeks) || '{}');
+    require_(!privat.pending, tunggu);
+  }
   const penerima = foto ? penerimaMealWA_(kontak) : '';
   const catatan = foto ? isiMealWA_(isi) : isi;
   const sumber = hari?.files?.[slot] || q.photo || '';
@@ -249,9 +255,14 @@ function kirimPesertaWA_(user, q, hari) {
   if (foto) {
     require_(catatan, 'Lengkapi catatan makanan.');
     const file = fotoMealWA_(user, q, hari, props);
+    // Rahasia acak terpisah dari ID file dan tautan privat terdahulu.
     const kode = indeks + Utilities.getUuid().replace(/-/g, '');
     const judul = menu[slot] + ' | Hari ke-' + q.day;
     Object.assign(bukti, {
+      hari: q.day,
+      slot,
+      nama: user.name,
+      catatan,
       kode, judul, penerima, login: user.id.slice(4), kontak: kontak.kunci, file: file.getId()
     });
     // URL hanya ada di badan teks. Baris kosong memisahkan menu, penutup dan tautan.
@@ -264,7 +275,7 @@ function kirimPesertaWA_(user, q, hari) {
       'Mohon masukannya, ya. Terima kasih.',
       '',
       '*Lihat foto ' + menu[slot].toLowerCase() + '*',
-      'https://www.beratidealku.com/loginBeratideal.html#foto=' + kode
+      'https://www.beratidealku.com/foto.html#foto=' + kode
     ].join('\n');
   }
   const payload = { target: kontak.target, countryCode: '62', message };
@@ -493,4 +504,126 @@ function execute_(user, request) {
     where,
     snapshot
   );
+}
+
+// Ambil JPEG dari referensi server. ID Drive tidak pernah diterima dari browser.
+function bacaJpegMeal_(file) {
+  require_(!file.isTrashed() && file.getMimeType() === 'image/jpeg',
+    'Foto tidak tersedia.');
+  return Utilities.base64Encode(file.getBlob().getBytes());
+}
+
+// Tautan berlaku tanpa timer. Tautan lama yang memerlukan login tidak ikut dibuka.
+function fotoPublik_(kode) {
+  const gagal = { ok: false, message: 'Foto tidak tersedia.' };
+  if (typeof kode !== 'string' || !/^[a-f0-9]{64}$/.test(kode)) return gagal;
+  try {
+    const properti = PropertiesService.getScriptProperties();
+    const kunci = 'BagikanMeal:' + kode.slice(0, 32);
+    const data = JSON.parse(properti.getProperty(kunci) || '{}');
+    if (data.kode !== kode || data.ok !== true || data.pending) return gagal;
+    return {
+      ok: true,
+      nama: data.nama,
+      judul: data.judul,
+      catatan: data.catatan,
+      foto: bacaJpegMeal_(DriveApp.getFileById(data.file))
+    };
+  } catch (err) {
+    return gagal;
+  }
+}
+
+// Daftar dan pembukaan foto memakai pemeriksaan akses yang sama pada setiap permintaan.
+function catatanMeal_(user, q) {
+  const uid = norm_(user.userId);
+  const admin = user.role === 'admin';
+  const akun = barisDashboard_('TabelUser');
+  const aktif = akun.filter(r => norm_(r[0]) === uid);
+  require_(uid && aktif.length === 1 && norm_(aktif[0][7]) === 'y' &&
+    norm_(aktif[0][5]) === user.role, 'Akses ditolak.');
+  const izin = hakAksesDashboard_(aktif[0]);
+  require_(admin || (user.role === 'member' && izin.includes(2) && izin.includes(3)),
+    'Akses ditolak.');
+
+  // Nama dan WhatsApp harus menunjuk tepat satu akun Coach aktif.
+  const nama = v => norm_(v).replace(/\s+/g, ' ');
+  const nomor = v => String(v || '').replace(/[ ().-]/g, '').replace(/^(?:\+?62|0)/, '');
+  const crm = barisDashboard_('DATAKONSUMEN');
+  const boleh = new Set();
+  const jumlah = new Map();
+  for (const r of crm) {
+    const id = normalisasiIdPeserta_(r[12]);
+    jumlah.set(id, (jumlah.get(id) || 0) + 1);
+  }
+  for (const r of crm) {
+    const id = normalisasiIdPeserta_(r[12]);
+    if (!id || admin || jumlah.get(id) !== 1) continue;
+    if (norm_(r[26]) === uid) {
+      boleh.add(id);
+      continue;
+    }
+    const hp = nomor(r[24]);
+    if (!/^8\d{7,12}$/.test(hp) || !nama(r[23])) continue;
+    const cocok = akun.filter(a => norm_(a[7]) === 'y' &&
+      ['admin', 'member'].includes(norm_(a[5])) &&
+      nama(a[1]) === nama(r[23]) && nomor(a[3]) === hp);
+    if (cocok.length === 1 && norm_(cocok[0][0]) === uid) boleh.add(id);
+  }
+
+  // Hanya kirim ringkasan. Gambar diambil saat pengguna memilih ikon foto.
+  const daftar = [];
+  const tersimpan = new Set();
+  const waktu = ['Sarapan', 'Camilan pagi', 'Makan siang', 'Camilan sore', 'Makan malam'];
+  const rows = tabelDashboard_('PROGRAM').getDataRange().getValues().slice(1);
+  for (const r of rows) {
+    const id = normalisasiIdPeserta_(r[1]);
+    const hari = Number(r[2]);
+    if (!id || (!admin && !boleh.has(id)) || !Number.isInteger(hari) ||
+        hari < 1 || hari > 10 || !r[53]) continue;
+    const data = JSON.parse(r[53]);
+    for (let slot = 0; slot < 5; slot++) {
+      const file = data.files?.[slot];
+      const catatan = isiMealWA_(String(data[1]?.[slot] || ''));
+      if (!file && !catatan) continue;
+      if (file) tersimpan.add(JSON.stringify([id, hari, slot]));
+      if (q.buka === true) {
+        if (q.id !== id || q.hari !== hari || q.slot !== slot || !file) continue;
+        const gambar = DriveApp.getFileById(file);
+        if (data.legacy) fotoRiwayat_(gambar, id, hari, slot);
+        return { ok: true, foto: bacaJpegMeal_(gambar) };
+      }
+      daftar.push({
+        id, hari, slot, catatan,
+        nama: String(r[4] || id),
+        waktu: waktu[slot],
+        tersedia: Boolean(file)
+      });
+    }
+  }
+  // Sertakan foto WA sebelum Meal Plan selesai. Foto final PROGRAM diutamakan.
+  const properti = PropertiesService.getScriptProperties().getProperties();
+  for (const kunci of Object.keys(properti)) {
+    if (!kunci.startsWith('BagikanMeal:')) continue;
+    const kirim = JSON.parse(properti[kunci]);
+    if (!kirim.ok || kirim.pending || !kirim.file) continue;
+    const { hari, slot } = kirim;
+    const id = normalisasiIdPeserta_(kirim.login);
+    if (!id || (!admin && !boleh.has(id)) || !Number.isInteger(slot) ||
+        slot < 0 || slot > 4 || !Number.isInteger(hari) || hari < 1 || hari > 10) continue;
+    if (tersimpan.has(JSON.stringify([id, hari, slot]))) continue;
+    if (q.buka === true) {
+      if (q.id !== id || q.hari !== hari || q.slot !== slot) continue;
+      return { ok: true, foto: bacaJpegMeal_(DriveApp.getFileById(kirim.file)) };
+    }
+    daftar.push({
+      id, hari, slot,
+      nama: kirim.nama,
+      waktu: waktu[slot],
+      catatan: kirim.catatan,
+      tersedia: true
+    });
+  }
+  require_(q.buka !== true, 'Foto tidak tersedia untuk akun ini.');
+  return { ok: true, daftar };
 }
