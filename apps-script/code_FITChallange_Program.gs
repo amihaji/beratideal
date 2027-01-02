@@ -1,3 +1,16 @@
+// R67.62 | Diagnosis penolakan sarapan UAT tanpa mengirim pesan tambahan.
+// Simpan hanya status HTTP dan alasan singkat yang sudah disaring.
+function catatPenolakanSarapan_(props, token, http, hasil) {
+  const alasan = String(hasil.reason || hasil.detail || 'Tidak ada alasan dari API')
+    .split(token).join('[rahasia]')
+    .replace(/https?:\/\/\S+|\S+@\S+|[a-zA-Z0-9_-]{20,}|[+\d][\d .()-]{5,}/gi, '[disamarkan]')
+    .split(/[\r\n]/)[0]
+    .slice(0, 140);
+  const info = new Date().toISOString() + ' HTTP ' + http + ' | ' + alasan;
+  console.log(info);
+  props.setProperty('UAT_TOLAK_SARAPAN', info);
+}
+
 // R67.61 | 2 Januari 2027 | Tautan foto privat untuk Fonnte Free.
 // Bersihkan hanya keterangan perhitungan otomatis dari salinan pesan.
 function isiMealWA_(teks) {
@@ -71,6 +84,10 @@ function lihatFotoMealWA_(user, kode) {
 function periksaFonnte() {
   const properti = PropertiesService.getScriptProperties();
   const token = (properti.getProperty('FONNTE_TOKEN') || '').trim();
+
+  // Tampilkan riwayat penolakan terakhir walaupun pengiriman lama berhasil.
+  console.log('Penolakan UAT terakhir: ' +
+    (properti.getProperty('UAT_TOLAK_SARAPAN') || 'belum tercatat'));
 
   // Periksa penanda lokal untuk sarapan hari pertama akun uji saja.
   const kunci = 'WA:r32.testabdullah:1:0';
@@ -253,6 +270,7 @@ function kirimPesertaWA_(user, q, hari) {
   const payload = { target: kontak.target, countryCode: '62', message };
   props.setProperty(key, JSON.stringify(bukti));
   let hasil;
+  let http;
   try {
     const res = UrlFetchApp.fetch('https://api.fonnte.com/send', {
       method: 'post',
@@ -261,6 +279,7 @@ function kirimPesertaWA_(user, q, hari) {
       followRedirects: false,
       muteHttpExceptions: true
     });
+    http = res.getResponseCode();
     hasil = JSON.parse(res.getContentText());
     if (hasil.status !== false && (res.getResponseCode() < 200 ||
         res.getResponseCode() >= 300 || hasil.status !== true)) throw Error();
@@ -269,6 +288,10 @@ function kirimPesertaWA_(user, q, hari) {
   }
   if (!hasil.status) {
     props.setProperty(key, JSON.stringify(sebelumnya));
+    // Batasi diagnostik pada sarapan uji hari pertama.
+    if (awal.toLowerCase() === 'WA:r32.testabdullah:1:0'.toLowerCase()) {
+      catatPenolakanSarapan_(props, token, http, hasil);
+    }
     require_(false, 'Fonnte menolak pesan. Hubungi admin.');
   }
   props.setProperty(key, JSON.stringify({ ...bukti, pending: false, ok: true, waktu: Date.now() }));
