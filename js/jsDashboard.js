@@ -1,3 +1,4 @@
+// R67.63 | Catatan dan foto hanya untuk akun berwenang.
 // R67.55 | 31 Desember 2026 | Aktivasi UAT khusus admin tanpa pembayaran.
 // R67.51 | 25 Desember 2026 | Nama deskriptif tanpa nomor revisi. Data lama tetap terbaca.
 // R67.47 | Penulisan bertahap dan catatan fungsi untuk belajar. Logika sumber dipertahankan.
@@ -281,7 +282,7 @@ const me = () => db.users.find((u) => u.id === uid && u.status === 'Aktif'),
     i >= 0 &&
     i < titles.length &&
     !!me() &&
-    (admin() || (rights.includes(i) && me().rights.includes(i))),
+    (admin() || (i === 4 && can(2) && can(3)) || (rights.includes(i) && me().rights.includes(i))),
   // Menentukan apakah data boleh ditampilkan untuk akun aktif.
   visible = (k) => db[k].filter((r) => admin() || r.owner === uid),
   // Mencari pengguna pemilik data.
@@ -588,6 +589,17 @@ function draw() {
     '</h1></div>' +
     btn('Muat ulang', 'muatUlangDashboard()') +
     '</div><div id=view></div>';
+  // Member hanya mendapat tab baca. Master dan edit tetap untuk Admin.
+  if (page === 4 && !admin()) {
+    tab = 'meals';
+    $('view').innerHTML = '<section><h3>Catatan peserta</h3>' +
+      '<div class=row><input type=search aria-label="Cari" placeholder="Cari data…" oninput="search=this.value;tampilkanBaris()">' +
+      '<select aria-label="Hari" onchange="filter=this.value;tampilkanBaris()">' +
+      options([['', 'Semua Hari'], ...days.map(d => [d, 'Hari ' + d])], filter) +
+      '</select></div><div id=rows><div id=daftarFoto>Memuat catatan…</div></div></section>';
+    bacaCatatanMeal();
+    return;
+  }
   if (page === 14) tampilkanProgram();
   else if (page === 15) tampilkanAnalitik();
   else if ([5, 7, 12, 13].includes(page) && !tab) tampilkanRelasi();
@@ -597,6 +609,10 @@ function draw() {
   else if (page === 11) tests();
   else if (page === 3) monitor();
   else list();
+  if (page === 4 && tab === 'meals') {
+    $('daftarFoto').textContent = 'Memuat catatan…';
+    bacaCatatanMeal();
+  }
   if (page === 9) kontrolPublikasi();
   if (page === 4)
     $('view').insertAdjacentHTML(
@@ -992,34 +1008,79 @@ function nutrition(r) {
 }
 // Catatan PROGRAM hanya dibaca. Jangan gabungkan dengan data master atau backup.
 // Menampilkan catatan makan peserta.
-function participantMeals() {
-  if (!admin() || !can(3)) return '';
-  const rows = [];
-  const query = search.trim().toLowerCase();
-  for (const person of visible('people')) {
-    for (const [day, notes] of Object.entries(person.notes || {})) {
-      if (!days.includes(day) || (filter && day !== filter) || !Array.isArray(notes))
-        continue;
-      notes.slice(0, times.length).forEach(/* Menjalankan langkah berikut untuk setiap elemen dalam daftar. */ (value, index) => {
-        const note = String(value || '').trim();
-        const fields = [person.name, day, times[index], note];
-        if (!note || !fields.join(' ').toLowerCase().includes(query)) return;
-        rows.push(fields.map(esc));
-      });
+// Muat catatan satu kali setiap masuk tab. Pencarian cukup memakai data yang sudah diterima.
+let daftarMeal = [];
+let urutanMeal = 0;
+
+async function bacaCatatanMeal() {
+  const urutan = ++urutanMeal;
+  daftarMeal = [];
+  try {
+    const hasil = await apiDashboard({}, 'catatanMeal');
+    if (urutan !== urutanMeal || page !== 4 || tab !== 'meals') return;
+    daftarMeal = hasil.daftar;
+    tampilkanBaris();
+  } catch (err) {
+    if (urutan === urutanMeal && $('daftarFoto')) {
+      $('daftarFoto').textContent = 'Gagal mengambil catatan. Pilih Muat ulang.';
     }
   }
-  return (
-    '<h3>Catatan FIT Challenge · ' +
-    rows.length +
-    '</h3>' +
-    '<small>Diambil dari aktivitas peserta. Hanya untuk dibaca.</small>' +
-    '<div class="meal-records">' +
-    table(['Peserta', 'Hari', 'Waktu', 'Makanan dilaporkan'], rows) +
-    '</div><h3>Pemetaan bahan manual</h3>'
-  );
+}
+
+// Filter tidak mengubah indeks yang dipakai tombol Lihat Foto.
+function participantMeals() {
+  const rows = [];
+  const query = search.trim().toLowerCase();
+  daftarMeal.forEach((item, index) => {
+    if (filter && String(item.hari) !== filter) return;
+    const fields = [item.nama, String(item.hari), item.waktu, item.catatan];
+    if (!fields.join(' ').toLowerCase().includes(query)) return;
+    const aksi = item.tersedia
+      ? '<button data-tip="Lihat Foto" aria-label="Lihat Foto" onclick="lihatMeal(' + index + ')">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 17l5-5 4 4 4-5 5 6 M9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></svg></button>'
+      : 'Belum ada';
+    rows.push([...fields.map(esc), aksi]);
+  });
+  return '<div id="daftarFoto"><h3>Catatan FIT Challenge · ' + rows.length + '</h3>' +
+    table(['Peserta', 'Hari', 'Waktu', 'Makanan dilaporkan', 'Aksi'], rows) +
+    '</div>' + (admin() ? '<h3>Pemetaan bahan manual</h3>' : '');
+}
+
+// Ambil satu foto saat dibuka. Jangan letakkan tautan WhatsApp di dashboard.
+async function lihatMeal(index) {
+  const item = daftarMeal[index];
+  if (!item?.tersedia) return;
+  box('Lihat Foto', '<div id="fotoPeserta">Memuat foto…</div>');
+  const panel = $('fotoPeserta');
+  try {
+    const data = await apiDashboard({
+      buka: true,
+      id: item.id,
+      hari: item.hari,
+      slot: item.slot
+    }, 'catatanMeal');
+    if (!panel.isConnected) return;
+    panel.innerHTML = '<strong>' + esc(item.nama) + '</strong><p>' +
+      esc(item.waktu) + ' | Hari ke-' + item.hari + '</p><p>' + esc(item.catatan) +
+      '</p><div style="overflow:auto"><img alt="Foto makanan" style="width:100%;cursor:zoom-in"></div>';
+    const foto = panel.querySelector('img');
+    foto.src = 'data:image/jpeg;base64,' + data.foto;
+    foto.onclick = () => {
+      const besar = foto.style.width === '100%';
+      foto.style.width = besar ? '180%' : '100%';
+      foto.style.maxWidth = 'none';
+      foto.style.cursor = besar ? 'zoom-out' : 'zoom-in';
+    };
+  } catch (err) {
+    panel.textContent = 'Foto tidak tersedia untuk akun ini.';
+  }
 }
 // Mengambil baris data yang akan diproses.
 function tampilkanBaris() {
+  if (page === 4 && !admin()) {
+    $('rows').innerHTML = participantMeals();
+    return;
+  }
   const k = tab || keys[page],
     fields = Object.keys(schema[k]),
     data = visible(k).filter(
